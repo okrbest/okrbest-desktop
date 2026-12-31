@@ -16,8 +16,6 @@ import {MAILTO_PREFIX} from 'common/constants';
 import {Logger} from 'common/log';
 import {TAB_BAR_HEIGHT} from 'common/utils/constants';
 
-import {isProductToken} from '../../brand/src/common/userAgent';
-
 const log = new Logger('Utils');
 
 export async function openExternalSafely(url: string, onError?: (error: unknown) => void) {
@@ -82,7 +80,7 @@ export function composeUserAgent(browserMode?: boolean) {
     const baseUserAgent = app.userAgentFallback.split(' ');
 
     // filter out the Mattermost tag that gets added earlier on
-    const filteredUserAgent = baseUserAgent.filter((ua) => !isProductToken(ua));
+    const filteredUserAgent = baseUserAgent.filter((ua) => !ua.startsWith('Mattermost'));
 
     if (browserMode) {
         return filteredUserAgent.join(' ');

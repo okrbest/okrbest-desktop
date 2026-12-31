@@ -5,6 +5,7 @@
 //
 //   node brand/tools/sync-brand-values.mjs           write the mirror
 //   node brand/tools/sync-brand-values.mjs --check   exit 1 if the mirror is out of date
+//   --target <file>   read or write this file instead of src/common/brandValues.ts (used by the tests)
 //
 // Files under src/ read brand values through the mirror because
 // `npm run check-build-config` compiles src/common/config/buildConfig.ts on its
@@ -17,7 +18,8 @@ import {fileURLToPath} from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const sourcePath = resolve(repoRoot, 'brand/brand.json');
-const targetPath = resolve(repoRoot, 'src/common/brandValues.ts');
+const targetOption = process.argv.indexOf('--target');
+const targetPath = targetOption === -1 ? resolve(repoRoot, 'src/common/brandValues.ts') : resolve(process.argv[targetOption + 1]);
 
 const INDENT = '    ';
 const IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -88,7 +90,9 @@ if (process.argv.includes('--check')) {
     } catch {
         // A missing mirror is reported the same way as a stale one.
     }
-    if (current !== expected) {
+
+    // A Windows checkout may have turned the line endings into CRLF. That is not a difference.
+    if (current.replace(/\r\n/g, '\n') !== expected) {
         console.error('src/common/brandValues.ts does not match brand/brand.json. Run: node brand/tools/sync-brand-values.mjs');
         process.exitCode = 1;
     }

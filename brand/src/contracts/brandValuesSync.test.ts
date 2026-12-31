@@ -3,6 +3,7 @@
 
 import {spawnSync} from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 import brandValues from 'common/brandValues';
@@ -31,5 +32,33 @@ describe('src/common/brandValues.ts', () => {
         const result = spawnSync(process.execPath, [syncScript, '--check'], {cwd: repoRoot, encoding: 'utf8'});
         expect(`${result.stdout}${result.stderr}`.trim()).toBe('');
         expect(result.status).toBe(0);
+    });
+});
+
+describe('brand/tools/sync-brand-values.mjs --check', () => {
+    let workDir: string;
+
+    beforeAll(() => {
+        workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'otalk-brand-values-'));
+    });
+
+    afterAll(() => {
+        fs.rmSync(workDir, {recursive: true, force: true});
+    });
+
+    const check = (name: string, content: string) => {
+        const target = path.join(workDir, name);
+        fs.writeFileSync(target, content);
+        return spawnSync(process.execPath, [syncScript, '--check', '--target', target], {cwd: repoRoot, encoding: 'utf8'}).status;
+    };
+    const mirror = () => fs.readFileSync(mirrorPath, 'utf8').replace(/\r\n/g, '\n');
+
+    it('should report a mirror whose content differs from the definition', () => {
+        expect(check('changed.ts', mirror().replace('displayName:', 'displayNameChanged:'))).toBe(1);
+    });
+
+    it('should accept a mirror that git checked out with Windows line endings', () => {
+        // A Windows checkout with core.autocrlf turns the line endings of text files into CRLF.
+        expect(check('crlf.ts', mirror().replace(/\n/g, '\r\n'))).toBe(0);
     });
 });

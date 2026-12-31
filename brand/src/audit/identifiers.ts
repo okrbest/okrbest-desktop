@@ -33,12 +33,16 @@ export function brandIdentifiers(brand: Brand): BrandIdentifier[] {
     // In source code the backslashes of the registry path are doubled.
     const registryPath = brand.windows.policyRegistryPath.split('\\').map(escapeRegExp).join('\\\\{1,2}');
 
+    // The upgrade code is written with or without its braces, in either case.
+    const upgradeCode = brand.windows.msiUpgradeCode.replace(/[{}]/g, '');
+
     return [
         {name: 'appId', pattern: wholeWord(brand.appId)},
         {name: 'fileName', pattern: wholeWord(brand.fileName)},
         {name: 'packageName', pattern: wholeWord(brand.packageName)},
         {name: 'company.email', pattern: wholeWord(brand.company.email)},
         {name: 'windows.policyRegistryPath', pattern: new RegExp(`(?<![A-Za-z0-9])${registryPath}(?![A-Za-z0-9])`, 'i')},
+        {name: 'windows.msiUpgradeCode', pattern: new RegExp(escapeRegExp(upgradeCode), 'i')},
     ];
 }
 

@@ -11,8 +11,8 @@ O'talk의 브랜드 값과 자산, 코드를 모아 둔 포크 소유의 디렉�
 | `messages/` | 제품명을 바꾸는 것만으로는 문법이 맞지 않는 문구를 로캘별로 통째로 적어 둔다 |
 | `assets/` | `src/assets`와 같은 경로 구조의 아이콘이다. `source/`는 Figma에서 받은 원본, `manifest.json`은 생성 목록이다 |
 | `policy/` | 관리자 정책 템플릿(Windows)과 관리 설정 예시(macOS)다 |
-| `src/main/bootstrap.ts` | 메인 번들의 첫 모듈이다. 사용자 데이터 경로를 고정한 뒤 앱 이름을 표시 이름으로 바꾼다 |
-| `src/common/` | 값 읽기(`brand.ts`), 문구 처리, 딥링크, User-Agent 토큰, 기본 사이트 이름의 판별 |
+| `src/main/bootstrap.ts` | 메인 번들의 첫 모듈이다. 사용자 데이터 경로를 고정한 뒤 앱 이름을 표시 이름으로 바꾸고, 기본 User-Agent의 앱 이름 토큰을 `Mattermost/<버전>`으로 바꾼다 |
+| `src/common/` | 값 읽기(`brand.ts`), 문구 처리, 딥링크와 앱의 스킴 판별, User-Agent 토큰, 기본 사이트 이름의 판별 |
 | `src/renderer/` | 원본의 로고 컴포넌트 대신 번들에 들어가는 컴포넌트 |
 | `src/packaging/` | 빌드 설정 세 개(`electron-builder.ts`, 웹팩 설정 두 개)를 감싸는 함수 |
 | `src/audit/` | 브랜드 점검 네 가지와 그 테스트 |
@@ -39,6 +39,7 @@ O'talk의 브랜드 값과 자산, 코드를 모아 둔 포크 소유의 디렉�
 | 값 | 함께 볼 곳 |
 |---|---|
 | `appId`, `fileName`, `packageName`, `windows.msiUpgradeCode` | 첫 배포 뒤에는 바꾸지 않는다. 바꾸면 기존 설치본과 다른 앱이 된다 |
+| `displayName` | 첫 배포 뒤에는 바꾸지 않는다. Electron은 macOS의 키체인에 `<앱 이름> Safe Storage`라는 항목으로 암호화 키를 보관한다. 앱 이름이 바뀌면 저장해 둔 값(서버의 사전 인증 비밀값 등)을 읽지 못할 수 있다. 키체인 항목의 실제 이름은 macOS에서 아직 확인하지 못했다 |
 | `appId`, `displayName`, `protocol.schemes` | `assets/linux/create_desktop_file.sh`와 `README.md`는 손으로 쓴 사본이다. 테스트가 어긋난 곳을 알려 준다 |
 | `appId`, `windows.policyRegistryPath` | `policy/`의 템플릿과 안내문 |
 | `displayName` | `messages/`의 문구와 `policy/`의 표시 문구 |
@@ -58,6 +59,8 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 ```
 
 - 같은 원본에서는 바이트 단위로 같은 결과가 나온다. 결과는 `tools/package-lock.json`이 고정한 `sharp`의 판에만 달려 있다.
+- 커밋된 파일은 Linux x64에서 만들었고 `--check`도 거기에서만 실행해 봤다. `sharp`는 운영체제마다 다른 이미지 라이브러리 빌드를 쓰므로, 다른 운영체제에서는 화소가 같은 PNG를 다르다고 보고할 수 있다. 다시 만들거나 점검할 때는 Linux x64를 쓴다.
+- `--check`는 텍스트 형식의 결과(SVG)에서 줄 끝의 CRLF를 차이로 보지 않는다. Windows의 Git이 줄 끝을 바꿔서 체크아웃할 수 있기 때문이다.
 - 모양과 크기의 규칙은 `generate-icons.mjs`의 위쪽에, 만들 파일의 목록은 `assets/manifest.json`에 있다.
 - Figma의 도형이 바뀌면 `SOURCE.md`의 절차로 원본을 다시 받고 스크립트를 실행한다. 스크립트는 마크와 배경색으로 그린 그림이 Figma에서 받은 그림과 다르면 멈춘다.
 - 손으로 쓴 파일(`assets/linux/`의 스크립트와 안내문)은 `manifest.json`에 `static`으로 적혀 있다.
@@ -74,15 +77,17 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 2. `messages/<로캘>.json`에 그 키의 문구가 있으면 그 문구로 통째로 바꾼다.
 3. 로캘에 그 키가 없으면 영어 문구를 같은 방식으로 처리해서 채운다.
 
-`messages/`에 문구를 두는 경우는 치환만으로 문법이 맞지 않을 때다. 영어는 관사 때문에(`an O'talk developer`), 한국어는 조사 때문에(`O'talk은`) 한 문구씩 있다.
+`messages/`에 문구를 두는 경우는 치환만으로 문법이 맞지 않을 때다. 영어(`en`, `en-AU`)는 관사 때문에(`an O'talk developer`) 한 문구씩, 헝가리어는 정관사 때문에(`az O'talk`) 아홉 문구, 한국어는 조사 때문에(`O'talk은`) 한 문구가 있다.
 다른 언어에서 어색한 문구를 발견하면 `messages/<로캘>.json`을 만들고 `brandMessages.ts`의 `OVERRIDES`에 더한다. 영어로 보이게 하려면 그 파일에 영어 문구를 적는다.
+
+`messages/`의 문구는 번역 파일의 문구를 통째로 옮겨 적은 것이어서, 원본이 그 문구를 고치면 낡는다. `src/common/brandMessages.test.ts`는 `messages/`의 문구가 번역 파일의 문구와 제품명이 든 낱말과 그 앞뒤 낱말에서만 다른지 검사한다. 이 검사가 실패하면 번역 파일의 새 문구를 옮겨 적고 관사나 조사만 다시 맞춘다.
 
 ## 5. 유지 항목
 
 서버가 의존하는 값은 바꾸지 않는다. 기준값은 `brand.json`의 `retained`에 있고 `src/contracts/serverContracts.test.ts`가 실제 코드와 비교한다.
 
-- User-Agent의 `Mattermost/<버전>` 토큰과 `Electron` 토큰
-- `mattermost://` 스킴과 개발용 `mattermost-dev` 스킴. `otalk://` 링크는 앱에 들어올 때 `mattermost://`로 바뀐다
+- User-Agent의 `Mattermost/<버전>` 토큰과 `Electron` 토큰. 서버 화면의 User-Agent는 원본 코드가 만들고, 메인 프로세스가 직접 보내는 요청과 팝업 창이 쓰는 기본 User-Agent는 `src/main/bootstrap.ts`가 맞춘다
+- `mattermost://` 스킴과 개발용 `mattermost-dev` 스킴. `otalk://` 링크는 앱에 들어올 때 `mattermost://`로 바뀌고, 서버 화면 안에서 누른 `otalk://` 링크는 `mattermost://` 링크처럼 앱이 직접 연다
 - 쿠키 이름, 사전 인증 헤더, 플러그인 ID, 공개 API(`window.desktopAPI`, `@mattermost/desktop-api`), 내부 화면의 `mattermost-desktop://` 프로토콜
 
 이 테스트가 실패하면 앱이 서버와의 약속을 어긴 것이다. 테스트를 고치기 전에 서버 쪽과 함께 바꾸는 작업인지 확인한다.
@@ -92,12 +97,15 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 | 실패하는 테스트 | 뜻 | 할 일 |
 |---|---|---|
 | `src/audit/productName.test.ts` | 원본이 제품명을 직접 적은 문구를 더했다 | 키를 `brand.json`의 `messages.keys`에 더하고 사본을 다시 만든다. 이름을 남겨야 하는 문구면 `audit-allowlist.json`의 `retainedProductNameInMessages`에 이유와 함께 적는다 |
-| `src/audit/assets.test.ts` | 원본이 `src/assets`에 파일을 더하거나 지웠다 | 브랜드가 드러나는 파일이면 `assets/manifest.json`에 더하고 아이콘을 다시 만든다. 아니면 `audit-allowlist.json`의 `assetExclusions`에 이유와 함께 적는다 |
+| `src/audit/assets.test.ts` | 원본이 `src/assets`에 파일을 더하거나 지웠다. 파일 목록은 Git이 추적하거나 무시하지 않는 파일로 만든다 | 브랜드가 드러나는 파일이면 `assets/manifest.json`에 더하고 아이콘을 다시 만든다. 아니면 `audit-allowlist.json`의 `assetExclusions`에 이유와 함께 적는다 |
 | `src/audit/identifiers.test.ts` | 브랜드 값이 정의 밖에 직접 적혔다 | `common/brandValues`에서 읽게 고친다 |
 | `src/audit/connectionPoints.test.ts` | 연결 지점의 표식이 사라졌다. 충돌을 해결하다가 원본 쪽을 택한 경우가 많다 | `connection-points.json`의 `summary`를 보고 연결을 다시 넣는다 |
-| `src/audit/upstreamChanges.test.ts` | 고친 원본 파일의 기록 네 곳이 서로 다르거나, 실제로 바뀐 파일과 다르다 | 아래 "원본 파일을 새로 고칠 때"를 따른다 |
+| `src/audit/upstreamChanges.test.ts` | 고친 원본 파일의 기록 네 곳이 서로 다르거나, 실제로 바뀐 파일과 다르다. 실제로 바뀐 파일은 작업 트리의 내용이 `upstream-master`에 있는 그 파일의 어느 판과도 같지 않은 파일이다(`src/audit/gitUpstream.ts`). `upstream-master`가 없는 체크아웃에서는 이 비교를 건너뛴다 | 아래 "원본 파일을 새로 고칠 때"를 따른다 |
 | `src/packaging/noUpstreamName.test.js` | 원본이 빌드 설정에 제품명이 든 값을 더했다 | `src/packaging/`의 해당 함수에서 덮어쓴다 |
-| `src/packaging/webpackRenderer.test.js` | 원본이 내부 화면을 더했거나 로고 컴포넌트를 옮겼다 | 제목의 치환이나 `REPLACED_MODULES`의 경로를 고친다 |
+| `src/packaging/webpackRenderer.test.js` | 원본이 내부 화면을 더했거나 로고 컴포넌트를 옮겼다. 이때 `npm run build:renderer`도 `brand: <파일> was not bundled` 오류로 멈춘다 | 제목의 치환이나 `REPLACED_MODULES`의 경로를 고친다 |
+| `src/contracts/autoLaunch.test.ts` | 실행 파일의 이름이 바뀌었거나, 원본이 자동 실행 항목의 이름을 정하는 방법을 바꿨다 | 자동 실행 항목의 이름에 아포스트로피가 없고 Mattermost의 항목과 다른지 확인한 뒤 기대값을 맞춘다 |
+| `src/contracts/inAppLinks.test.ts` | 서버 화면 안에서 누른 링크의 스킴 판별이 원본 쪽으로 돌아갔다 | `src/app/views/webContentEventsCommon.ts`의 연결을 다시 넣는다 |
+| `src/contracts/policyNamespace.test.ts` | 앱이 자기 정책 키 밖의 레지스트리 키를 읽는다 | `src/common/config/policyConfigLoader.ts`의 연결을 다시 넣는다 |
 | `src/renderer/brandComponents.test.ts` | 원본이 로딩 화면의 구조를 바꿨다 | `src/renderer/LoadingIcon.tsx`에 같은 클래스 이름을 맞춘다 |
 | `src/contracts/serverContracts.test.ts` | 유지 항목이 바뀌었다 | 5절을 따른다 |
 
@@ -121,4 +129,4 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 4. `connection-points.json`, `UPSTREAM-CHANGES.md`, `spec-docs/workflow.md`의 파일 이름과 `src/contracts/osIdentity.test.ts`가 읽는 패치 경로를 새 이름으로 고친다.
 
 `src/contracts/osIdentity.test.ts`는 패치한 템플릿을 패키징 도구와 같은 방법으로 렌더링해서 확인한다. WiX의 실제 빌드는 Windows나 CI에서만 확인할 수 있다.
-`src/packaging/webpackRenderer.js`는 `html-webpack-plugin`의 `userOptions`와 웹팩의 `NormalModuleReplacementPlugin`에 의존한다. 두 도구의 판이 오르면 `npm run build`와 그 테스트로 확인한다.
+`src/packaging/webpackRenderer.js`는 `html-webpack-plugin`의 `userOptions`와 웹팩의 `normalModuleFactory.afterResolve` 훅에 의존하고, `src/packaging/webpackMain.js`는 `copy-webpack-plugin`의 `filter` 옵션에 의존한다. 이 도구들의 판이 오르면 `npm run build`와 그 테스트로 확인한다.

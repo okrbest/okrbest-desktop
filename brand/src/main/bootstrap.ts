@@ -16,6 +16,7 @@ import {app} from 'electron';
 import log from 'electron-log';
 
 import brand from '../common/brand';
+import {withRetainedProductToken} from '../common/userAgent';
 
 export function applyDisplayName() {
     const nameBefore = app.getName();
@@ -34,6 +35,11 @@ export function applyDisplayName() {
     log.transports.file.setAppName(nameBefore);
 
     app.setName(brand.displayName);
+
+    // Electron's default User-Agent names the app. It is what the main process sends
+    // for its own requests to a server (src/main/server/serverAPI.ts) and what pop-ups
+    // use, so it has to carry the token the server relies on, as upstream's default does.
+    app.userAgentFallback = withRetainedProductToken(app.userAgentFallback, app.getVersion());
 }
 
 applyDisplayName();

@@ -6,7 +6,6 @@
 const path = require('path');
 
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const webpack = require('webpack');
 
 const brand = require('../../brand.json');
 
@@ -21,30 +20,78 @@ const REPLACED_MODULES = [
     ['src/assets/thumbnails/mattermost.svg', 'brand/assets/thumbnails/mattermost.svg'],
 ];
 
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Windows names the same file with either case of the drive letter.
+const fileKey = (file) => (process.platform === 'win32' ? path.normalize(file).toLowerCase() : path.normalize(file));
 
-// The pattern is the absolute path of the upstream file. It never matches an
-// import request, only the file a request was resolved to, so the swap happens
-// whether the module was imported through an alias or a relative path.
-function moduleReplacement([upstream, replacement]) {
-    const upstreamFile = path.join(repoRoot, upstream);
-    const brandFile = path.join(repoRoot, replacement);
+/**
+ * Bundles a brand file in place of an upstream module.
+ *
+ * The module is recognised by the file webpack resolved the import to, so it does
+ * not matter whether it was imported through an alias or a relative path. If a
+ * listed module is never met, the build fails: the app would otherwise ship the
+ * upstream logo without anyone noticing.
+ */
+class BrandModulesPlugin {
+    constructor(replacements = REPLACED_MODULES, root = repoRoot) {
+        this.replacements = replacements.map(([upstream, replacement]) => ({
+            upstream,
+            brandFile: path.join(root, replacement),
+            key: fileKey(path.join(root, upstream)),
+        }));
+        this.applied = new Set();
+    }
 
-    return new webpack.NormalModuleReplacementPlugin(
-        new RegExp(`^${escapeRegExp(upstreamFile)}$`),
-        ({createData}) => {
-            // Given a path, the plugin replaces `resource` alone and leaves `context` at the
-            // upstream folder, so the relative imports of the brand file would be resolved
-            // from there. Every field that names the file is moved instead.
-            createData.resource = brandFile;
-            createData.context = path.dirname(brandFile);
-            for (const field of ['request', 'userRequest']) {
-                if (typeof createData[field] === 'string') {
-                    createData[field] = createData[field].split(upstreamFile).join(brandFile);
-                }
+    /**
+     * @param {object} createData what webpack resolved for a module
+     * @returns {boolean} whether the module was replaced
+     */
+    replace(createData) {
+        const upstreamFile = createData.resource;
+        const entry = upstreamFile && this.replacements.find(({key}) => key === fileKey(upstreamFile));
+        if (!entry) {
+            return false;
+        }
+
+        // `context` is where the relative imports of the module are resolved from. It has to
+        // move with the file, or `../common/brand` in the brand file is looked up next to the
+        // upstream one. The request strings name the file as well.
+        createData.resource = entry.brandFile;
+        createData.context = path.dirname(entry.brandFile);
+        for (const field of ['request', 'userRequest']) {
+            if (typeof createData[field] === 'string') {
+                createData[field] = createData[field].split(upstreamFile).join(entry.brandFile);
             }
-        },
-    );
+        }
+
+        // Kept for the life of the plugin: a rebuild in watch mode resolves only what changed.
+        this.applied.add(entry.upstream);
+        return true;
+    }
+
+    notApplied() {
+        return this.replacements.map(({upstream}) => upstream).filter((upstream) => !this.applied.has(upstream));
+    }
+
+    apply(compiler) {
+        const name = 'BrandModulesPlugin';
+
+        compiler.hooks.normalModuleFactory.tap(name, (factory) => {
+            factory.hooks.afterResolve.tap(name, (resolveData) => {
+                this.replace(resolveData.createData);
+            });
+        });
+
+        compiler.hooks.thisCompilation.tap(name, (compilation) => {
+            compilation.hooks.seal.tap(name, () => {
+                for (const upstream of this.notApplied()) {
+                    compilation.errors.push(new compiler.webpack.WebpackError(
+                        `brand: ${upstream} was not bundled, so its brand replacement was not applied. ` +
+                        'If upstream moved or renamed the file, update REPLACED_MODULES in brand/src/packaging/webpackRenderer.js.',
+                    ));
+                }
+            });
+        });
+    }
 }
 
 // Every internal view has an HtmlWebpackPlugin whose title names the product.
@@ -73,9 +120,9 @@ function applyBrand(config) {
         ...config,
         plugins: [
             ...(config.plugins || []).map(withBrandTitle),
-            ...REPLACED_MODULES.map(moduleReplacement),
+            new BrandModulesPlugin(),
         ],
     };
 }
 
-module.exports = {applyBrand};
+module.exports = {applyBrand, BrandModulesPlugin};

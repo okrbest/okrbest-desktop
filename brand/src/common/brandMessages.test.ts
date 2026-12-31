@@ -6,7 +6,7 @@ import path from 'path';
 
 import {IntlMessageFormat} from 'intl-messageformat';
 
-import {languages} from '../../../i18n/i18n';
+import {languages, toMessages} from '../../../i18n/i18n';
 
 import brand from './brand';
 import {applyBrandToMessages} from './brandMessages';
@@ -83,7 +83,11 @@ describe('brand/src/common/brandMessages', () => {
 
     describe('brand/messages', () => {
         const messagesDir = path.resolve(__dirname, '../../messages');
+        const catalogsDir = path.resolve(__dirname, '../../../i18n');
         const files = fs.readdirSync(messagesDir).filter((file) => file.endsWith('.json'));
+
+        // i18n/ names the catalog of en-AU en_AU.json; every other catalog is named after its locale.
+        const catalogFileOf = (file: string) => (fs.existsSync(path.join(catalogsDir, file)) ? file : file.replace('-', '_'));
 
         it('should give the English message whose article does not fit the name', () => {
             expect(files).toContain('en.json');
@@ -102,6 +106,23 @@ describe('brand/src/common/brandMessages', () => {
 
         it.each(files)('should belong to a language the app ships: %s', (file) => {
             expect(Object.keys(languages)).toContain(path.basename(file, '.json'));
+        });
+
+        // An override is a copy of a whole message, so it goes stale when upstream rewrites
+        // that message. It may differ from the catalog only in the word that holds the name
+        // and in the words next to it (an article, a particle).
+        it.each(files)('should differ from the catalog only around the name in %s', (file) => {
+            const overrides: Record<string, string> = JSON.parse(fs.readFileSync(path.join(messagesDir, file), 'utf8'));
+            const catalog = toMessages(JSON.parse(fs.readFileSync(path.join(catalogsDir, catalogFileOf(file)), 'utf8')));
+
+            for (const [key, text] of Object.entries(overrides)) {
+                const upstream = catalog[key].split(TOKEN).join(NAME).split(/\s+/);
+                const words = text.split(/\s+/);
+                const aroundName = (index: number) => [index - 1, index, index + 1].some((at) => words[at]?.includes(NAME));
+
+                expect(words).toHaveLength(upstream.length);
+                expect(words.filter((word, index) => word !== upstream[index] && !aroundName(index))).toEqual([]);
+            }
         });
     });
 
@@ -129,6 +150,26 @@ describe('brand/src/common/brandMessages', () => {
 
         it('should use the article that fits the name in English', () => {
             expect(languages.en.url['renderer.components.developerModeIndicator.tooltip']).toContain(`an ${NAME} developer`);
+        });
+
+        it('should use the article that fits the name in Australian English', () => {
+            expect(languages['en-AU'].url['renderer.components.developerModeIndicator.tooltip']).toContain(`an ${NAME} developer`);
+        });
+
+        it('should use the article that fits the name in Hungarian', () => {
+            // "a" stands before a consonant and "az" before a vowel.
+            const withArticle = brand.messages.keys.filter((key) => (/\baz? /i).test(languages.hu.url[key].split(NAME)[0].slice(-3)));
+
+            expect(withArticle.length).toBeGreaterThanOrEqual(9);
+            for (const key of withArticle) {
+                expect(languages.hu.url[key]).toMatch(new RegExp(`\\b[Aa]z ${NAME}`));
+            }
+        });
+
+        it.each(['en', 'en-AU', 'hu'])('should not leave the article of a name that starts with a consonant in %s', (locale) => {
+            for (const key of brand.messages.keys) {
+                expect(languages[locale].url[key]).not.toMatch(new RegExp(`\\ba ${NAME}`, 'i'));
+            }
         });
 
         it('should use the particle that fits the name in Korean', () => {

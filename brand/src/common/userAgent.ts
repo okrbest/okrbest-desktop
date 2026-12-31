@@ -3,15 +3,21 @@
 
 import brand from './brand';
 
-// Electron puts `<app name>/<version>` into its default User-Agent. Since the app
-// runs under the display name, that token would be `O'talk/…`, with an apostrophe.
+// Electron puts `<app name>/<version>` into its default User-Agent. Upstream is
+// called Mattermost, so its default already carries the token the server looks
+// for. This app runs under its display name, which would put `O'talk/…`, with an
+// apostrophe, in that place.
 const OWN_NAMES = [brand.displayName, brand.fileName];
 
 /**
- * Tells whether a User-Agent token names this product. The app removes such
- * tokens from Electron's default User-Agent and then appends the one token the
- * server relies on, so the result has the same shape as the upstream app's.
+ * Returns Electron's default User-Agent with the token that names this app
+ * replaced by the token the server relies on (`Mattermost/<app version>`), which
+ * is what the upstream app sends. A User-Agent that does not name this app is
+ * returned unchanged.
  */
-export function isProductToken(token: string): boolean {
-    return token.startsWith(brand.retained.userAgentToken) || OWN_NAMES.some((name) => token.startsWith(`${name}/`));
+export function withRetainedProductToken(userAgent: string, version: string): string {
+    return userAgent.
+        split(' ').
+        map((token) => (OWN_NAMES.some((name) => token.startsWith(`${name}/`)) ? `${brand.retained.userAgentToken}/${version}` : token)).
+        join(' ');
 }

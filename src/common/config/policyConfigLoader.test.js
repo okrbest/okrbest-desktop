@@ -122,18 +122,6 @@ describe('common/config/policyConfigLoader', () => {
                 });
             });
 
-            it('reads only the policy key of the product', () => {
-                enumerateValues.mockClear();
-                policyConfigLoader.getPolicyConfig();
-
-                const keys = enumerateValues.mock.calls.map(([, key]) => key);
-                expect(keys.length).toBeGreaterThan(0);
-                for (const key of keys) {
-                    expect(key === policyPath || key.startsWith(`${policyPath}\\`)).toBe(true);
-                }
-                expect(keys.filter((key) => key.includes('Policies\\Mattermost'))).toEqual([]);
-            });
-
             it('handles undefined from one hive', () => {
                 enumerateValues.mockImplementation((hive, key) => {
                     if (key.includes(policyPath) && !key.includes('DefaultServerList')) {

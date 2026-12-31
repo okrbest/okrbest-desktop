@@ -43,14 +43,49 @@ describe('webpack.config.main.js', () => {
             expect(pattern.priority).toBeGreaterThan(upstream.priority || 0);
         });
 
-        it('should not fail the build while the brand assets are not generated yet', () => {
-            expect(brandPattern().noErrorOnMissing).toBe(true);
+        it('should fail the build when no brand asset is copied', () => {
+            // Without this the app would ship the upstream icons and nobody would notice.
+            expect(brandPattern().noErrorOnMissing).toBeFalsy();
         });
 
-        it('should leave the icon sources and the manifest out of the app', () => {
-            const ignored = brandPattern().globOptions.ignore;
+        describe('which files are copied', () => {
+            const {brandAssetsFilter} = require('./webpackMain');
 
-            expect(ignored).toEqual(expect.arrayContaining(['**/source/**', '**/manifest.json']));
+            const assets = path.join(repoRoot, 'brand/assets');
+            const copies = (...parts) => brandPattern().filter(path.join(assets, ...parts));
+
+            it('should copy the icons', () => {
+                expect(copies('icon.ico')).toBe(true);
+                expect(copies('linux', 'app_icon.png')).toBe(true);
+                expect(copies('osx', 'menuIcons', 'MenuIcon16Template.png')).toBe(true);
+                expect(copies('thumbnails', 'mattermost.svg')).toBe(true);
+            });
+
+            it('should leave the icon sources and the manifest out of the app', () => {
+                expect(copies('source', 'mark.svg')).toBe(false);
+                expect(copies('source', 'SOURCE.md')).toBe(false);
+                expect(copies('manifest.json')).toBe(false);
+            });
+
+            it('should leave hidden files out of the app', () => {
+                expect(copies('.DS_Store')).toBe(false);
+                expect(copies('osx', '.DS_Store')).toBe(false);
+            });
+
+            it('should decide by the path inside brand/assets, not by the folders above the checkout', () => {
+                // C:/Users/<name>/source/repos is where Visual Studio clones by default. A glob
+                // such as `**/source/**` is matched against the absolute path and would skip every icon there.
+                const elsewhere = path.join(path.sep, 'home', 'user', 'source', 'repos', 'app', 'brand', 'assets');
+                const filter = brandAssetsFilter(elsewhere);
+
+                expect(filter(path.join(elsewhere, 'icon.ico'))).toBe(true);
+                expect(filter(path.join(elsewhere, 'windows', 'tray_dark.ico'))).toBe(true);
+                expect(filter(path.join(elsewhere, 'source', 'mark.svg'))).toBe(false);
+            });
+
+            it('should not rely on a glob that is matched against the absolute path', () => {
+                expect(brandPattern().globOptions?.ignore).toBeUndefined();
+            });
         });
     });
 });

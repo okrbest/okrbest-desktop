@@ -35,6 +35,8 @@ describe('brand identifiers written outside the brand definition', () => {
             ['company.email', `const maintainer = 'Someone <${brand.company.email}>';`],
             ['windows.policyRegistryPath', `const key = '${brand.windows.policyRegistryPath.replace(/\\/g, '\\\\')}';`],
             ['windows.policyRegistryPath', `HKLM:\\${brand.windows.policyRegistryPath}\\DefaultServerList`],
+            ['windows.msiUpgradeCode', `upgradeCode: '${brand.windows.msiUpgradeCode}',`],
+            ['windows.msiUpgradeCode', `<Product UpgradeCode="${brand.windows.msiUpgradeCode.slice(1, -1).toLowerCase()}">`],
         ])('should report the written %s', (identifier, line) => {
             // The registry path ends in the file name, so such a line is reported for both.
             expect(audit(line)).toContainEqual({file: 'src/main/example.ts', line: 1, identifier});

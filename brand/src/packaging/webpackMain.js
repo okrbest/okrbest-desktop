@@ -3,26 +3,41 @@
 
 // Wraps the webpack configuration of the main process (webpack.config.main.js).
 
+const path = require('path');
+
 const CopyPlugin = require('copy-webpack-plugin');
 
 const BOOTSTRAP_ENTRY = './brand/src/main/bootstrap.ts';
+const BRAND_ASSETS_DIR = path.resolve(__dirname, '../../assets');
+
+// Which files under brand/assets go into the app. The icon sources and the
+// manifest are inputs of brand/tools, and hidden files are never assets.
+// The decision is made on the path inside brand/assets: the copy plugin matches
+// its `ignore` globs against the absolute path, so a glob such as `**/source/**`
+// would also match a checkout that lives under a folder named `source`.
+function brandAssetsFilter(assetsDir) {
+    return (file) => {
+        const parts = path.relative(assetsDir, file).split(path.sep);
+        if (parts.some((part) => part.startsWith('.'))) {
+            return false;
+        }
+        return parts[0] !== 'source' && parts.join('/') !== 'manifest.json';
+    };
+}
 
 // The app reads its tray, menu bar, notification and window icons at run time
 // from `assets/` next to the bundle. brand/assets mirrors the layout of
 // src/assets, so copying it afterwards with `force` replaces the upstream icons
 // without touching the code that loads them. A higher priority is copied later.
+// The plugin fails the build when the pattern copies nothing, which is what keeps
+// the app from shipping the upstream icons unnoticed.
 const BRAND_ASSETS_PATTERN = {
     from: '**/*',
     context: 'brand/assets',
     to: 'assets/',
     force: true,
     priority: 10,
-    noErrorOnMissing: true,
-    globOptions: {
-
-        // The icon sources and the manifest are inputs of brand/tools, not part of the app.
-        ignore: ['**/source/**', '**/manifest.json'],
-    },
+    filter: brandAssetsFilter(BRAND_ASSETS_DIR),
 };
 
 function withBootstrap(entry) {
@@ -61,4 +76,4 @@ function applyBrand(config) {
     };
 }
 
-module.exports = {applyBrand};
+module.exports = {applyBrand, brandAssetsFilter};

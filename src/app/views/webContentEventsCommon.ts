@@ -5,11 +5,12 @@ import path from 'path';
 import type {Event, WebContentsConsoleMessageEventParams, WebContentsWillFrameNavigateEventParams} from 'electron';
 
 import MessageModal from 'app/mainWindow/modals/messageModal';
-import {MATTERMOST_PROTOCOL} from 'common/constants';
 import type {Logger} from 'common/log';
 import {getLevel} from 'common/log';
 import {parseURL} from 'common/utils/url';
 import {localizeMessage} from 'main/i18nManager';
+
+import {isAppProtocol} from '../../../brand/src/common/deepLink';
 
 export function showInvalidLinkModal() {
     MessageModal.showErrorModal(
@@ -50,7 +51,7 @@ function sanitizeMessage(sourceURL: string, message: string) {
 }
 
 export function isCustomProtocol(url: URL) {
-    return url.protocol !== 'http:' && url.protocol !== 'https:' && url.protocol !== `${MATTERMOST_PROTOCOL}:`;
+    return url.protocol !== 'http:' && url.protocol !== 'https:' && !isAppProtocol(url.protocol);
 }
 
 // Subframes only guard against custom protocols launching external handlers; loopback/private
@@ -83,7 +84,7 @@ export function isAllowedSubframeNavigation(rawURL?: string): boolean {
 }
 
 export function isMattermostProtocol(url: URL) {
-    return url.protocol === `${MATTERMOST_PROTOCOL}:`;
+    return isAppProtocol(url.protocol);
 }
 
 export const generateWillFrameNavigate = (log: Logger) => (event: Event<WebContentsWillFrameNavigateEventParams>) => {

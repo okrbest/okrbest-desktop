@@ -3,9 +3,9 @@
 // See LICENSE.txt for license information.
 
 import AutoLaunch from 'auto-launch';
+import {app} from 'electron';
 import isDev from 'electron-is-dev';
 
-import brandValues from 'common/brandValues';
 import {Logger} from 'common/log';
 
 const log = new Logger('AutoLauncher');
@@ -15,7 +15,7 @@ export class AutoLauncher {
 
     constructor() {
         this.appLauncher = new AutoLaunch({
-            name: brandValues.fileName,
+            name: app.name,
             isHidden: true,
         });
     }
@@ -25,7 +25,7 @@ export class AutoLauncher {
             return;
         }
         const appLauncher = new AutoLaunch({
-            name: brandValues.fileName,
+            name: app.name,
         });
         const enabled = await appLauncher.isEnabled();
         if (enabled) {

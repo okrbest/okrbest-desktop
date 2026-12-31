@@ -1,0 +1,11 @@
+{
+    "main.app.app.handleAppCertificateError.certError.dialog.message": "Probléma van a szerver biztonsági tanúsítványával vagy az üzenetben található beágyazott tartalommal. Kérjük, forduljon az O'talk rendszergazdájához vagy az IT-osztályhoz a probléma megoldása érdekében.",
+    "renderer.components.configureServer.url.info": "Az O'talk szerver URL-je",
+    "renderer.components.configureServer.url.urlNotMatched": "A megadott szerver URL nem egyezik az O'talk szerverén beállított Rendszer URL-lel. Szerver verziója: {serverVersion}",
+    "renderer.components.configureServer.url.urlUpdated": "A megadott szerver URL-t frissítettük, hogy megegyezzen az O'talk szerverén beállított Rendszer URL-lel. Szerver verziója: {serverVersion}",
+    "renderer.components.developerModeIndicator.tooltip": "A fejlesztői mód engedélyezve van. Ezt csak akkor engedélyezze, ha az O'talk fejlesztője utasította erre.",
+    "renderer.components.newServerModal.serverURL.description": "Az O'talk szerver URL-je. Így kell kezdődnie: http:// vagy https://.",
+    "renderer.components.newServerModal.warning.urlNotMatched": "A szerver URL nem egyezik az O'talk szerverén beállított Rendszer URL-lel. Szerver verziója: {serverVersion}",
+    "renderer.components.newServerModal.warning.urlUpdated": "A megadott szerver URL-t frissítettük, hogy megegyezzen az O'talk szerverén beállított Rendszer URL-lel. Szerver verziója: {serverVersion}",
+    "renderer.components.welcomeScreen.slides.welcome.subtitle": "Az O'talk egy szuverén együttműködési platform, amelyet műveleti környezetekhez és megalkuvást nem ismerő biztonságra terveztek."
+}

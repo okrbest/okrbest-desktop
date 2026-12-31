@@ -8,7 +8,9 @@
 
 import brand from './brand';
 
+import enAUOverrides from '../../messages/en-AU.json';
 import enOverrides from '../../messages/en.json';
+import huOverrides from '../../messages/hu.json';
 import koOverrides from '../../messages/ko.json';
 
 export type Messages = Record<string, string>;
@@ -26,9 +28,12 @@ export type MessageDefinition = {
 };
 
 // Whole messages for the cases where replacing the name is not enough, by locale:
-// English needs "an" before the name, and the Korean particle depends on how the name ends.
+// English needs "an" and Hungarian needs "az" before a name that starts with a vowel,
+// and the Korean particle depends on how the name ends.
 const OVERRIDES: Record<string, Messages> = {
     en: enOverrides,
+    'en-AU': enAUOverrides,
+    hu: huOverrides,
     ko: koOverrides,
 };
 

@@ -7,6 +7,16 @@ import brand from './brand';
 // against it), and the schemes that are registered in addition to it.
 const [HANDLED_SCHEME] = brand.retained.schemes;
 const ADDED_SCHEMES = brand.protocol.schemes.filter((scheme) => !brand.retained.schemes.includes(scheme));
+const APP_PROTOCOLS = new Set(brand.protocol.schemes.map((scheme) => `${scheme}:`));
+
+/**
+ * Tells whether a URL protocol (`otalk:`, as `URL.protocol` reports it) belongs
+ * to a scheme the app registers. A link of such a scheme that is clicked inside
+ * a server view is opened by the app itself, whichever of the schemes it uses.
+ */
+export function isAppProtocol(protocol: string): boolean {
+    return APP_PROTOCOLS.has(protocol);
+}
 
 /**
  * Rewrites a link of a scheme the brand adds (`otalk://`) to the scheme the app

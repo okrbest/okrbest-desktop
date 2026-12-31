@@ -1,6 +1,7 @@
 // Copyright (c) 2026-present OKR Best Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import {execFileSync} from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -136,13 +137,14 @@ describe('auditAssetCoverage', () => {
 describe('src/assets', () => {
     const upstreamAssets = path.resolve(__dirname, '../../../src/assets');
 
-    const listFiles = (dir: string, prefix = ''): string[] => fs.readdirSync(dir, {withFileTypes: true}).flatMap((entry) => {
-        const relative = `${prefix}${entry.name}`;
-        return entry.isDirectory() ? listFiles(path.join(dir, entry.name), `${relative}/`) : [relative];
-    });
+    // Tracked files and new files that are not ignored: a file the operating system
+    // leaves behind (.DS_Store, Thumbs.db) is not an asset.
+    const listFiles = () => execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {cwd: upstreamAssets, encoding: 'utf8'}).
+        split('\0').
+        filter((file) => file && fs.existsSync(path.join(upstreamAssets, file)));
 
     it('should be covered file by file by the brand assets or the exclusion list', () => {
-        const files = listFiles(upstreamAssets);
+        const files = listFiles();
 
         expect(files.length).toBeGreaterThan(50);
         expect(auditAssetCoverage(files, manifest.files.map((file) => file.path), allowlist.assetExclusions)).toEqual([]);
@@ -157,7 +159,7 @@ describe('src/assets', () => {
     });
 
     it('should not exclude a path that no longer exists', () => {
-        const files = listFiles(upstreamAssets);
+        const files = listFiles();
 
         for (const exclusion of allowlist.assetExclusions as Array<{path: string}>) {
             const stillThere = exclusion.path.endsWith('/') ? files.some((file) => file.startsWith(exclusion.path)) : files.includes(exclusion.path);

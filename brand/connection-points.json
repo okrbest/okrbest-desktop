@@ -30,12 +30,6 @@
         "kind": "config"
     },
     {
-        "file": "src/main/AutoLauncher.ts",
-        "summary": "The auto-launch entry is registered under the file name from the brand values instead of app.name, which is now the display name and contains an apostrophe.",
-        "marker": "brandValues.fileName",
-        "kind": "code"
-    },
-    {
         "file": "e2e/specs/server_management/popout_windows.test.ts",
         "summary": "The window title assertions read the display name from brand/brand.json instead of expecting Mattermost.",
         "marker": "brand.displayName",
@@ -55,7 +49,7 @@
     },
     {
         "file": "src/main/utils.ts",
-        "summary": "The User-Agent filter removes the tokens that name this product through isProductToken from brand/src/common/userAgent.ts, and the app id in the macOS screen capture permission reset command is read from the brand values. The Mattermost/<version> token appended to the User-Agent is unchanged.",
+        "summary": "The app id in the macOS screen capture permission reset command is read from the brand values instead of being written as Mattermost.Desktop.",
         "marker": "brandValues.appId",
         "kind": "code"
     },
@@ -121,7 +115,7 @@
     },
     {
         "file": "src/common/config/policyConfigLoader.test.js",
-        "summary": "The expected policy registry path is read from the brand values instead of SOFTWARE\\Policies\\Mattermost, and a test checks that no other policy key is read.",
+        "summary": "The expected policy registry path is read from the brand values instead of SOFTWARE\\Policies\\Mattermost.",
         "marker": "mockBrandValues.windows.policyRegistryPath",
         "kind": "test"
     },
@@ -148,5 +142,11 @@
         "summary": "Added rules that ignore the local state and scratch paths of the workflow.",
         "marker": "/.worktrees/",
         "kind": "config"
+    },
+    {
+        "file": "src/app/views/webContentEventsCommon.ts",
+        "summary": "A link clicked inside a server view is treated as the app's own protocol when it uses any registered scheme (otalk:// as well as mattermost://), through brand/src/common/deepLink.ts.",
+        "marker": "isAppProtocol",
+        "kind": "code"
     }
 ]

@@ -222,15 +222,15 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 | `src/main/app/initialize.ts` | AppUserModelID와 시작할 때 등록하는 스킴을 `common/brandValues`에서 읽는다 | 식별자를 Mattermost와 나누고 `otalk` 스킴을 함께 등록한다 |
 | `src/main/app/utils.ts` | `getDeeplinkingURL`이 `brand/src/common/deepLink.ts`로 `otalk://` 링크를 `mattermost://`로 바꾼다 | 두 스킴의 링크를 같은 방식으로 처리한다 |
 | `src/main/ParseArgs.ts` | 명령줄 인자에서 두 스킴의 링크를 찾고 `otalk://`을 `mattermost://`로 바꾼다 | 위와 같다 |
-| `src/main/utils.ts` | User-Agent에서 지울 토큰을 `brand/src/common/userAgent.ts`로 판별하고, 권한 초기화 명령의 앱 식별자를 `common/brandValues`에서 읽는다 | 앱 이름이 든 토큰을 지워 User-Agent의 모양을 원본과 같게 한다. `Mattermost/<버전>` 토큰을 붙이는 줄은 고치지 않았다 |
-| `src/main/AutoLauncher.ts` | 자동 실행 항목의 이름을 `common/brandValues`의 파일 이름으로 바꿨다 | 실행 중의 앱 이름에는 아포스트로피가 있다 |
+| `src/main/utils.ts` | 화면 녹화 권한을 초기화하는 명령의 앱 식별자를 `common/brandValues`에서 읽는다 | 식별자를 Mattermost와 나눈다. User-Agent를 만드는 줄은 고치지 않았다. 앱 이름이 든 토큰은 `brand/src/main/bootstrap.ts`가 기본 User-Agent에서 바꾼다 |
 | `src/main/updateNotifier.ts` | 내려받을 설치 파일 이름의 접두사를 `common/brandValues`의 패키지 이름으로 바꿨다 | 산출물 파일 이름과 맞춘다 |
 | `src/main/notifications/dnd-windows.ts` | 방해 금지 확인에 넘기는 앱 식별자를 `common/brandValues`에서 읽는다 | 식별자를 Mattermost와 나눈다 |
 | `src/common/constants.ts` | 연결 확인 주소와 기본 링크 여섯 개를 `./brandValues`에서 읽는다 | Mattermost 소유의 주소로 요청과 링크가 가지 않게 한다 |
 | `src/common/config/buildConfig.ts` | 업데이트 설정과 주소, 자동으로 허용하는 스킴을 `../brandValues`에서 읽는다 | 업데이트 확인을 끄고 `otalk` 스킴을 허용한다. 이 파일은 단독으로 컴파일되므로 사본을 상대 경로로 가져온다 |
 | `src/common/config/policyConfigLoader.ts` | 정책 레지스트리 경로를 `common/brandValues`에서 읽는다 | Mattermost의 정책 키를 읽지 않는다 |
 | `src/app/serverHub.ts` | 서버의 사이트 이름이 기본값인지를 `brand/src/common/serverName.ts`로 판별한다 | OKR Best 서버의 기본 사이트 이름 `O'talk`도 기본값으로 본다 |
-| `src/common/config/policyConfigLoader.test.js` | 기대하는 정책 경로를 `common/brandValues`에서 읽고, 다른 정책 키를 읽지 않는다는 테스트를 더했다 | 값이 바뀌어 실패하는 원본 테스트다 |
+| `src/app/views/webContentEventsCommon.ts` | 서버 화면 안에서 누른 링크가 앱의 스킴인지를 `brand/src/common/deepLink.ts`의 `isAppProtocol`로 판별한다 | `otalk://` 링크도 `mattermost://` 링크처럼 앱이 직접 연다. 고치기 전에는 다른 프로그램으로 열지 묻는 창이 떴다 |
+| `src/common/config/policyConfigLoader.test.js` | 기대하는 정책 경로를 `common/brandValues`에서 읽는다 | 값이 바뀌어 실패하는 원본 테스트다 |
 | `src/app/menus/appMenu/help.test.js` | 기대하는 문제 신고 주소를 `common/constants`에서 읽는다 | 위와 같다 |
 | `e2e/specs/server_management/popout_windows.test.ts` | 창 제목의 기대값을 `brand/brand.json`의 표시 이름으로 바꿨다 | 위와 같다 |
 | `e2e/specs/menu_bar/help_menu.test.ts` | 도움말 주소의 기대 호스트를 `brand/brand.json`에서 읽는다 | 위와 같다 |

@@ -2,42 +2,50 @@
 // See LICENSE.txt for license information.
 
 import brand from './brand';
-import {isProductToken} from './userAgent';
+import {withRetainedProductToken} from './userAgent';
+
+const TOKEN = brand.retained.userAgentToken;
+
+// Electron's default User-Agent for an app called `name` at version `version`.
+const electronDefault = (name: string, version: string) => {
+    return `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ${name}/${version} Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`;
+};
 
 describe('brand/src/common/userAgent', () => {
-    describe('isProductToken', () => {
-        it('should recognise the token Electron adds for the app under its display name', () => {
-            expect(isProductToken(`${brand.displayName}/6.5.0`)).toBe(true);
+    describe('withRetainedProductToken', () => {
+        it('should put the token the server relies on where Electron put the display name', () => {
+            expect(withRetainedProductToken(electronDefault(brand.displayName, '6.5.0'), '6.5.0')).toBe(electronDefault(TOKEN, '6.5.0'));
         });
 
-        it('should recognise the token Electron adds for the app under its file name', () => {
-            expect(isProductToken(`${brand.fileName}/6.5.0-develop.1`)).toBe(true);
+        it('should do the same when Electron used the file name', () => {
+            expect(withRetainedProductToken(electronDefault(brand.fileName, '6.5.0-develop.1'), '6.5.0-develop.1')).toBe(electronDefault(TOKEN, '6.5.0-develop.1'));
         });
 
-        it('should recognise the retained token, which the app adds again at the end', () => {
-            expect(isProductToken(`${brand.retained.userAgentToken}/6.5.0`)).toBe(true);
-            expect(isProductToken(brand.retained.userAgentToken)).toBe(true);
+        it('should leave no apostrophe in the header', () => {
+            expect(withRetainedProductToken(electronDefault(brand.displayName, '6.5.0'), '6.5.0')).not.toContain('\'');
         });
 
-        it.each([
-            'Mozilla/5.0',
-            '(X11;',
-            'Linux',
-            'x86_64)',
-            'AppleWebKit/537.36',
-            '(KHTML,',
-            'like',
-            'Gecko)',
-            'Chrome/156.0.8078.149',
-            'Electron/45.8.0',
-            'Safari/537.36',
-        ])('should leave the browser token %s alone', (token) => {
-            expect(isProductToken(token)).toBe(false);
+        it('should carry the version of the app, whatever Electron wrote next to the name', () => {
+            expect(withRetainedProductToken(electronDefault(brand.displayName, '0.0'), '6.5.0')).toContain(` ${TOKEN}/6.5.0 `);
         });
 
-        it('should not take a token that only begins like the app name', () => {
-            expect(isProductToken(`${brand.fileName}ish/1.0`)).toBe(false);
-            expect(isProductToken(`Not${brand.fileName}/1.0`)).toBe(false);
+        it('should keep the browser tokens', () => {
+            const tokens = withRetainedProductToken(electronDefault(brand.displayName, '6.5.0'), '6.5.0').split(' ');
+
+            expect(tokens).toEqual(expect.arrayContaining(['Mozilla/5.0', 'AppleWebKit/537.36', 'Chrome/156.0.8078.149', 'Electron/45.8.0', 'Safari/537.36']));
+        });
+
+        it('should leave a User-Agent without the name of the app as it is', () => {
+            const plain = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36';
+
+            expect(withRetainedProductToken(plain, '6.5.0')).toBe(plain);
+            expect(withRetainedProductToken(electronDefault(TOKEN, '6.5.0'), '6.5.0')).toBe(electronDefault(TOKEN, '6.5.0'));
+        });
+
+        it('should not take a token that only begins like the name of the app', () => {
+            const other = electronDefault(`${brand.fileName}ish`, '1.0');
+
+            expect(withRetainedProductToken(other, '6.5.0')).toBe(other);
         });
     });
 });

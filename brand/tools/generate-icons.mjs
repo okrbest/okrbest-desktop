@@ -11,6 +11,9 @@
 // The same sources give the same bytes: every image is drawn from the mark's
 // vector path at its final pixel size, and the .ico and .icns containers are
 // written here, so the result depends only on the pinned version of sharp.
+// The committed files were written on Linux x64, and that is where --check has
+// been run. sharp ships a separate build of its image library for each platform,
+// so on another platform --check may report PNG files whose pixels are the same.
 // The generated files are committed. The app build does not run this script.
 
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -286,6 +289,15 @@ async function checkSources() {
 
 const checkOnly = process.argv.includes('--check');
 
+// A text file can come out of a checkout with CRLF line ends (Git on Windows).
+// That is not a difference from what the sources produce.
+function sameContent(file, current, content) {
+    if (file.format === 'svg') {
+        return current.toString('utf8').replace(/\r\n/g, '\n') === content.toString('utf8');
+    }
+    return current.equals(content);
+}
+
 await checkSources();
 
 const stale = [];
@@ -305,7 +317,7 @@ for (const file of manifest.files) {
         } catch {
             // A missing file is reported like a stale one.
         }
-        if (!current || !current.equals(content)) {
+        if (!current || !sameContent(file, current, content)) {
             stale.push(file.path);
         }
     } else {

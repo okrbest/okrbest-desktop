@@ -60,7 +60,7 @@
         },
         {
             "path": "linux/ICONS.md",
-            "reason": "A note about the upstream icon sources. It is not shipped with the app."
+            "reason": "A note about the upstream icon sources. The build copies it into the app archive with the rest of src/assets, but nothing shows it to the user."
         },
         {
             "path": "linux/create_desktop_file.test.js",

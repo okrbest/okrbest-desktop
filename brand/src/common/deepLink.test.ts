@@ -1,7 +1,7 @@
 // Copyright (c) 2026-present OKR Best Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
-import {findDeepLinkIndex, normalizeDeepLink} from './deepLink';
+import {findDeepLinkIndex, isAppProtocol, normalizeDeepLink} from './deepLink';
 
 describe('brand/src/common/deepLink', () => {
     describe('normalizeDeepLink', () => {
@@ -57,6 +57,25 @@ describe('brand/src/common/deepLink', () => {
         it('should report that there is no link', () => {
             expect(findDeepLinkIndex(['app', '--flag', 'https://server-1.com'])).toBe(-1);
             expect(findDeepLinkIndex([])).toBe(-1);
+        });
+    });
+
+    describe('isAppProtocol', () => {
+        it('should recognise the protocol of every registered scheme', () => {
+            expect(isAppProtocol('otalk:')).toBe(true);
+            expect(isAppProtocol('mattermost:')).toBe(true);
+        });
+
+        it('should take the protocol as a URL reports it, with the colon', () => {
+            expect(isAppProtocol(new URL('otalk://server-1.com/team').protocol)).toBe(true);
+            expect(isAppProtocol('otalk')).toBe(false);
+        });
+
+        it('should not recognise the protocol of another program', () => {
+            expect(isAppProtocol('https:')).toBe(false);
+            expect(isAppProtocol('zoommtg:')).toBe(false);
+            expect(isAppProtocol('otalks:')).toBe(false);
+            expect(isAppProtocol('')).toBe(false);
         });
     });
 });

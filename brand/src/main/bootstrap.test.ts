@@ -14,7 +14,13 @@ const mockState = {
     calls: [] as string[],
     pinned: {} as Record<string, string>,
     logName: undefined as string | undefined,
+    userAgent: undefined as string | undefined,
 };
+
+const MOCK_APP_VERSION = '6.5.0';
+
+// Electron builds its default User-Agent from the current app name until one is set.
+const mockDefaultUserAgent = () => `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ${mockState.name}/${MOCK_APP_VERSION} Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`;
 
 const mockResolvePath = (key: string): string => {
     if (mockState.pinned[key]) {
@@ -36,6 +42,14 @@ const mockResolvePath = (key: string): string => {
 
 jest.mock('electron', () => ({
     app: {
+        getVersion: jest.fn(() => MOCK_APP_VERSION),
+        get userAgentFallback() {
+            return mockState.userAgent ?? mockDefaultUserAgent();
+        },
+        set userAgentFallback(value: string) {
+            mockState.calls.push('setUserAgentFallback');
+            mockState.userAgent = value;
+        },
         getName: jest.fn(() => mockState.name),
         setName: jest.fn((name: string) => {
             mockState.calls.push('setName');
@@ -82,6 +96,7 @@ describe('brand/src/main/bootstrap', () => {
         mockState.calls = [];
         mockState.pinned = {};
         mockState.logName = undefined;
+        mockState.userAgent = undefined;
         jest.isolateModules(() => {
             require('./bootstrap');
         });
@@ -102,11 +117,21 @@ describe('brand/src/main/bootstrap', () => {
             expect(pinned.userData).not.toContain(brand.displayName);
         });
 
-        it('should set the display name last', () => {
+        it('should set the display name after every path is pinned', () => {
             const state = runBootstrap(brand.fileName, platform);
 
-            expect(state.calls[state.calls.length - 1]).toBe('setName');
+            const setNameAt = state.calls.indexOf('setName');
             expect(state.name).toBe(brand.displayName);
+            expect(state.calls.slice(setNameAt + 1).filter((call) => call.startsWith('setPath') || call === 'setAppLogsPath')).toEqual([]);
+            expect(state.calls.lastIndexOf('setPath:userData')).toBeLessThan(setNameAt);
+        });
+
+        it('should make the default User-Agent name the product the way the server expects', () => {
+            // Requests the main process makes itself (net.request, pop-ups) use this default.
+            const state = runBootstrap(brand.fileName, platform);
+
+            expect(state.userAgent).toBe(`Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ${brand.retained.userAgentToken}/${MOCK_APP_VERSION} Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`);
+            expect(state.userAgent).not.toContain('\'');
         });
 
         it('should keep the apostrophe of the display name out of every path', () => {

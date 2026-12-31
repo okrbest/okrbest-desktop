@@ -9,6 +9,8 @@
 import fs from 'fs';
 import path from 'path';
 
+import {app} from 'electron';
+
 import buildConfig from 'common/config/buildConfig';
 import {COOKIE_NAME_AUTH_TOKEN, COOKIE_NAME_CSRF, COOKIE_NAME_USER_ID, MATTERMOST_PROTOCOL} from 'common/constants';
 import {CALLS_PLUGIN_ID, CALLS_V2_PLUGIN_ID} from 'common/utils/constants';
@@ -18,19 +20,24 @@ import brand from '../common/brand';
 
 const APP_VERSION = '6.5.0';
 
-// What Electron reports once the bootstrap has switched the app to the display name.
-const mockElectronUserAgent = `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) O'talk/${APP_VERSION} Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`;
+// Electron's own default once the app runs under its display name.
+const mockElectronDefault = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) O\'talk/6.5.0 Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36';
 
-jest.mock('electron', () => ({
-    app: {
-        name: 'O\'talk',
-        getVersion: () => '6.5.0',
-        get userAgentFallback() {
-            return mockElectronUserAgent;
+// The app as it is after brand/src/main/bootstrap.ts ran: the default User-Agent is the
+// one the bootstrap sets from Electron's own.
+jest.mock('electron', () => {
+    const {withRetainedProductToken} = jest.requireActual('../common/userAgent');
+    return {
+        app: {
+            name: 'O\'talk',
+            getVersion: () => '6.5.0',
+            get userAgentFallback() {
+                return withRetainedProductToken(mockElectronDefault, '6.5.0');
+            },
         },
-    },
-    shell: {},
-}));
+        shell: {},
+    };
+});
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const builderConfig = require('../../../electron-builder.ts');
@@ -42,11 +49,35 @@ const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), 'utf8'
 const {retained} = brand;
 
 describe('server contracts', () => {
-    describe('User-Agent', () => {
+    describe('default User-Agent, sent with the requests the main process makes itself', () => {
+        const tokens = () => app.userAgentFallback.split(' ');
+
+        it('should carry the token the server looks for, with the app version', () => {
+            expect(tokens()).toContain(`${retained.userAgentToken}/${APP_VERSION}`);
+        });
+
+        it('should carry the Electron token', () => {
+            expect(tokens().some((token) => token.startsWith('Electron/'))).toBe(true);
+        });
+
+        it('should not carry a token named after the app itself, nor an apostrophe', () => {
+            const own = tokens().filter((token) => token.startsWith(`${brand.displayName}/`) || token.startsWith(`${brand.fileName}/`));
+
+            expect(own).toEqual([]);
+            expect(app.userAgentFallback).not.toContain('\'');
+        });
+
+        it('should be the default the upstream app has', () => {
+            expect(app.userAgentFallback).toBe(`Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) ${retained.userAgentToken}/${APP_VERSION} Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`);
+        });
+    });
+
+    describe('User-Agent of the server views', () => {
         const tokens = () => composeUserAgent().split(' ');
 
         it('should carry the token the server web app looks for, with the app version', () => {
             expect(tokens()).toContain(`${retained.userAgentToken}/${APP_VERSION}`);
+            expect(tokens().filter((token) => token.startsWith(`${retained.userAgentToken}/`))).toHaveLength(1);
         });
 
         it('should carry the Electron token', () => {

@@ -20,7 +20,10 @@ const describeLinux = process.platform === 'linux' ? describe : describe.skip;
 describe('brand/assets/linux/create_desktop_file.sh', () => {
     const script = () => fs.readFileSync(scriptPath, 'utf8');
 
-    it('should be executable', () => {
+    // Windows has no executable bit. The file is packaged from a Linux or macOS checkout.
+    const itWithFileModes = process.platform === 'win32' ? it.skip : it;
+
+    itWithFileModes('should be executable', () => {
         // eslint-disable-next-line no-bitwise
         expect(fs.statSync(scriptPath).mode & 0o111).not.toBe(0);
     });
