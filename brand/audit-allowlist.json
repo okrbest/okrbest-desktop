@@ -1,0 +1,71 @@
+{
+    "retainedProductNameInMessages": [],
+    "identifierLiteralExceptions": [],
+    "assetExclusions": [
+        {
+            "path": "fonts/",
+            "reason": "Typefaces of the user interface. They do not carry a brand."
+        },
+        {
+            "path": "sounds/",
+            "reason": "Notification sounds. They do not carry a brand."
+        },
+        {
+            "path": "thumbnails/audio.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/code.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/excel.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/generic.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/image.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/patch.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/pdf.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/ppt.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/text.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/video.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/word.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "thumbnails/zip.svg",
+            "reason": "A file type icon of the downloads list. It does not carry a brand."
+        },
+        {
+            "path": "linux/ICONS.md",
+            "reason": "A note about the upstream icon sources. It is not shipped with the app."
+        },
+        {
+            "path": "linux/create_desktop_file.test.js",
+            "reason": "The upstream test of the upstream script. The brand copy of the script is tested by brand/src/contracts/linuxHelperFiles.test.ts."
+        }
+    ],
+    "unbrandedUpstreamFiles": []
+}

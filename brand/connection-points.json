@@ -1,0 +1,152 @@
+[
+    {
+        "file": ".eslintrc.json",
+        "summary": "Added lint overrides for the fork-owned files under brand/ and for src/common/brandValues.ts: the OKR Best Inc file header, the Jest environment for brand tests, and CommonJS in the packaging helpers. The default header rule is unchanged.",
+        "marker": "OKR Best Inc. All Rights Reserved.",
+        "kind": "config"
+    },
+    {
+        "file": "electron-builder.ts",
+        "summary": "The exported configuration is passed through applyBrand from brand/src/packaging/builder.js, which sets the product name, identifiers, protocols, icons, policy templates and notices of O'talk. The upstream values in this file are unchanged.",
+        "marker": "applyBrand(config, pkg)",
+        "kind": "config"
+    },
+    {
+        "file": "webpack.config.main.js",
+        "summary": "The exported configuration is passed through applyBrand from brand/src/packaging/webpackMain.js, which runs brand/src/main/bootstrap.ts before the upstream entry point and copies brand/assets over the copied upstream assets.",
+        "marker": "applyBrand(module.exports)",
+        "kind": "config"
+    },
+    {
+        "file": "webpack.config.renderer.js",
+        "summary": "The exported configuration is passed through applyBrand from brand/src/packaging/webpackRenderer.js, which puts the display name into the titles of the internal views and swaps the logo modules for the ones under brand/src/renderer.",
+        "marker": "applyBrand(module.exports)",
+        "kind": "config"
+    },
+    {
+        "file": "scripts/afterpack.js",
+        "summary": "The Windows and macOS file names of the app whose fuses are flipped are read from the packager instead of being written as Mattermost.exe and Mattermost.app. The fuse settings are unchanged.",
+        "marker": "context.packager.appInfo.productFilename",
+        "kind": "config"
+    },
+    {
+        "file": "src/main/AutoLauncher.ts",
+        "summary": "The auto-launch entry is registered under the file name from the brand values instead of app.name, which is now the display name and contains an apostrophe.",
+        "marker": "brandValues.fileName",
+        "kind": "code"
+    },
+    {
+        "file": "e2e/specs/server_management/popout_windows.test.ts",
+        "summary": "The window title assertions read the display name from brand/brand.json instead of expecting Mattermost.",
+        "marker": "brand.displayName",
+        "kind": "test"
+    },
+    {
+        "file": "src/main/app/initialize.ts",
+        "summary": "The Windows AppUserModelID and the URL schemes registered at start-up are read from the brand values instead of being written as Mattermost.Desktop and the single mattermost scheme.",
+        "marker": "brandValues.appId",
+        "kind": "code"
+    },
+    {
+        "file": "src/main/notifications/dnd-windows.ts",
+        "summary": "The app id passed to the Windows focus assist check is read from the brand values instead of being written as Mattermost.Desktop.",
+        "marker": "brandValues.appId",
+        "kind": "code"
+    },
+    {
+        "file": "src/main/utils.ts",
+        "summary": "The User-Agent filter removes the tokens that name this product through isProductToken from brand/src/common/userAgent.ts, and the app id in the macOS screen capture permission reset command is read from the brand values. The Mattermost/<version> token appended to the User-Agent is unchanged.",
+        "marker": "brandValues.appId",
+        "kind": "code"
+    },
+    {
+        "file": "patches/app-builder-lib+26.6.0.patch",
+        "summary": "The patched MSI template takes the product name shown by Windows and the name of the executable to close from the packager instead of the written values Mattermost and Mattermost.exe, and no longer searches for or removes earlier Mattermost installations.",
+        "marker": "productDisplayName",
+        "kind": "patch"
+    },
+    {
+        "file": "src/main/ParseArgs.ts",
+        "summary": "The command line parser finds deep links of every registered scheme and rewrites an otalk:// link to mattermost:// through brand/src/common/deepLink.ts.",
+        "marker": "brand/src/common/deepLink",
+        "kind": "code"
+    },
+    {
+        "file": "src/main/app/utils.ts",
+        "summary": "getDeeplinkingURL rewrites an otalk:// link to mattermost:// through brand/src/common/deepLink.ts before the unchanged checks.",
+        "marker": "normalizeDeepLink",
+        "kind": "code"
+    },
+    {
+        "file": "src/common/config/buildConfig.ts",
+        "summary": "The update settings and addresses (update notifications, update feed, store pages, Linux update pages) are read from the brand values instead of pointing at Mattermost addresses, and the protocols that are opened without asking include the URL schemes of the brand values.",
+        "marker": "brandValues",
+        "kind": "code"
+    },
+    {
+        "file": "src/app/serverHub.ts",
+        "summary": "The check for a server that still has its default site name goes through isDefaultSiteName from brand/src/common/serverName.ts, which also knows the default site name of an OKR Best server.",
+        "marker": "isDefaultSiteName",
+        "kind": "code"
+    },
+    {
+        "file": "i18n/i18n.ts",
+        "summary": "Each translation catalog is passed through brandMessages from brand/src/common/brandMessages.ts when it is loaded, which shows the display name in the messages that name the product. The catalog files are unchanged.",
+        "marker": "brandMessages(",
+        "kind": "code"
+    },
+    {
+        "file": "src/common/constants.ts",
+        "summary": "The connectivity check address and the default help, Academy, report-a-problem, upgrade and changelog links are read from the brand values instead of pointing at Mattermost addresses.",
+        "marker": "brandValues.urls",
+        "kind": "code"
+    },
+    {
+        "file": "src/main/updateNotifier.ts",
+        "summary": "The file name of the installer to download is built from the package name of the brand values instead of mattermost-desktop.",
+        "marker": "brandValues.packageName",
+        "kind": "code"
+    },
+    {
+        "file": "src/app/menus/appMenu/help.test.js",
+        "summary": "The expected report-a-problem links are read from common/constants instead of being written as Mattermost addresses.",
+        "marker": "DEFAULT_EE_REPORT_PROBLEM_LINK",
+        "kind": "test"
+    },
+    {
+        "file": "e2e/specs/menu_bar/help_menu.test.ts",
+        "summary": "The expected host of the default help link is read from brand/brand.json instead of docs.mattermost.com.",
+        "marker": "brand.urls.help",
+        "kind": "test"
+    },
+    {
+        "file": "src/common/config/policyConfigLoader.test.js",
+        "summary": "The expected policy registry path is read from the brand values instead of SOFTWARE\\Policies\\Mattermost, and a test checks that no other policy key is read.",
+        "marker": "mockBrandValues.windows.policyRegistryPath",
+        "kind": "test"
+    },
+    {
+        "file": "src/common/config/policyConfigLoader.ts",
+        "summary": "The Windows registry path of the administrator policies is read from the brand values instead of SOFTWARE\\Policies\\Mattermost.",
+        "marker": "brandValues.windows.policyRegistryPath",
+        "kind": "code"
+    },
+    {
+        "file": "e2e/specs/policy/policy.test.ts",
+        "summary": "The registry paths the policy tests write to are read from brand/brand.json instead of SOFTWARE\\Policies\\Mattermost.",
+        "marker": "brand.windows.policyRegistryPath",
+        "kind": "test"
+    },
+    {
+        "file": "AGENTS.md",
+        "summary": "Added the section that describes the spec-kit and Superpowers workflow of this fork, and the block that names the current plan, below the first heading.",
+        "marker": "spec-kit + Superpowers",
+        "kind": "config"
+    },
+    {
+        "file": ".gitignore",
+        "summary": "Added rules that ignore the local state and scratch paths of the workflow.",
+        "marker": "/.worktrees/",
+        "kind": "config"
+    }
+]

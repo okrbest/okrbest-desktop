@@ -1,0 +1,410 @@
+{
+    "source": {
+        "mark": "source/mark.svg",
+        "appIcon": "source/app-icon.png",
+        "markSize": 380,
+        "iconSize": 512,
+        "background": "#0866FF",
+        "foreground": "#FFFFFF"
+    },
+    "colors": {
+        "dark": "#323130",
+        "light": "#FFFFFF",
+        "unread": "#579EFF",
+        "mention": "#FF3B30",
+        "template": "#000000"
+    },
+    "files": [
+        {
+            "path": "icon.icns",
+            "format": "icns",
+            "rule": "app-icon-macos",
+            "sizes": [
+                32,
+                64,
+                128,
+                256,
+                512,
+                1024
+            ]
+        },
+        {
+            "path": "icon.ico",
+            "format": "ico",
+            "rule": "app-icon",
+            "sizes": [
+                256,
+                128,
+                64,
+                48,
+                32,
+                16
+            ]
+        },
+        {
+            "path": "linux/app_icon.png",
+            "format": "png",
+            "rule": "app-icon",
+            "width": 512,
+            "height": 512
+        },
+        {
+            "path": "appicon_48.png",
+            "format": "png",
+            "rule": "app-icon",
+            "width": 48,
+            "height": 48
+        },
+        {
+            "path": "appicon_with_spacing_32.png",
+            "format": "png",
+            "rule": "app-icon-with-spacing",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "windows/tray_dark.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "dark",
+            "badge": "none",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "windows/tray_dark_unread.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "dark",
+            "badge": "unread",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "windows/tray_dark_mention.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "dark",
+            "badge": "mention",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "windows/tray_light.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "light",
+            "badge": "none",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "windows/tray_light_unread.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "light",
+            "badge": "unread",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "windows/tray_light_mention.ico",
+            "format": "ico",
+            "rule": "tray",
+            "color": "light",
+            "badge": "mention",
+            "sizes": [
+                16,
+                24,
+                32,
+                48,
+                64
+            ]
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon16Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon16Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon20Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 20,
+            "height": 20
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon20Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 40,
+            "height": 40
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon24Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 24,
+            "height": 24
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon24Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 48,
+            "height": 48
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon32Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "osx/menuIcons/MenuIcon32Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "none",
+            "width": 64,
+            "height": 64
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread16Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread16Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread20Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 20,
+            "height": 20
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread20Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 40,
+            "height": 40
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread24Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 24,
+            "height": 24
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread24Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 48,
+            "height": 48
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread32Template.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "osx/menuIcons/MenuIconUnread32Template@2x.png",
+            "format": "png",
+            "rule": "menu-template",
+            "badge": "unread",
+            "width": 64,
+            "height": 64
+        },
+        {
+            "path": "linux/top_bar_dark_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "none",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_dark_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "none",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/top_bar_dark_unread_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "unread",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_dark_unread_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "unread",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/top_bar_dark_mention_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "mention",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_dark_mention_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "dark",
+            "badge": "mention",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/top_bar_light_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "none",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_light_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "none",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/top_bar_light_unread_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "unread",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_light_unread_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "unread",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/top_bar_light_mention_16.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "mention",
+            "width": 16,
+            "height": 16
+        },
+        {
+            "path": "linux/top_bar_light_mention_16@2x.png",
+            "format": "png",
+            "rule": "top-bar",
+            "color": "light",
+            "badge": "mention",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "osx/DMG_BG.png",
+            "format": "png",
+            "rule": "dmg-background",
+            "width": 542,
+            "height": 353
+        },
+        {
+            "path": "thumbnails/mattermost.svg",
+            "format": "svg",
+            "rule": "thumbnail",
+            "width": 32,
+            "height": 32
+        },
+        {
+            "path": "linux/create_desktop_file.sh",
+            "format": "text",
+            "rule": "static"
+        },
+        {
+            "path": "linux/README.md",
+            "format": "text",
+            "rule": "static"
+        }
+    ]
+}
