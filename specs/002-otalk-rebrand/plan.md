@@ -48,7 +48,7 @@
 
 **Project Type**: desktop-app(Electron). 메인 프로세스, 내부 화면(렌더러), preload로 나뉜다
 
-**Performance Goals**: 시작 시간과 메모리에 눈에 띄는 변화가 없어야 한다. bootstrap은 경로 네 개를 읽고 쓰는 일만 하고, 문구 처리는 카탈로그를 읽을 때 한 번 실행된다
+**Performance Goals**: 시작 시간과 메모리에 눈에 띄는 변화가 없어야 한다. bootstrap은 사용자 데이터 경로를 읽어 고정하는 일만 하고, 문구 처리는 카탈로그를 읽을 때 한 번 실행된다
 
 **Constraints**: `package.json`, `src/assets/**`, `i18n/*.json`, `resources/**`, 원본 소스의 저작권 헤더를 고치지 않는다. 경로에 아포스트로피가 없어야 한다. User-Agent의 `Mattermost/<버전>` 토큰과 `mattermost://` 스킴을 유지한다. Mattermost 소유의 주소로 요청을 보내지 않는다. 서명은 하지 않는다.
 `src/common/config/buildConfig.ts`와 `src/common/constants.ts`는 `src/` 밖의 파일과 JSON을 가져오면 안 된다(R13)

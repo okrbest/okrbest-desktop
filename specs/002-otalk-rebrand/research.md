@@ -6,6 +6,7 @@
   세 갈래(패키징 도구의 이름 처리, 연결 지점 전수 조사, 번역·아이콘 경로)를 병렬로 조사하고, 결정의 근거가 되는 줄은 직접 다시 확인했다.
   과제를 쓰면서 `check-build-config`의 단독 컴파일을 임시 디렉터리에서 재현했고, 그 결과로 R13과 R14를 더했다.
 - 승인: R5의 문구 처리 방식과 R9의 14번(서버의 기본 사이트 이름)은 담당자가 2026-12-31에 승인했다.
+- 구현 반영: 2027-01-01에 구현하면서 확인한 내용으로 R1, R3, R4, R5, R8, R9, R10, R14와 미결 사항 표를 고쳤다. 고친 곳에는 "구현에서 확인"이라고 적었다.
 - 표기: 근거는 `파일:줄`이다. `app-builder-lib/…`은 `node_modules/app-builder-lib/out/…`을 줄인 것이다. "미검증"은 이 환경(WSL2)에서 확인할 수 없어 구현 중에 확인해야 하는 항목이다.
 
 ## R1. 표시 이름과 파일 이름을 넣는 경로
@@ -25,9 +26,18 @@
 
 bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/app/index.ts`보다 먼저 실행한다. 순서는 다음과 같다.
 
-1. `app.getPath`로 `userData`, `sessionData`, `logs`, `crashDumps`의 현재 값을 읽는다. 이 시점의 이름은 `Otalk`이므로 경로에 아포스트로피가 없다.
-2. 읽은 값을 `app.setPath`와 `app.setAppLogsPath`로 그대로 고정한다.
-3. `app.setName("O'talk")`을 부른다.
+1. `app.getPath('userData')`의 현재 값을 읽어 `app.setPath`로 그대로 고정한다. 이 시점의 이름은 `Otalk`이므로 경로에 아포스트로피가 없다.
+2. macOS에서는 `app.getPath('logs')`의 값도 `app.setAppLogsPath`로 고정한다. macOS의 로그 폴더는 `~/Library/Logs/<앱 이름>`이어서 이름에서 직접 나온다.
+3. `electron-log`에 이름을 바꾸기 전의 앱 이름을 알려 준다(`log.transports.file.setAppName`).
+4. `app.setName("O'talk")`을 부른다.
+
+**구현에서 확인**: 처음의 계획은 `userData`, `sessionData`, `logs`, `crashDumps`를 모두 고정하는 것이었다. 임시 Electron 앱으로 실험한 결과(Electron 45.8.0, Linux)에 따라 위와 같이 고쳤다.
+
+- `userData`를 고정하면 이름을 바꾼 뒤에도 `sessionData`(`userData`와 같다), `crashDumps`(`userData/Crashpad`), `logs`(`userData/logs`)가 `userData`를 따라간다.
+- 넷을 모두 고정하면 `--data-dir` 옵션(`src/main/app/initialize.ts:148`)으로 `userData`를 옮겨도 `sessionData`와 `crashDumps`가 기본 위치에 남는다. `userData`만 고정하면 원본과 같이 함께 옮겨진다.
+- `electron-log`는 Electron의 `logs` 경로를 쓰지 않고 macOS의 로그 폴더를 `~/Library/Logs/<앱 이름>`으로 스스로 만든다(`node_modules/electron-log/src/node/NodeExternalApi.js:15-21`, `src/main/ElectronExternalApi.js:21-31`).
+  이름을 바꾼 뒤에 처음 로그를 쓰면 그 폴더에 아포스트로피가 들어가므로 3번이 필요하다. Windows와 Linux에서는 `userData/logs`를 쓴다.
+- 패키징한 Linux 앱에서 사용자 데이터 폴더가 `Otalk`으로 만들어지고 그 안에 `logs`와 `Crashpad`가 생기는 것을 확인했다. macOS는 확인하지 못했다.
 
 이 순서는 패키징 여부와 무관하게 같다. 개발 실행에서는 경로가 지금의 값(`Electron`)으로 고정되고 표시 이름만 바뀐다.
 
@@ -57,7 +67,9 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 | macOS | 앱 번들 파일 이름, 메뉴 막대의 앱 이름(`CFBundleName`), DMG의 볼륨 이름과 파일 이름 | 위의 `CFBundleName` 판단 |
 | Linux | `/opt/Otalk`, 패키지 파일 이름 | 제품명에서 만든다 |
 
-**미검증**: macOS 메뉴 막대와 Finder, Dock이 실제로 어떤 이름을 보여 주는지. Windows의 MSI 빌드가 아포스트로피가 든 바로 가기 이름과 제품 표시 이름을 받아들이는지. 둘 다 CI가 만든 산출물로 확인한다(R10).
+**미검증**: macOS 메뉴 막대와 Finder, Dock이 실제로 어떤 이름을 보여 주는지. macOS에서 `crashDumps`가 `userData`를 따라가는지. Windows의 MSI 빌드가 아포스트로피가 든 바로 가기 이름과 제품 표시 이름을 받아들이는지. 모두 CI가 만든 산출물로 확인한다(R10).
+
+**구현에서 확인**: 패키징 도구는 패키지 설명과 desktop 항목의 `Comment`에 있는 곧은 아포스트로피를 굽은 아포스트로피(`’`)로 바꾼다(`app-builder-lib/appInfo.js:12,28`, `targets/FpmTarget.js:133,149`). desktop 항목의 `Name`과 실행 중의 이름은 곧은 아포스트로피 그대로다.
 
 ## R2. 실행 중의 이름이 파일이나 식별자로 쓰이는 곳
 
@@ -92,6 +104,9 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 - `electron-builder.ts`에는 아이콘 경로 지정이 없어서 `src/assets/icon.icns`와 `icon.ico`를 기본으로 찾는다(`electron-builder.ts:25`). 경로를 명시하면 다른 기본 자원의 탐색에 영향을 주지 않는다.
 - 로고가 그려진 컴포넌트는 `src/renderer/components/Images/Logo.tsx`(마크와 "Mattermost" 글자)와 `LoadingAnimation/LoadingIcon.tsx`(움직이는 마크) 둘뿐이다. 나머지 그림은 제품명이 없는 삽화다.
   두 컴포넌트는 `renderer/components/…` 경로로 가져오므로 빌드 설정에서 바꿔 끼울 수 있다. Jest는 이 설정을 쓰지 않으므로 기존 테스트는 원본을 그대로 가져온다.
+- **구현에서 확인**: 바꿔 끼우는 데는 웹팩의 `NormalModuleReplacementPlugin`을 쓴다. 풀린 파일의 절대 경로로 비교하므로 별칭으로 가져오든 상대 경로로 가져오든 바뀐다.
+  이 플러그인에 경로만 주면 파일만 바뀌고 모듈의 기준 폴더(`context`)가 원본 위치로 남아서, 대체 파일 안의 상대 경로 import가 원본 폴더 기준으로 풀려 빌드가 실패한다.
+  그래서 함수 형태로 주고 `resource`, `context`, `request`, `userRequest`를 함께 옮긴다(`brand/src/packaging/webpackRenderer.js`).
 - `LoadingIcon`을 대체하는 파일은 `LoadingAnimation__compass-shrink` 같은 클래스 이름을 유지해야 한다. 애니메이션 코드가 이 이름에 의존한다(`src/renderer/components/LoadingAnimation/LoadingAnimation.tsx:66`).
 
 **Alternatives considered**:
@@ -104,8 +119,17 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 
 ## R4. 아이콘을 만드는 도구
 
-**Decision**: `brand/tools/`에 도구 전용 패키지(자체 `package.json`과 lock 파일)를 두고, 판을 고정한 `sharp`으로 SVG를 PNG로 바꾸고 합성한다.
-`.icns`와 `.ico`는 이미 설치된 `node_modules/app-builder-bin`의 `icon` 명령으로 묶는다. 생성 결과를 커밋하므로 빌드와 CI는 이 도구를 설치하지 않는다.
+**Decision**: `brand/tools/`에 도구 전용 패키지(자체 `package.json`과 lock 파일)를 두고, 판을 고정한 `sharp`(0.35.6)으로 그림을 만든다.
+`.icns`와 `.ico`는 생성 스크립트가 직접 쓴다. 생성 결과를 커밋하므로 빌드와 CI는 이 도구를 설치하지 않는다.
+
+**구현에서 확인**: 처음의 계획은 `.icns`와 `.ico`를 `node_modules/app-builder-bin`의 `icon` 명령으로 묶는 것이었다. 다음 이유로 바꿨다.
+
+- 그 명령은 트레이 아이콘의 크기 구성(16·24·32·48·64)을 지정할 수 없다.
+- 원본이 패키징 도구의 판을 올리면 출력이 달라질 수 있어서, 같은 원본에서 같은 결과가 나온다는 조건(FR-005)이 루트 의존성에 묶인다.
+- 두 형식은 구조가 단순하다. `.ico`는 256 크기를 PNG로, 그보다 작은 크기를 32비트 비트맵으로 담고(원본 아이콘과 같다), `.icns`는 PNG 항목(`ic07`~`ic14`)을 담는다.
+  16·32 크기의 ARGB 항목(`ic04`, `ic05`)은 넣지 않았다. 만든 `.icns`를 `app-builder icon --format set`이 읽는 것을 확인했다. macOS에서의 표시는 확인하지 못했다.
+- 그림은 Figma의 PNG를 줄여 쓰지 않고 마크의 벡터 경로와 배경색으로 크기마다 다시 그린다. Figma의 PNG는 대조용이며, 512 크기로 그린 그림이 그 PNG와 다르면 스크립트가 멈춘다.
+- Linux의 패키지 아이콘은 `.icns`가 아니라 `linux/app_icon.png`(512×512) 하나를 쓴다. deb의 `hicolor`에는 512 크기 하나만 들어간다.
 
 **Rationale**:
 
@@ -163,7 +187,11 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 **Alternatives considered**: 처음의 방식(위 표). 원본 파일 수정이 8개 더 늘고, 원본의 번역 갱신과 충돌한다.
 
 **주의할 문구**: 영어의 `renderer.components.developerModeIndicator.tooltip`은 "a Mattermost developer"여서 치환하면 "a O'talk developer"가 된다. `brand/messages/en.json`에 "an O'talk developer"로 된 문구를 둔다.
-한국어는 두 이름 모두 받침으로 끝나서 조사가 그대로 맞는다.
+**구현에서 확인**: 한국어는 조사가 그대로 맞지 않는 문구가 하나 있었다. 환영 화면의 번역문이 `Mattermost는`이어서 치환하면 `O'talk는`이 된다.
+`O'talk`은 받침으로 끝나므로 `brand/messages/ko.json`에 `O'talk은`으로 된 문구를 두었다. 한국어의 나머지 문구에는 제품명 뒤에 조사가 붙지 않는다.
+다른 언어에서 제품명에 어미나 하이픈이 붙은 형태(독일어 `Mattermost-Server`, 핀란드어 `Mattermostin`, 크로아티아어 `Mattermosta`)는 치환만 한다.
+로캘 28개의 12개 키 가운데 번역문에 `Mattermost`가 없는 것은 한국어의 4개(제품명을 옮기지 않은 번역)이고, 키 자체가 없는 것은 리투아니아어의 1개다.
+표시 이름의 아포스트로피는 ICU 문구 형식에서 글자 그대로 나온다(`intl-messageformat` 10.5.11로 확인했다. 아포스트로피는 중괄호 앞에서만 인용의 시작이 된다).
 
 **함께 바뀌는 메뉴**: "Mattermost Academy" 항목은 Academy 주소가 비어 있으면 메뉴에 나오지 않는다(`src/app/menus/appMenu/help.ts:45-53`). 주소를 비우는 것으로 숨기고 코드는 고치지 않는다.
 
@@ -218,7 +246,12 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 **Rationale**: 이 패치는 MSI 템플릿과 생성 코드를 함께 고치고 있다. 값을 직접 적으면 브랜드 값이 정의 밖에 생기므로(FR-020), 패키징 설정이 넘겨주는 값을 읽게 한다.
 `:43`의 업그레이드 식별자와 `:55`의 `Programs\mattermost-desktop` 탐색은 Mattermost의 예전 설치 프로그램에서 넘어오는 사용자를 위한 것이다.
 
-**미검증**: 템플릿이 받는 변수의 전체 목록과, 아포스트로피가 든 값으로 WiX가 끝까지 빌드되는지. 실패하면 "앱 및 기능"의 이름을 `Otalk`으로 두고 검증 기록에 적는다.
+**구현에서 확인**: 템플릿이 받는 변수는 `MsiTarget.js`가 돌려주는 객체의 항목이다(공통 설치 옵션, `productName`, `upgradeCode`, `manufacturer` 등). `msi` 설정에는 정해진 항목만 쓸 수 있어서 표시 이름은 패키징된 `package.json`의 `productDisplayName`으로 넘긴다.
+패치의 `MsiTarget.js`에 템플릿 변수 두 개를 더했다: `productDisplayName`(없으면 `productName`)과 `mainExecutableName`(`<파일 이름>.exe`).
+Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가기 조건의 `PREVMSIINSTALLER`도 뺐다. `MajorUpgrade AllowDowngrades`와 그 밖의 변경은 그대로 두었다.
+패치한 템플릿을 패키징 도구와 같은 방법(ejs)으로 렌더링한 결과는 올바른 XML이고, 제품 이름은 `O&#39;talk`으로 들어간다(`brand/src/contracts/osIdentity.test.ts`).
+
+**미검증**: 아포스트로피가 든 값으로 WiX가 끝까지 빌드되는지. 실패하면 "앱 및 기능"의 이름을 `Otalk`으로 두고 검증 기록에 적는다.
 
 **유지 비용**: 이 패치 파일은 원본이 패키징 도구의 판을 올릴 때마다 이름이 바뀐다. 그때마다 위 변경을 다시 적용해야 하며, 원본 동기화의 보호 경로에 `patches/`를 넣는다.
 
@@ -247,6 +280,11 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 | 15 | `i18n/i18n.ts` | 브랜드 문구 처리 | R5 |
 | 16 | `patches/app-builder-lib+26.6.0.patch` | MSI 템플릿 | R8 |
 | 17 | `.eslintrc.json` | `brand/`의 헤더 규칙과 테스트 환경 | |
+
+11번의 macOS 쪽은 고칠 곳이 없다. `policyConfigLoader.ts`는 `cf-prefs`의 `getPreferenceValue`를 도메인 없이 부르고, 그 모듈은 도메인이 없으면 `kCFPreferencesCurrentApplication`을 쓴다(`node_modules/cf-prefs/preferences.mm:180-196`). 그래서 정책 도메인은 앱의 bundle ID(`com.okrbest.otalk.desktop`)가 된다.
+
+**구현에서 확인**: 원본과 다른 원본 파일은 위 18개와 아래 테스트 5개, 그리고 워크플로 도입 때 고친 `AGENTS.md`와 `.gitignore`를 더해 25개다. 연결 지점 목록과 변경 고지 파일에는 25개를 모두 적었다(FR-024).
+`src/main/AutoLauncher.ts`에서는 쓰이지 않게 된 `electron`의 `app` import를, `src/main/ParseArgs.ts`와 `src/main/app/initialize.ts`에서는 `MATTERMOST_PROTOCOL` import를 함께 지웠다.
 
 값이 바뀌어서 함께 고쳐야 하는 원본 테스트는 다음과 같다.
 
@@ -297,6 +335,17 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 **Linux의 창 식별자**: desktop 항목의 `StartupWMClass`는 실행 중인 창의 `WM_CLASS`와 같아야 작업 표시줄에서 아이콘이 묶인다.
 Electron이 `WM_CLASS`를 어떻게 정하는지는 설치된 코드에서 확인하지 못했다. 원본은 실행 파일 이름, `desktopName`, `StartupWMClass`를 모두 같은 값으로 둔다(`electron-builder.ts:96-101`).
 같은 방식을 따르되, 로컬에서 패키징한 앱의 `WM_CLASS`를 `xprop`으로 재서 `StartupWMClass`를 그 값에 맞춘다.
+
+**구현에서 확인**: Electron 45.8.0은 패키징된 `package.json`의 `desktopName`에서 끝의 `.desktop`을 떼어 창의 클래스를 만든다(X11에서 `xwininfo`로 쟀다).
+
+| `desktopName` | 창의 `WM_CLASS` |
+|---|---|
+| `com.okrbest.otalk.desktop` | `com.okrbest.otalk` |
+| `com.okrbest.otalk.desktop.desktop` | `com.okrbest.otalk.desktop` |
+| `com.Mattermost.Desktop`(원본) | `com.Mattermost.Desktop` |
+
+앱 식별자가 `.desktop`으로 끝나기 때문에 원본처럼 `desktopName`에 식별자를 그대로 넣으면 마지막 마디가 떨어져 나간다. 원본의 값은 대문자 `D`여서 떼어지지 않는다.
+그래서 `desktopName`은 `com.okrbest.otalk.desktop.desktop`으로 하고, `StartupWMClass`는 잰 값인 `com.okrbest.otalk.desktop`으로 둔다. 이 값은 desktop 파일의 이름과도 같다. Wayland의 앱 ID는 재지 못했다.
 
 ## R11. 브랜드 점검과 유지 항목 테스트
 
@@ -374,7 +423,9 @@ CI는 얕은 체크아웃이어서 Git 이력 비교는 로컬에서만 동작�
 
 **Alternatives considered**: 원본 설정 파일의 값을 자리마다 직접 고치는 방법. 단순하지만 `electron-builder.ts`의 10여 곳과 `webpack.config.renderer.js`의 제목 16줄이 원본과의 차이로 남는다.
 
-**확인할 것**: `webpackRenderer.js`는 이미 만들어진 `HtmlWebpackPlugin` 인스턴스의 `userOptions.title`을 바꾼다. 설치된 판(5.5.0)의 내부 필드에 의존하므로, 동작하지 않으면 제목 16줄을 직접 고치고 이 절에 그 사실을 적는다.
+**구현에서 확인**: `webpackRenderer.js`는 `HtmlWebpackPlugin` 인스턴스의 `userOptions`를 읽어 같은 옵션과 바꾼 제목으로 인스턴스를 새로 만든다. 설치된 판(5.5.0)에서 동작했고, 빌드한 HTML 16개의 제목이 모두 바뀌었다. 제목 16줄을 직접 고치지 않았다.
+웹팩 설정 두 개는 원본의 줄을 고치지 않고 파일 끝에 `module.exports = applyBrand(module.exports);` 한 줄을 더하는 방식으로 감쌌다. `electron-builder.ts`는 마지막 내보내기 줄을 바꿨다.
+패키징 설정을 감싸는 함수는 받은 설정을 바꾸지 않고 새 객체를 돌려주며, 이름·자산·식별자·스킴·권한 안내문·정책 템플릿·변경 고지 파일을 차례로 덮어쓴다.
 `brand/src/packaging/`의 파일은 설정 파일에 맞춰 CommonJS로 쓰므로 `.eslintrc.json`의 재정의에서 `import/no-commonjs`를 끈다.
 
 ## 미결 사항과 확인이 필요한 결정
@@ -386,4 +437,6 @@ CI는 얕은 체크아웃이어서 Git 이력 비교는 로컬에서만 동작�
 | R13의 사본 파일, R14의 감싸는 방식 | 과제를 쓰면서 정한 구현 방법이다. 승인된 방식(브랜드 오버레이)의 범위 안이다 |
 | macOS의 메뉴 막대 이름이 `Otalk`으로 보인다(R1) | 받아들이는 한계로 적었다. Mac에서 확인할 수 있으면 `CFBundleName`을 바꾸는 방법을 시험한다 |
 | Windows 작업 관리자의 설명이 `Otalk`으로 보인다(R1) | 받아들이는 한계다. 바꾸려면 패키징 도구의 패치를 더 넓혀야 한다 |
-| WiX가 아포스트로피를 받아들이는지(R8), Linux의 `WM_CLASS`(R10) | 구현 중에 산출물로 확인한다 |
+| WiX가 아포스트로피를 받아들이는지(R8) | 확인하지 못했다. Windows 패키지를 만들 CI 실행이 필요하다 |
+| Linux의 `WM_CLASS`(R10) | X11에서 쟀다. `desktopName`에 `.desktop`을 붙여야 한다는 것을 확인했다. Wayland는 재지 못했다 |
+| bootstrap이 고정할 경로(R1)와 `electron-log`의 로그 폴더 | Linux에서 실험으로 확인하고 계획을 고쳤다. macOS는 확인하지 못했다 |

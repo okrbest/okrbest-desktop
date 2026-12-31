@@ -213,7 +213,7 @@ brand/
 원본은 Figma의 `App Icon` 심벌 하나로 정한다. 직접 그린 이미지를 저장소에 넣지 않는다.
 
 1. Figma MCP `download_assets`로 마크 SVG(node `602:1217`)와 전체 PNG(node `19:13839`)를 받아 `brand/assets/source/`에 둔다. 받은 날짜와 node를 함께 적는다.
-2. `brand/scripts/`의 생성 스크립트가 아래 파일을 만든다. 생성 결과도 커밋해서 빌드가 Figma에 접근하지 않게 한다.
+2. `brand/tools/`의 생성 스크립트가 아래 파일을 만든다. 생성 결과도 커밋해서 빌드가 Figma에 접근하지 않게 한다.
 3. Figma의 도형이 바뀌면 1~2를 다시 실행한다.
 
 | 묶음 | 파일(원본 `src/assets` 기준 경로) | 만드는 규칙 |

@@ -33,7 +33,8 @@
 | `messages.keys` | 제품명이 직접 적힌 키 12개 | 브랜드 문구 처리의 허용 목록 | 목록에 없는 키는 건드리지 않는다(FR-015) |
 | `retained.*` | 아래 3절 | 유지 항목 테스트의 기준값 | 값을 바꾸면 테스트가 실패해야 한다(FR-013) |
 
-파생 값은 정의에 따로 적지 않는다. AppUserModelID와 Linux의 실행 파일 이름, `desktopName`은 `appId`를 그대로 쓴다.
+파생 값은 정의에 따로 적지 않는다. AppUserModelID와 Linux의 실행 파일 이름은 `appId`를 그대로 쓴다.
+패키징된 `package.json`의 `desktopName`은 `appId`에 `.desktop`을 붙인 값이다. Electron이 끝의 `.desktop`을 떼어 창의 클래스를 만들기 때문이다(research R10).
 
 ### 값의 사본 (`src/common/brandValues.ts`)
 
@@ -55,7 +56,7 @@
 | 키 | 메시지 ID | `messages.keys`에 있는 키만 쓸 수 있다 |
 | 값 | 그 로캘의 문구 | 제품명은 `{appName}`이 아니라 표시 이름을 직접 적는다. `Mattermost`가 들어가면 안 된다 |
 
-처음에 두는 파일은 `en.json` 하나이고, 항목은 `renderer.components.developerModeIndicator.tooltip`이다(관사 때문이다).
+두는 파일은 둘이다. `en.json`의 항목은 `renderer.components.developerModeIndicator.tooltip`이고(관사 때문이다), `ko.json`의 항목은 `renderer.components.welcomeScreen.slides.welcome.subtitle`이다(조사 때문이다).
 
 문구가 정해지는 순서는 다음과 같다.
 
@@ -86,7 +87,7 @@
 | `source/mark.svg` | Figma node `602:1217`에서 받은 마크 벡터 | 손으로 고치지 않는다 |
 | `source/app-icon.png` | Figma node `19:13839`에서 받은 전체 아이콘 | |
 | `source/SOURCE.md` | 파일 키, node, 받은 날짜, 배경색 `#0866FF`, 받을 때 쓴 설정 | 원본을 다시 받으면 함께 고친다 |
-| `manifest.json` | 생성하는 파일의 목록. 파일마다 경로, 크기, 만드는 규칙(전체 아이콘, 단색 마크, 배지 변형, macOS용 형태)을 적는다 | 생성 스크립트와 자산 목록 점검이 같은 목록을 쓴다 |
+| `manifest.json` | 생성하는 파일의 목록. 파일마다 경로, 크기, 만드는 규칙(전체 아이콘, 단색 마크, 배지 변형, macOS용 형태)을 적는다. 손으로 쓴 파일(`linux/create_desktop_file.sh`, `linux/README.md`)은 `static` 규칙으로 적는다 | 생성 스크립트와 자산 목록 점검이 같은 목록을 쓴다 |
 | 그 밖의 파일 | `src/assets`와 같은 경로 구조의 생성 결과 | 스크립트가 만든다. 같은 원본으로 다시 만들면 바이트 단위로 같아야 한다(FR-005) |
 
 `manifest.json`의 항목과 `src/assets`의 관계는 다음과 같다.
@@ -97,7 +98,7 @@
 
 ## 5. 연결 지점 목록 (`brand/connection-points.json`)
 
-포크가 고친 원본 소유 파일의 목록이다. 세 문서가 이 목록과 같아야 한다.
+포크가 고친 원본 소유 파일의 목록이다. 세 문서가 이 목록과 같아야 한다. 브랜드 때문에 고친 파일과 함께, 워크플로를 도입하면서 고친 `AGENTS.md`와 `.gitignore`도 넣는다. 원본과 실제로 다른 원본 파일 전부를 고지해야 하기 때문이다(FR-024).
 
 | 필드 | 내용 | 규칙 |
 |---|---|---|

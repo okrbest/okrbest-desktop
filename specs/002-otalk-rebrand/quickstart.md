@@ -85,6 +85,8 @@ dpkg-deb --fsys-tarfile "$DEB" | tar -xO --wildcards './usr/share/applications/*
 release/linux-unpacked/com.okrbest.otalk.desktop --log-net-log="$PWD/release/netlog.json"
 ```
 
+샌드박스 권한을 줄 수 없는 환경(WSL 등)에서는 `--no-sandbox`를 더한다. 사용자의 실제 설정을 건드리지 않으려면 `XDG_CONFIG_HOME`을 임시 폴더로 바꿔서 실행한다.
+
 앱이 뜬 상태에서 다음을 확인한다.
 
 | 확인 | 기대 결과 |

@@ -14,6 +14,7 @@
 | macOS | Finder와 Launchpad의 표시 이름 | `O'talk` | `CFBundleDisplayName`. 실제 표시는 Mac에서 확인한다 |
 | macOS | 메뉴 막대의 앱 이름 | `Otalk` | `CFBundleName` |
 | Linux | 앱 목록의 이름 | `O'talk` | desktop 항목의 `Name` |
+| Linux | 패키지 설명과 desktop 항목의 `Comment` | `O’talk Desktop` | 패키징 도구가 곧은 아포스트로피를 굽은 아포스트로피로 바꾼다 |
 
 ## 파일과 경로
 
@@ -42,6 +43,7 @@ Mattermost 공식 앱의 대응 값은 `Mattermost.exe`, `%APPDATA%\Mattermost`,
 | 앱 식별자 | `com.okrbest.otalk.desktop` | macOS bundle ID, Windows AppUserModelID(알림과 작업 표시줄의 묶음), Linux 앱 ID, Flatpak 앱 ID |
 | Windows 설치 프로그램의 업그레이드 식별자 | `brand/brand.json`의 `windows.msiUpgradeCode` | 같은 값의 설치본만 서로를 업그레이드한다. Mattermost의 값과 다르다 |
 | 패키지 이름 | `otalk-desktop` | deb·rpm 패키지 이름 |
+| Linux 창의 클래스(`WM_CLASS`) | `com.okrbest.otalk.desktop` | desktop 항목의 `StartupWMClass`와 같아야 작업 표시줄에서 아이콘이 묶인다. 패키징된 `package.json`의 `desktopName`은 이 값에 `.desktop`을 붙인 것이다 |
 
 Windows 설치 프로그램은 Mattermost의 예전 설치본을 찾거나 정리하지 않는다. 원본 템플릿에 있던 그 부분은 뺀다.
 
@@ -60,7 +62,7 @@ Windows 설치 프로그램은 Mattermost의 예전 설치본을 찾거나 정�
 | macOS | 관리 설정의 도메인 `com.okrbest.otalk.desktop` | 같은 정책 |
 
 - O'talk은 `SOFTWARE\Policies\Mattermost`를 읽지 않는다(FR-009).
-- 정책 템플릿(`otalk.admx`, `otalk.adml`)과 macOS 예시는 배포물의 `gpo` 폴더와 같은 위치에 싣는다.
+- Windows의 정책 템플릿(`otalk.admx`, `en-US/otalk.adml`, `README.md`)은 설치 폴더의 `gpo`에, macOS의 예시는 앱 번들의 `Contents/Resources/mdm`에 싣는다.
 
 ## 검사
 

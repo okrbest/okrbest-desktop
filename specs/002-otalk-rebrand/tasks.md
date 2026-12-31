@@ -35,14 +35,14 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 **Purpose**: 격리 환경과 기준선을 준비한다
 
-- [ ] T001 명세 산출물(`specs/002-otalk-rebrand/`의 파일들과 `spec-docs/otalk-rebrand-strategy.md`, `AGENTS.md`의 관리 구간)이 `002-otalk-rebrand`에 커밋되어 있는지 확인하고, `using-git-worktrees`로 격리 환경을 준비하거나 기존 작업 공간을 확인한다
+- [X] T001 명세 산출물(`specs/002-otalk-rebrand/`의 파일들과 `spec-docs/otalk-rebrand-strategy.md`, `AGENTS.md`의 관리 구간)이 `002-otalk-rebrand`에 커밋되어 있는지 확인하고, `using-git-worktrees`로 격리 환경을 준비하거나 기존 작업 공간을 확인한다
   - 확인: `git status --short`가 비어 있다. 커밋은 담당자의 요청에 따른다. 격리를 하지 못하면 이유를 `specs/002-otalk-rebrand/verification.md`에 적는다
-- [ ] T002 `specs/002-otalk-rebrand/verification.md`의 뼈대를 만든다: 요청 분류, 기준선, 과제별 실패·통과 증거의 표, SC-001~SC-009의 표, `Otalk`으로 보이는 표면의 목록(FR-002), 미검증 목록, 리뷰 기록
+- [X] T002 `specs/002-otalk-rebrand/verification.md`의 뼈대를 만든다: 요청 분류, 기준선, 과제별 실패·통과 증거의 표, SC-001~SC-009의 표, `Otalk`으로 보이는 표면의 목록(FR-002), 미검증 목록, 리뷰 기록
   - 선행: T001
-- [ ] T003 `npm ci`를 실행하고 시작 커밋에서 품질 게이트 5종(`npm run check`, `npm run i18n-extract:check`, `npm run i18n-check`, `npm run test:i18n-scripts`, `npm run test:ci-utils`)과 `node .specify/scripts/check-workflow-wiring.mjs`를 실행해서 기준선을 `specs/002-otalk-rebrand/verification.md`에 적는다
+- [X] T003 `npm ci`를 실행하고 시작 커밋에서 품질 게이트 5종(`npm run check`, `npm run i18n-extract:check`, `npm run i18n-check`, `npm run test:i18n-scripts`, `npm run test:ci-utils`)과 `node .specify/scripts/check-workflow-wiring.mjs`를 실행해서 기준선을 `specs/002-otalk-rebrand/verification.md`에 적는다
   - 선행: T002
   - 확인: 명령마다 종료 코드, 단위 테스트의 스위트 수와 건수를 적는다. 도입 시점의 값은 86개 스위트 2091건이다
-- [ ] T004 종단 테스트의 기준선을 잰다: `npm --prefix e2e ci`와 `npm run build-test` 뒤에, 이 기능이 고치는 spec 세 개(`e2e/specs/server_management/popout_windows.test.ts`, `e2e/specs/menu_bar/help_menu.test.ts`, `e2e/specs/policy/policy.test.ts`)를 시작 커밋에서 실행한다
+- [X] T004 종단 테스트의 기준선을 잰다: `npm --prefix e2e ci`와 `npm run build-test` 뒤에, 이 기능이 고치는 spec 세 개(`e2e/specs/server_management/popout_windows.test.ts`, `e2e/specs/menu_bar/help_menu.test.ts`, `e2e/specs/policy/policy.test.ts`)를 시작 커밋에서 실행한다
   - 선행: T003
   - 확인: 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 서버나 운영체제가 없어서 실행하지 못한 spec은 미측정으로 적고 이유를 남긴다(`e2e/AGENTS.md` 참조)
 
@@ -54,12 +54,12 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 **⚠️ CRITICAL**: 이 단계가 끝나기 전에는 어떤 시나리오도 시작하지 않는다
 
-- [ ] T005 `.eslintrc.json`의 `overrides`에 `brand/`용 규칙을 더한다. 기본 헤더 규칙과 기존 재정의는 바꾸지 않는다(FR-022)
+- [X] T005 `.eslintrc.json`의 `overrides`에 `brand/`용 규칙을 더한다. 기본 헤더 규칙과 기존 재정의는 바꾸지 않는다(FR-022)
   - 내용: (1) `brand/**`의 소스와 `src/common/brandValues.ts`에는 헤더 `// Copyright (c) 2026-present OKR Best Inc. All Rights Reserved.`와 `// See LICENSE.txt for license information.`를 요구한다.
     (2) `brand/src/**/*.test.js`, `brand/src/**/*.test.ts`에는 기존 테스트 재정의(`src/**/*.test.*`)와 같은 환경과 규칙을 준다. (3) `brand/src/packaging/**`와 `brand/tools/**`에서는 `import/no-commonjs`와 `no-console`을 끈다
   - 주의: `files` 패턴의 끝이 `*`가 아니면 ESLint가 `--ext`에 없는 확장자(`.mjs`, `.json`)의 파일도 검사 대상으로 삼는다. JSON 파일이 검사 대상이 되지 않게 패턴을 정한다
   - 확인: 두 헤더를 각각 쓴 임시 파일을 `brand/src/`와 `src/`에 두고 `npx eslint <파일>`로 통과와 실패가 바뀌는지 본 뒤 임시 파일을 지운다. `npm run lint:js-quiet`가 종료 코드 0이다
-- [ ] T006 실패하는 테스트를 쓴다: `brand/src/common/brand.test.ts`가 브랜드 정의의 규칙을 검사한다
+- [X] T006 실패하는 테스트를 쓴다: `brand/src/common/brand.test.ts`가 브랜드 정의의 규칙을 검사한다
   - 대상 필드: data-model.md의 `브랜드 정의.displayName`, `브랜드 정의.fileName`, `브랜드 정의.packageName`, `브랜드 정의.appId`, `브랜드 정의.company.email`, `브랜드 정의.protocol.schemes`,
     `브랜드 정의.windows.policyRegistryPath`, `브랜드 정의.windows.msiUpgradeCode`, `브랜드 정의.linux.startupWMClass`, `브랜드 정의.mac.usageDescriptions`,
     `브랜드 정의.urls.help`·`urls.reportProblem`·`urls.upgrade`·`urls.changelog`·`urls.linuxUpdate`·`urls.linuxRelease`, `브랜드 정의.urls.onlineCheck`,
@@ -68,32 +68,32 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
   - 이 과제가 더하는 조건: `messages.keys`의 키 12개가 모두 `i18n/en.json`에 있고 그 영어 문구에 `messages.productToken`이 들어 있다. `windows.msiUpgradeCode`는 GUID 형식이며 원본의 값 `{8523DAF0-699D-4CC7-9A65-C5E696A9DE6D}`와 다르다
   - 선행: T005
   - 확인: `npm run test:unit -- brand/src/common/brand.test.ts`가 파일이 없다는 이유로 실패한다
-- [ ] T007 `brand/brand.json`과, 그 값을 타입과 함께 내보내는 `brand/src/common/brand.ts`를 만들어 T006을 통과시킨다
+- [X] T007 `brand/brand.json`과, 그 값을 타입과 함께 내보내는 `brand/src/common/brand.ts`를 만들어 T006을 통과시킨다
   - 내용: data-model.md의 브랜드 정의(1절)와 유지 항목(3절)의 모든 필드를 표의 값으로 채운다. `브랜드 정의.windows.msiUpgradeCode`는 새 GUID를 한 번 만들어 넣는다. `브랜드 정의.linux.startupWMClass`의 초기값은 `브랜드 정의.appId`다
   - 선행: T006
   - 확인: `npm run test:unit -- brand/src/common/brand.test.ts`가 통과한다
-- [ ] T008 실패하는 테스트를 쓴다: `brand/src/contracts/brandValuesSync.test.ts`가 `src/common/brandValues.ts`의 기본 내보내기와 `brand/brand.json`이 같은지, 사본이 다른 모듈을 가져오지 않는지 검사한다
+- [X] T008 실패하는 테스트를 쓴다: `brand/src/contracts/brandValuesSync.test.ts`가 `src/common/brandValues.ts`의 기본 내보내기와 `brand/brand.json`이 같은지, 사본이 다른 모듈을 가져오지 않는지 검사한다
   - 대상: data-model.md의 `값의 사본.내용`, `값의 사본.가져올 수 있는 것`
   - 선행: T007
   - 확인: 사본 파일이 없어서 실패한다
-- [ ] T009 `brand/tools/sync-brand-values.mjs`를 쓰고 실행해서 `src/common/brandValues.ts`를 만든다(research R13). 스크립트는 의존성 없이 Node만으로 실행되어야 한다
+- [X] T009 `brand/tools/sync-brand-values.mjs`를 쓰고 실행해서 `src/common/brandValues.ts`를 만든다(research R13). 스크립트는 의존성 없이 Node만으로 실행되어야 한다
   - 대상: data-model.md의 `값의 사본.고치는 방법`, `값의 사본.읽는 쪽`
   - 선행: T008
   - 확인: `npm run test:unit -- brand/src/contracts/brandValuesSync.test.ts`가 통과한다. 스크립트를 두 번 실행해도 `git status --porcelain src/common/brandValues.ts`의 결과가 같다. `npm run lint:js-quiet`와 `npm run check-types`가 종료 코드 0이다
-- [ ] T010 [P] 목록 파일의 뼈대를 만든다: `brand/connection-points.json`(첫 항목은 T005에서 고친 `.eslintrc.json`), `brand/audit-allowlist.json`(네 필드, 비어 있음), `brand/UPSTREAM-CHANGES.md`(머리말), `brand/README.md`(목차)
+- [X] T010 [P] 목록 파일의 뼈대를 만든다: `brand/connection-points.json`(첫 항목은 T005에서 고친 `.eslintrc.json`), `brand/audit-allowlist.json`(네 필드, 비어 있음), `brand/UPSTREAM-CHANGES.md`(머리말), `brand/README.md`(목차)
   - 대상: data-model.md의 `연결 지점 목록.file`, `연결 지점 목록.summary`, `연결 지점 목록.marker`, `연결 지점 목록.kind`,
     `점검 허용 목록.retainedProductNameInMessages`, `점검 허용 목록.identifierLiteralExceptions`, `점검 허용 목록.assetExclusions`, `점검 허용 목록.unbrandedUpstreamFiles`
   - 선행: T005
-- [ ] T011 실패하는 테스트를 쓴다: `brand/src/audit/connectionPoints.test.ts`가 (1) 목록의 파일이 저장소에 있고 `marker` 문자열을 담고 있는지, (2) `kind`가 허용한 값인지, (3) 중복이 없는지 검사하고, (4) `marker`가 없는 파일을 넣은 입력에서 점검 함수가 그 파일을 지목하는지 검사한다
+- [X] T011 실패하는 테스트를 쓴다: `brand/src/audit/connectionPoints.test.ts`가 (1) 목록의 파일이 저장소에 있고 `marker` 문자열을 담고 있는지, (2) `kind`가 허용한 값인지, (3) 중복이 없는지 검사하고, (4) `marker`가 없는 파일을 넣은 입력에서 점검 함수가 그 파일을 지목하는지 검사한다
   - 선행: T010
   - 확인: 점검 함수가 없어서 실패한다
-- [ ] T012 `brand/src/audit/connectionPoints.ts`를 구현해서 T011을 통과시킨다
+- [X] T012 `brand/src/audit/connectionPoints.ts`를 구현해서 T011을 통과시킨다
   - 선행: T011
   - 확인: `npm run test:unit -- brand/src/audit`가 통과한다
-- [ ] T013 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`가 (1) `applyBrand`에 표본 설정을 넣었을 때 브랜드와 무관한 블록(`files`, `asarUnpack`, `mas`)을 바꾸지 않는지, (2) `electron-builder.ts`가 내보낸 설정이 `applyBrand`를 거친 값인지 검사한다
+- [X] T013 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`가 (1) `applyBrand`에 표본 설정을 넣었을 때 브랜드와 무관한 블록(`files`, `asarUnpack`, `mas`)을 바꾸지 않는지, (2) `electron-builder.ts`가 내보낸 설정이 `applyBrand`를 거친 값인지 검사한다
   - 선행: T007
   - 확인: `brand/src/packaging/builder.js`가 없어서 실패한다
-- [ ] T014 `brand/src/packaging/builder.js`에 `applyBrand(config, pkg)`를 만들고(처음에는 받은 설정을 그대로 돌려준다), `electron-builder.ts`의 마지막 내보내기를 이 함수로 감싼다(research R14). `CI_MAC_ZIP_ONLY` 블록 뒤에서 감싼다
+- [X] T014 `brand/src/packaging/builder.js`에 `applyBrand(config, pkg)`를 만들고(처음에는 받은 설정을 그대로 돌려준다), `electron-builder.ts`의 마지막 내보내기를 이 함수로 감싼다(research R14). `CI_MAC_ZIP_ONLY` 블록 뒤에서 감싼다
   - 선행: T013
   - 확인: `npm run test:unit -- brand/src/packaging/builder.test.js`가 통과한다. `brand/connection-points.json`에 `electron-builder.ts`를 더한다. 이 과제 뒤로 `electron-builder.ts`는 다시 고치지 않는다
 
@@ -111,44 +111,44 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 > 구현하기 전에 쓰고, 실패하는 것을 확인한다
 
-- [ ] T015 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/main/bootstrap.test.ts`. Electron의 `app`을 흉내 내서 (1) `getPath`로 `userData`, `sessionData`, `logs`, `crashDumps`를 읽는 일이 `setName`보다 먼저인지, (2) 읽은 값을 그대로 `setPath`와 `setAppLogsPath`에 넘기는지, (3) 마지막에 `setName`을 표시 이름으로 부르는지, (4) 고정한 경로에 아포스트로피가 없는지 검사한다(research R1)
-- [ ] T016 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 이름 항목을 더한다. `electron-builder.ts`의 결과에서 contracts/os-identity.md의 "이름이 보이는 곳"과 "파일과 경로" 표의 값을 단정한다
+- [X] T015 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/main/bootstrap.test.ts`. Electron의 `app`을 흉내 내서 (1) `getPath`로 `userData`, `sessionData`, `logs`, `crashDumps`를 읽는 일이 `setName`보다 먼저인지, (2) 읽은 값을 그대로 `setPath`와 `setAppLogsPath`에 넘기는지, (3) 마지막에 `setName`을 표시 이름으로 부르는지, (4) 고정한 경로에 아포스트로피가 없는지 검사한다(research R1)
+- [X] T016 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 이름 항목을 더한다. `electron-builder.ts`의 결과에서 contracts/os-identity.md의 "이름이 보이는 곳"과 "파일과 경로" 표의 값을 단정한다
   - 대상 값: `productName`과 `extraMetadata.productName`은 `브랜드 정의.fileName`, `extraMetadata.name`은 `브랜드 정의.packageName`, `extraMetadata.author`는 `{name, email}` 객체(`브랜드 정의.company.email`), `extraMetadata.homepage`·`description`·`desktopName`,
     `mac.extendInfo.CFBundleDisplayName`과 `linux.desktop.entry.Name`, `msi.shortcutName`은 `브랜드 정의.displayName`, `mac.extendInfo.CFBundleName`은 `브랜드 정의.fileName`, `deb.synopsis`와 `copyright`에 `Mattermost`가 없다.
     패키지 정보의 저장소 주소는 data-model.md의 브랜드 정의에 있는 `repository`의 값이다(FR-019)
   - 이 과제가 더하는 조건: `productName`, `extraMetadata.name`, `linux.executableName`, `artifactName`에 아포스트로피가 없다(FR-003). `LICENSE.txt`와 `NOTICE.txt`를 싣는 항목이 세 운영체제의 설정에 그대로 있다(FR-016)
-- [ ] T017 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackMain.test.js`. `webpack.config.main.js`의 결과에서 (1) `entry.index`가 배열이고 첫 항목이 `brand/src/main/bootstrap.ts`, 둘째가 원래의 진입점인지, (2) 복사 규칙에 `brand/assets`를 `assets/`로 덮어쓰는 항목(`force: true`, 원본 규칙보다 높은 `priority`)이 있고 `source/`와 `manifest.json`은 복사하지 않는지 검사한다(research R3)
-- [ ] T018 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackRenderer.test.js`. `webpack.config.renderer.js`의 결과에서 모든 `HtmlWebpackPlugin`의 제목에 `Mattermost`가 없고 `브랜드 정의.displayName`이 들어 있는지 검사한다
-- [ ] T019 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/afterpack.test.js`. `@electron/fuses`를 흉내 내고 `scripts/afterpack.js`의 기본 함수를 불러서, Windows에서는 `<productFilename>.exe`, macOS에서는 `<productFilename>.app`, Linux에서는 `executableName`의 경로로 fuses를 설정하는지 검사한다(research R10)
-- [ ] T020 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/contracts/autoLaunch.test.ts`. `app.name`이 표시 이름일 때도 `AutoLauncher`가 `auto-launch`에 넘기는 `name`이 `브랜드 정의.fileName`이고 아포스트로피가 없는지 검사한다(research R2)
+- [X] T017 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackMain.test.js`. `webpack.config.main.js`의 결과에서 (1) `entry.index`가 배열이고 첫 항목이 `brand/src/main/bootstrap.ts`, 둘째가 원래의 진입점인지, (2) 복사 규칙에 `brand/assets`를 `assets/`로 덮어쓰는 항목(`force: true`, 원본 규칙보다 높은 `priority`)이 있고 `source/`와 `manifest.json`은 복사하지 않는지 검사한다(research R3)
+- [X] T018 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackRenderer.test.js`. `webpack.config.renderer.js`의 결과에서 모든 `HtmlWebpackPlugin`의 제목에 `Mattermost`가 없고 `브랜드 정의.displayName`이 들어 있는지 검사한다
+- [X] T019 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/afterpack.test.js`. `@electron/fuses`를 흉내 내고 `scripts/afterpack.js`의 기본 함수를 불러서, Windows에서는 `<productFilename>.exe`, macOS에서는 `<productFilename>.app`, Linux에서는 `executableName`의 경로로 fuses를 설정하는지 검사한다(research R10)
+- [X] T020 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/contracts/autoLaunch.test.ts`. `app.name`이 표시 이름일 때도 `AutoLauncher`가 `auto-launch`에 넘기는 `name`이 `브랜드 정의.fileName`이고 아포스트로피가 없는지 검사한다(research R2)
 
 ### Implementation for User Story 1
 
 **이름**
 
-- [ ] T021 [US1] `brand/src/main/bootstrap.ts`를 구현해서 T015를 통과시킨다. 이 모듈은 Electron과 브랜드 정의 외에는 아무것도 가져오지 않는다
+- [X] T021 [US1] `brand/src/main/bootstrap.ts`를 구현해서 T015를 통과시킨다. 이 모듈은 Electron과 브랜드 정의 외에는 아무것도 가져오지 않는다
   - 선행: T015
   - 확인: `npm run test:unit -- brand/src/main`이 통과한다
-- [ ] T022 [US1] `brand/src/packaging/builder.js`에 이름 항목을 구현해서 T016을 통과시킨다(research R1의 표)
+- [X] T022 [US1] `brand/src/packaging/builder.js`에 이름 항목을 구현해서 T016을 통과시킨다(research R1의 표)
   - 선행: T014, T016
   - 확인: `npm run test:unit -- brand/src/packaging/builder.test.js`가 통과한다
-- [ ] T023 [US1] `brand/src/packaging/webpackMain.js`를 만들고 `webpack.config.main.js`의 내보내기를 이 함수로 감싸서 T017을 통과시킨다. `brand/assets`에 아직 생성 파일이 없어도 빌드가 실패하지 않아야 한다
+- [X] T023 [US1] `brand/src/packaging/webpackMain.js`를 만들고 `webpack.config.main.js`의 내보내기를 이 함수로 감싸서 T017을 통과시킨다. `brand/assets`에 아직 생성 파일이 없어도 빌드가 실패하지 않아야 한다
   - 선행: T017, T021
   - 확인: 테스트가 통과하고 `npm run build:main`이 종료 코드 0이다. `brand/connection-points.json`에 `webpack.config.main.js`를 더한다
-- [ ] T024 [US1] `brand/src/packaging/webpackRenderer.js`를 만들고 `webpack.config.renderer.js`의 내보내기를 이 함수로 감싸서 T018을 통과시킨다
+- [X] T024 [US1] `brand/src/packaging/webpackRenderer.js`를 만들고 `webpack.config.renderer.js`의 내보내기를 이 함수로 감싸서 T018을 통과시킨다
   - 선행: T018
   - 확인: 테스트가 통과하고 `npm run build:renderer`가 종료 코드 0이며 `dist/renderer/*.html`의 제목에 `Mattermost`가 없다. `brand/connection-points.json`에 `webpack.config.renderer.js`를 더한다.
     이미 만들어진 플러그인의 `userOptions.title`을 바꾸는 방식이 동작하지 않으면 제목 16줄을 직접 고치고 research R14에 그 사실을 적는다
-- [ ] T025 [P] [US1] `scripts/afterpack.js:24-36`에서 Windows와 macOS의 실행 파일 이름을 `context.packager.appInfo.productFilename`에서 읽게 고쳐서 T019를 통과시킨다. fuses의 설정 값은 바꾸지 않는다
+- [X] T025 [P] [US1] `scripts/afterpack.js:24-36`에서 Windows와 macOS의 실행 파일 이름을 `context.packager.appInfo.productFilename`에서 읽게 고쳐서 T019를 통과시킨다. fuses의 설정 값은 바꾸지 않는다
   - 선행: T019
   - 확인: 테스트가 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T026 [P] [US1] `src/main/AutoLauncher.ts:18,28`의 이름을 `common/brandValues`의 `fileName`으로 바꿔서 T020을 통과시킨다
+- [X] T026 [P] [US1] `src/main/AutoLauncher.ts:18,28`의 이름을 `common/brandValues`의 `fileName`으로 바꿔서 T020을 통과시킨다
   - 선행: T020
   - 확인: T020과 기존 `src/main/AutoLauncher.test.js`가 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T027 [P] [US1] `e2e/specs/server_management/popout_windows.test.ts:145-146`의 제목 단정을 브랜드 정의에서 읽은 값으로 바꾼다
+- [X] T027 [P] [US1] `e2e/specs/server_management/popout_windows.test.ts:145-146`의 제목 단정을 브랜드 정의에서 읽은 값으로 바꾼다
   - 선행: T024
   - 확인: T004에서 실행할 수 있었으면 같은 방법으로 다시 실행한다. 실행하지 못하면 미검증으로 적는다. `brand/connection-points.json`에 `kind: test`로 더한다
-- [ ] T028 [US1] 이름이 기대한 곳에 들어가는지 Linux 패키지로 먼저 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(전략 문서 14절의 첫 위험). `npm run build-prod` 뒤에 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`를 실행한다
+- [X] T028 [US1] 이름이 기대한 곳에 들어가는지 Linux 패키지로 먼저 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(전략 문서 14절의 첫 위험). `npm run build-prod` 뒤에 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`를 실행한다
   - 선행: T022, T023, T024, T025, T026
   - 확인: quickstart.md 4절의 명령으로 패키지 이름, `/opt/Otalk`, desktop 항목의 `Name`, 경로의 아포스트로피 0건을 확인한다. `release/linux-unpacked`의 앱을 실행해서 창 제목과 트레이 툴팁이 `O'talk`이고 `~/.config/Otalk`가 생기는지 본다.
     실패하면 `systematic-debugging`으로 원인을 찾는다
@@ -158,31 +158,31 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 **아이콘**
 
-- [ ] T030 [US1] Figma에서 아이콘 원본을 받는다. Figma MCP로 파일 키 `aPhgeZ1wi6CU0b5cTUqJBG`의 node `602:1217`(마크 벡터)과 `19:13839`(전체 아이콘)를 받아 `brand/assets/source/mark.svg`, `brand/assets/source/app-icon.png`에 두고 `brand/assets/source/SOURCE.md`를 쓴다(FR-005)
+- [X] T030 [US1] Figma에서 아이콘 원본을 받는다. Figma MCP로 파일 키 `aPhgeZ1wi6CU0b5cTUqJBG`의 node `602:1217`(마크 벡터)과 `19:13839`(전체 아이콘)를 받아 `brand/assets/source/mark.svg`, `brand/assets/source/app-icon.png`에 두고 `brand/assets/source/SOURCE.md`를 쓴다(FR-005)
   - 대상: data-model.md의 `아이콘 원본과 생성 결과.source/mark.svg`, `아이콘 원본과 생성 결과.source/app-icon.png`, `아이콘 원본과 생성 결과.source/SOURCE.md`
   - 확인: `SOURCE.md`에 파일 키, node, 받은 날짜, 배경색 `#0866FF`, 받을 때 쓴 설정이 있다. Figma MCP를 쓸 수 없으면 과제를 멈추고 담당자에게 알린다
-- [ ] T031 [US1] 아이콘 생성 도구의 패키지와 생성 목록을 만든다: `brand/tools/package.json`과 lock 파일(`sharp`의 판을 고정한다), `brand/assets/manifest.json`(research R4의 "만들 파일의 규격" 표에 있는 묶음 전부)
+- [X] T031 [US1] 아이콘 생성 도구의 패키지와 생성 목록을 만든다: `brand/tools/package.json`과 lock 파일(`sharp`의 판을 고정한다), `brand/assets/manifest.json`(research R4의 "만들 파일의 규격" 표에 있는 묶음 전부)
   - 대상: data-model.md의 `아이콘 원본과 생성 결과.manifest.json`
   - 선행: T030
   - 확인: `npm --prefix brand/tools ci`가 종료 코드 0이다. `git status --short`에 `brand/tools/node_modules`가 보이지 않는다. 루트의 `package.json`과 lock 파일은 바뀌지 않는다
-- [ ] T032 [US1] 실패하는 테스트를 쓴다: `brand/src/audit/assets.test.ts`가 `brand/assets/manifest.json`의 모든 항목이 `brand/assets`에 있고 PNG의 크기가 목록과 같은지 검사한다
+- [X] T032 [US1] 실패하는 테스트를 쓴다: `brand/src/audit/assets.test.ts`가 `brand/assets/manifest.json`의 모든 항목이 `brand/assets`에 있고 PNG의 크기가 목록과 같은지 검사한다
   - 선행: T031
   - 확인: 생성 파일이 없어서 실패한다
-- [ ] T033 [US1] `brand/tools/generate-icons.mjs`를 구현하고 실행해서 `brand/assets`의 아이콘을 만든다. `.icns`와 `.ico`는 `node_modules/app-builder-bin`의 `icon` 명령으로 묶는다(research R4). Figma에 없는 변형(단색, 배지, macOS용 형태, 설치 화면 배경)은 전략 문서 10절의 규칙으로 만든다
+- [X] T033 [US1] `brand/tools/generate-icons.mjs`를 구현하고 실행해서 `brand/assets`의 아이콘을 만든다. `.icns`와 `.ico`는 `node_modules/app-builder-bin`의 `icon` 명령으로 묶는다(research R4). Figma에 없는 변형(단색, 배지, macOS용 형태, 설치 화면 배경)은 전략 문서 10절의 규칙으로 만든다
   - 대상: data-model.md의 `아이콘 원본과 생성 결과.그 밖의 파일`
   - 선행: T032
   - 확인: T032가 통과한다. 스크립트를 한 번 더 실행한 뒤 `git status --porcelain brand/assets`의 결과가 바뀌지 않는다(같은 원본에서 같은 결과). 만든 아이콘을 열어서 마크와 배지, 단색 변형이 맞는지 눈으로 확인한다
-- [ ] T034 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 자산 경로를 더한다. `mac.icon`, `win.icon`, `linux.icon`, `dmg.background`가 `brand/assets` 아래를 가리키고, `linux.extraFiles`가 `src/assets/linux`가 아니라 `brand/assets/linux`에서 `create_desktop_file.sh`, `app_icon.png`, `README.md`를 싣는지 검사한다
+- [X] T034 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 자산 경로를 더한다. `mac.icon`, `win.icon`, `linux.icon`, `dmg.background`가 `brand/assets` 아래를 가리키고, `linux.extraFiles`가 `src/assets/linux`가 아니라 `brand/assets/linux`에서 `create_desktop_file.sh`, `app_icon.png`, `README.md`를 싣는지 검사한다
   - 선행: T022
-- [ ] T035 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackRenderer.test.js`에 바꿔 끼우기를 더한다. `renderer/components/Images/Logo`, `renderer/components/LoadingAnimation/LoadingIcon`, `assets/thumbnails/mattermost.svg`(`src/renderer/css/downloadsDropdown.scss:88`이 쓴다)가 `brand/`의 대응 파일로 바뀌는지 검사한다
+- [X] T035 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/webpackRenderer.test.js`에 바꿔 끼우기를 더한다. `renderer/components/Images/Logo`, `renderer/components/LoadingAnimation/LoadingIcon`, `assets/thumbnails/mattermost.svg`(`src/renderer/css/downloadsDropdown.scss:88`이 쓴다)가 `brand/`의 대응 파일로 바뀌는지 검사한다
   - 선행: T024
-- [ ] T036 [US1] `brand/src/packaging/builder.js`에 자산 경로를 구현하고, `src/assets/linux/create_desktop_file.sh`와 `README.md`의 브랜드용 사본을 `brand/assets/linux/`에 만들어서 T034를 통과시킨다. 사본의 식별자와 안내문은 브랜드 정의의 값을 쓴다
+- [X] T036 [US1] `brand/src/packaging/builder.js`에 자산 경로를 구현하고, `src/assets/linux/create_desktop_file.sh`와 `README.md`의 브랜드용 사본을 `brand/assets/linux/`에 만들어서 T034를 통과시킨다. 사본의 식별자와 안내문은 브랜드 정의의 값을 쓴다
   - 선행: T033, T034
   - 확인: 테스트가 통과한다. 원본 스크립트와 `src/assets/linux/create_desktop_file.test.js`는 바뀌지 않는다
-- [ ] T037 [US1] `brand/src/renderer/Logo.tsx`, `brand/src/renderer/LoadingIcon.tsx`, `brand/assets/thumbnails/mattermost.svg`를 만들고 `brand/src/packaging/webpackRenderer.js`에 바꿔 끼우는 규칙을 더해서 T035를 통과시킨다. `LoadingIcon`은 `LoadingAnimation__*` 클래스 이름을 원본과 같게 둔다(research R3)
+- [X] T037 [US1] `brand/src/renderer/Logo.tsx`, `brand/src/renderer/LoadingIcon.tsx`, `brand/assets/thumbnails/mattermost.svg`를 만들고 `brand/src/packaging/webpackRenderer.js`에 바꿔 끼우는 규칙을 더해서 T035를 통과시킨다. `LoadingIcon`은 `LoadingAnimation__*` 클래스 이름을 원본과 같게 둔다(research R3)
   - 선행: T033, T035
   - 확인: 테스트가 통과하고 `npm run build`가 종료 코드 0이다. 기존 렌더러 테스트(`npm run test:unit -- src/renderer`)가 통과한다
-- [ ] T038 [US1] 아이콘이 화면에 맞게 나오는지 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. T028의 방법으로 Linux 패키지를 다시 만들어 실행하고 로딩 화면, 환영 화면의 로고, 트레이 아이콘, 알림 아이콘, 창 아이콘을 본다
+- [X] T038 [US1] 아이콘이 화면에 맞게 나오는지 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. T028의 방법으로 Linux 패키지를 다시 만들어 실행하고 로딩 화면, 환영 화면의 로고, 트레이 아이콘, 알림 아이콘, 창 아이콘을 본다
   - 선행: T036, T037
   - 확인: 사용자에게 보이는 곳에 Mattermost의 로고가 없다(FR-004). `dist/assets`의 아이콘 파일이 `brand/assets`의 것과 같은지 `cmp`로 두세 개 확인한다. 확인하지 못한 상태(읽지 않음, 멘션)가 있으면 미검증으로 적는다
 
@@ -198,7 +198,7 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T039 [US2] 실패하는 테스트를 쓴다: `brand/src/contracts/osIdentity.test.ts`. contracts/os-identity.md의 "식별자" 표를 단정한다
+- [X] T039 [US2] 실패하는 테스트를 쓴다: `brand/src/contracts/osIdentity.test.ts`. contracts/os-identity.md의 "식별자" 표를 단정한다
   - 대상 값: `electron-builder.ts`의 결과에서 `appId`와 `linux.appId`, `linux.executableName`, `extraMetadata.desktopName`이 `브랜드 정의.appId`에서 나온 값이고, `linux.desktop.entry.StartupWMClass`는 `브랜드 정의.linux.startupWMClass`, `msi.upgradeCode`는 `브랜드 정의.windows.msiUpgradeCode`다
   - 이 과제가 더하는 조건: (1) 최종 설정의 `mas`와 서명 설정을 뺀 어디에도 `Mattermost.Desktop`이 없다. (2) `src/main/app/initialize.ts`, `src/main/notifications/dnd-windows.ts`, `src/main/utils.ts`의 소스에 `Mattermost.Desktop`이라는 값이 남아 있지 않다.
     (3) `patches/app-builder-lib+26.6.0.patch`가 더하는 줄에 `Mattermost.exe`, `Mattermost is still running`, `Programs\mattermost-desktop`이 없다
@@ -207,22 +207,22 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Implementation for User Story 2
 
-- [ ] T040 [US2] `brand/src/packaging/builder.js`에 식별자(`appId`, Linux의 앱 ID와 실행 파일 이름, `desktopName`, `StartupWMClass`, `msi.upgradeCode`)를 구현한다
+- [X] T040 [US2] `brand/src/packaging/builder.js`에 식별자(`appId`, Linux의 앱 ID와 실행 파일 이름, `desktopName`, `StartupWMClass`, `msi.upgradeCode`)를 구현한다
   - 선행: T039
   - 확인: `npm run test:unit -- brand/src/contracts/osIdentity.test.ts`에서 패키징 설정에 관한 단정이 통과한다
-- [ ] T041 [US2] 앱 식별자가 직접 적힌 세 곳을 `common/brandValues`의 `appId`로 바꾼다: `src/main/app/initialize.ts:334`, `src/main/notifications/dnd-windows.ts:23`, `src/main/utils.ts:132`
+- [X] T041 [US2] 앱 식별자가 직접 적힌 세 곳을 `common/brandValues`의 `appId`로 바꾼다: `src/main/app/initialize.ts:334`, `src/main/notifications/dnd-windows.ts:23`, `src/main/utils.ts:132`
   - 선행: T039
   - 확인: T039의 (2)가 통과하고 기존 테스트(`npm run test:unit -- src/main/app/initialize.test.js src/main/notifications src/main/utils.test.js src/main/utils.test.ts`)가 통과한다. 세 파일을 `brand/connection-points.json`에 더한다
-- [ ] T042 [US2] Windows 설치 프로그램의 템플릿 패치를 고친다(research R8). `node_modules/app-builder-lib`의 MSI 템플릿과 생성 코드에서 실행 파일 이름과 안내 문장을 변수로 바꾸고, 제품 표시 이름용 변수를 더하고, Mattermost의 예전 설치본을 찾아 정리하는 부분을 뺀 뒤 `npx patch-package app-builder-lib`로 `patches/app-builder-lib+26.6.0.patch`를 다시 만든다.
+- [X] T042 [US2] Windows 설치 프로그램의 템플릿 패치를 고친다(research R8). `node_modules/app-builder-lib`의 MSI 템플릿과 생성 코드에서 실행 파일 이름과 안내 문장을 변수로 바꾸고, 제품 표시 이름용 변수를 더하고, Mattermost의 예전 설치본을 찾아 정리하는 부분을 뺀 뒤 `npx patch-package app-builder-lib`로 `patches/app-builder-lib+26.6.0.patch`를 다시 만든다.
   `brand/src/packaging/builder.js`가 표시 이름용 값을 넘긴다
   - 선행: T040
   - 확인: T039의 (3)이 통과한다. `npx patch-package`가 종료 코드 0으로 패치를 다시 적용한다. `brand/connection-points.json`에 `kind: patch`로 더한다.
     WiX가 아포스트로피가 든 값으로 끝까지 빌드되는지는 T029나 T086의 CI 산출물로 확인하고, 실패하면 "앱 및 기능"의 이름을 `Otalk`으로 두고 그 사실을 `specs/002-otalk-rebrand/verification.md`에 적는다
-- [ ] T043 [US2] Linux의 창 식별자를 재서 맞춘다(research R10). Linux 패키지를 다시 만들어 `release/linux-unpacked`의 앱을 실행하고 `xprop WM_CLASS`로 값을 잰 뒤, `brand/brand.json`의 `linux.startupWMClass`를 그 값으로 고치고 `node brand/tools/sync-brand-values.mjs`를 실행한다
+- [X] T043 [US2] Linux의 창 식별자를 재서 맞춘다(research R10). Linux 패키지를 다시 만들어 `release/linux-unpacked`의 앱을 실행하고 `xprop WM_CLASS`로 값을 잰 뒤, `brand/brand.json`의 `linux.startupWMClass`를 그 값으로 고치고 `node brand/tools/sync-brand-values.mjs`를 실행한다
   - 대상: data-model.md의 `브랜드 정의.linux.startupWMClass`
   - 선행: T040
   - 확인: `npm run test:unit -- brand/src`가 통과한다. `xprop`을 쓸 수 없으면 초기값을 그대로 두고 미검증으로 적는다
-- [ ] T044 [US2] 기존 설치본의 데이터를 읽지 않는지 확인한다(FR-008). `brand/src/main/bootstrap.test.ts`에 "고정한 경로에 `Mattermost`가 없다"는 단정을 더하고, `~/.config/Mattermost`에 설정 파일이 있는 상태에서 `release/linux-unpacked`의 앱을 처음 실행한다
+- [X] T044 [US2] 기존 설치본의 데이터를 읽지 않는지 확인한다(FR-008). `brand/src/main/bootstrap.test.ts`에 "고정한 경로에 `Mattermost`가 없다"는 단정을 더하고, `~/.config/Mattermost`에 설정 파일이 있는 상태에서 `release/linux-unpacked`의 앱을 처음 실행한다
   - 선행: T043
   - 확인: 앱이 서버가 없는 빈 상태로 시작하고 `~/.config/Mattermost`의 파일이 바뀌지 않는다. 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
 
@@ -238,10 +238,10 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T045 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/userAgent.test.ts`. 앱 자신의 이름으로 시작하는 토큰(`Otalk/…`, `O'talk/…`)과 `Mattermost/…` 토큰은 지우고 `Electron/…`, `Chrome/…` 같은 토큰은 남기는지 검사한다(research R2)
-- [ ] T046 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/deepLink.test.ts`. `otalk://host/path`가 `mattermost://host/path`로 바뀌고, `mattermost://`와 `mattermost-dev://`, 스킴이 아닌 인자는 그대로인지, 인자 목록에서 두 스킴의 링크를 모두 찾는지 검사한다(research R7)
-- [ ] T047 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/serverName.test.ts`. 사이트 이름이 `브랜드 정의.server.defaultSiteNames`의 값(`Mattermost`, `O'talk`)이면 기본값으로, 그 밖의 이름과 빈 값은 기본값이 아닌 것으로 판별하는지 검사한다(FR-026)
-- [ ] T048 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/contracts/serverContracts.test.ts`. contracts/server-contracts.md의 "검사" 목록을 단정한다
+- [X] T045 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/userAgent.test.ts`. 앱 자신의 이름으로 시작하는 토큰(`Otalk/…`, `O'talk/…`)과 `Mattermost/…` 토큰은 지우고 `Electron/…`, `Chrome/…` 같은 토큰은 남기는지 검사한다(research R2)
+- [X] T046 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/deepLink.test.ts`. `otalk://host/path`가 `mattermost://host/path`로 바뀌고, `mattermost://`와 `mattermost-dev://`, 스킴이 아닌 인자는 그대로인지, 인자 목록에서 두 스킴의 링크를 모두 찾는지 검사한다(research R7)
+- [X] T047 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/common/serverName.test.ts`. 사이트 이름이 `브랜드 정의.server.defaultSiteNames`의 값(`Mattermost`, `O'talk`)이면 기본값으로, 그 밖의 이름과 빈 값은 기본값이 아닌 것으로 판별하는지 검사한다(FR-026)
+- [X] T048 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/contracts/serverContracts.test.ts`. contracts/server-contracts.md의 "검사" 목록을 단정한다
   - 대상 값: `유지 항목.userAgentToken`(`composeUserAgent`의 결과에 `Mattermost/<버전>`과 `Electron`이 있고 자신의 이름으로 된 토큰이 없다), `유지 항목.schemes`와 `유지 항목.devScheme`(`MATTERMOST_PROTOCOL`의 값, `electron-builder.ts` 결과의 스킴 목록에 `mattermost`와 `otalk`),
     `유지 항목.cookies`(`src/common/constants.ts:48-50`), `유지 항목.headers`(`src/main/security/preAuthManager.ts`), `유지 항목.pluginIds`(`src/common/utils/constants.ts`), `유지 항목.apiPackage`(`api-types/package.json`의 이름), `유지 항목.internalProtocol`
   - 이 과제가 더하는 조건: `src/main/ParseArgs.ts`의 `parse`와 `src/main/app/utils.ts`의 `getDeeplinkingURL`에 `otalk://server-1.com`을 넣은 결과가 `mattermost://server-1.com`을 넣은 결과와 같다. `buildConfig.allowedProtocols`에 `mattermost`와 `otalk`이 있다
@@ -249,22 +249,22 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Implementation for User Story 3
 
-- [ ] T049 [US3] `brand/src/common/userAgent.ts`를 구현하고 `src/main/utils.ts:82`의 필터가 이 함수를 쓰게 한다. `Mattermost/<버전>`을 붙이는 `:88`은 고치지 않는다
+- [X] T049 [US3] `brand/src/common/userAgent.ts`를 구현하고 `src/main/utils.ts:82`의 필터가 이 함수를 쓰게 한다. `Mattermost/<버전>`을 붙이는 `:88`은 고치지 않는다
   - 선행: T041, T045, T048
   - 확인: T045와 T048의 User-Agent 단정, 기존 `src/main/utils.test.js`와 `src/main/utils.test.ts`가 통과한다
-- [ ] T050 [US3] `brand/src/common/deepLink.ts`를 구현하고 `src/main/ParseArgs.ts:18`과 `src/main/app/utils.ts:51`이 이 함수로 두 스킴을 찾고 `otalk://`을 `mattermost://`로 바꾸게 한다. 개발용 스킴의 분기는 그대로 둔다
+- [X] T050 [US3] `brand/src/common/deepLink.ts`를 구현하고 `src/main/ParseArgs.ts:18`과 `src/main/app/utils.ts:51`이 이 함수로 두 스킴을 찾고 `otalk://`을 `mattermost://`로 바꾸게 한다. 개발용 스킴의 분기는 그대로 둔다
   - 선행: T046, T048
   - 확인: T046과 T048의 딥링크 단정, 기존 `src/main/ParseArgs.test.js`와 `src/main/app/utils.test.js`가 통과한다. 두 파일을 `brand/connection-points.json`에 더한다
-- [ ] T051 [US3] `src/main/app/initialize.ts:237`에서 `common/brandValues`의 `protocol.schemes`를 모두 등록하게 하고, `brand/src/packaging/builder.js`에 `protocols`(이름은 `브랜드 정의.protocol.name`, 스킴은 `브랜드 정의.protocol.schemes`)를 구현한다
+- [X] T051 [US3] `src/main/app/initialize.ts:237`에서 `common/brandValues`의 `protocol.schemes`를 모두 등록하게 하고, `brand/src/packaging/builder.js`에 `protocols`(이름은 `브랜드 정의.protocol.name`, 스킴은 `브랜드 정의.protocol.schemes`)를 구현한다
   - 선행: T041, T048
   - 확인: T048의 스킴 단정과 기존 `src/main/app/initialize.test.js`가 통과한다
-- [ ] T052 [US3] `src/common/config/buildConfig.ts:44-45`의 `allowedProtocols`가 `../brandValues`의 스킴을 포함하게 한다. 사본은 상대 경로로 가져온다(research R13)
+- [X] T052 [US3] `src/common/config/buildConfig.ts:44-45`의 `allowedProtocols`가 `../brandValues`의 스킴을 포함하게 한다. 사본은 상대 경로로 가져온다(research R13)
   - 선행: T048
   - 확인: `npm run check-build-config`가 종료 코드 0이고 `dist/common/config/buildConfig.js`가 지금과 같은 위치에 만들어진다. T048의 해당 단정이 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T053 [US3] `brand/src/common/serverName.ts`를 구현하고 `src/app/serverHub.ts:401`의 비교가 이 함수를 쓰게 한다
+- [X] T053 [US3] `brand/src/common/serverName.ts`를 구현하고 `src/app/serverHub.ts:401`의 비교가 이 함수를 쓰게 한다
   - 선행: T047
   - 확인: T047과 기존 `src/app/serverHub.test.js`가 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T054 [US3] 유지 항목이 바뀌면 테스트가 실패하는지 실제로 확인한다(FR-013). `src/main/utils.ts:88`의 `Mattermost/`와 `src/common/constants.ts`의 쿠키 이름 하나를 임시로 바꿔서 `npm run test:unit -- brand/src/contracts/serverContracts.test.ts`가 실패하는 것을 본 뒤 되돌린다
+- [X] T054 [US3] 유지 항목이 바뀌면 테스트가 실패하는지 실제로 확인한다(FR-013). `src/main/utils.ts:88`의 `Mattermost/`와 `src/common/constants.ts`의 쿠키 이름 하나를 임시로 바꿔서 `npm run test:unit -- brand/src/contracts/serverContracts.test.ts`가 실패하는 것을 본 뒤 되돌린다
   - 선행: T049, T050, T051, T052
   - 확인: 실패한 단정의 이름을 `specs/002-otalk-rebrand/verification.md`에 적는다. 되돌린 뒤 `git diff --stat`에 임시 변경이 남아 있지 않다
 
@@ -280,12 +280,12 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T055 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/common/brandMessages.test.ts`
+- [X] T055 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/common/brandMessages.test.ts`
   - 문구 처리 함수: 허용 목록의 키에서만 `브랜드 정의.messages.productToken`을 표시 이름으로 바꾼다. 허용 목록 밖의 키는 `Mattermost`가 있어도 건드리지 않는다. `brand/messages/<로캘>.json`의 문구가 있으면 통째로 바꾼다.
     로캘에 없는 허용 키는 영어 문구를 같은 순서로 처리해서 채운다. `{appName}` 같은 자리표시자는 그대로 둔다
   - 대상: data-model.md의 `브랜드 문구.키`(허용 목록에 없는 키가 `brand/messages/`에 있으면 실패한다), `브랜드 문구.값`(값에 `Mattermost`가 있으면 실패한다)
   - 통합: `i18n/i18n.ts`가 내보내는 모든 로캘에서 12개 키의 문구에 `Mattermost`가 없고 표시 이름이 있다. 영어의 `renderer.components.developerModeIndicator.tooltip`에 `an O'talk developer`가 있다(research R5)
-- [ ] T056 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/contracts/urls.test.ts`
+- [X] T056 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/contracts/urls.test.ts`
   - 대상 값: `src/common/constants.ts`와 `src/common/config/buildConfig.ts`가 내보내는 주소가 research R6의 표대로 `브랜드 정의.urls.*`와 같다. `enableUpdateNotifications`는 `브랜드 정의.features.updateNotifications`다.
     `브랜드 정의.urls.academy`·`urls.updateFeed`·`urls.macAppStoreUpdate`·`urls.windowsStoreUpdate`에 대응하는 값은 빈 문자열이다
   - 이 과제가 더하는 조건: 두 모듈이 내보내는 어떤 주소에도 `mattermost`가 든 호스트가 없다. `src/main/updateNotifier.ts`의 설치 파일 이름이 `브랜드 정의.packageName`으로 시작한다.
@@ -293,25 +293,25 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Implementation for User Story 4
 
-- [ ] T057 [US4] `brand/src/common/brandMessages.ts`와 `brand/messages/en.json`을 만들고, `i18n/i18n.ts`의 `toMessages` 호출(`:85-87`)이 로캘 이름과 함께 문구 처리를 거치게 해서 T055를 통과시킨다. 카탈로그 파일과 코드의 메시지 정의는 고치지 않는다
+- [X] T057 [US4] `brand/src/common/brandMessages.ts`와 `brand/messages/en.json`을 만들고, `i18n/i18n.ts`의 `toMessages` 호출(`:85-87`)이 로캘 이름과 함께 문구 처리를 거치게 해서 T055를 통과시킨다. 카탈로그 파일과 코드의 메시지 정의는 고치지 않는다
   - 선행: T055
   - 확인: T055가 통과한다. `npm run i18n-extract:check`와 `npm run i18n-check`가 종료 코드 0이고 `git status --porcelain i18n`에 `i18n/i18n.ts`만 나온다. `brand/connection-points.json`에 더한다
-- [ ] T058 [US4] `src/common/constants.ts:46,52-57`의 주소와 `src/common/config/buildConfig.ts:33-42`의 주소와 업데이트 설정을 사본에서 읽게 한다. 두 파일은 사본을 상대 경로(`./brandValues`, `../brandValues`)로 가져온다(research R13)
+- [X] T058 [US4] `src/common/constants.ts:46,52-57`의 주소와 `src/common/config/buildConfig.ts:33-42`의 주소와 업데이트 설정을 사본에서 읽게 한다. 두 파일은 사본을 상대 경로(`./brandValues`, `../brandValues`)로 가져온다(research R13)
   - 선행: T052, T056
   - 확인: T056의 주소 단정이 통과한다. `npm run check-build-config`가 종료 코드 0이다. `src/common/constants.ts`를 `brand/connection-points.json`에 더한다
-- [ ] T059 [P] [US4] `src/main/updateNotifier.ts:236`의 접두사를 `common/brandValues`의 `packageName`으로 바꾼다
+- [X] T059 [P] [US4] `src/main/updateNotifier.ts:236`의 접두사를 `common/brandValues`의 `packageName`으로 바꾼다
   - 선행: T056
   - 확인: T056의 해당 단정과 기존 `src/main/updateNotifier.test.ts`가 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T060 [US4] `brand/src/packaging/builder.js`에 macOS의 권한 안내문을 구현한다
+- [X] T060 [US4] `brand/src/packaging/builder.js`에 macOS의 권한 안내문을 구현한다
   - 선행: T051, T056
   - 확인: T056의 해당 단정이 통과한다
-- [ ] T061 [US4] 값이 바뀌어 실패하는 원본 테스트를 고친다: `src/app/menus/appMenu/help.test.js:294,310`은 문제 신고 주소를 `common/constants`에서 읽게 하고, `e2e/specs/menu_bar/help_menu.test.ts:147`은 브랜드 정의의 주소를 쓰게 한다
+- [X] T061 [US4] 값이 바뀌어 실패하는 원본 테스트를 고친다: `src/app/menus/appMenu/help.test.js:294,310`은 문제 신고 주소를 `common/constants`에서 읽게 하고, `e2e/specs/menu_bar/help_menu.test.ts:147`은 브랜드 정의의 주소를 쓰게 한다
   - 선행: T058
   - 확인: `npm run test:unit -- src/app/menus`가 통과한다. 종단 테스트는 T004와 같은 방법으로 실행하고, 실행하지 못하면 미검증으로 적는다. 두 파일을 `brand/connection-points.json`에 `kind: test`로 더한다
-- [ ] T062 [US4] 메뉴와 요청을 자동으로 확인할 수 있는 범위에서 확인한다. Academy 주소가 비어 있을 때와 업데이트 확인이 꺼져 있을 때 메뉴 항목이 나오지 않는다는 것과, 서버가 준 도움말 주소를 기본 링크보다 먼저 쓴다는 것(FR-018)을 단정하는 기존 테스트가 `src/app/menus/appMenu/help.test.js`에 있는지 보고, 없는 것은 `brand/src/contracts/urls.test.ts`에 메뉴 구성의 단정으로 더한다
+- [X] T062 [US4] 메뉴와 요청을 자동으로 확인할 수 있는 범위에서 확인한다. Academy 주소가 비어 있을 때와 업데이트 확인이 꺼져 있을 때 메뉴 항목이 나오지 않는다는 것과, 서버가 준 도움말 주소를 기본 링크보다 먼저 쓴다는 것(FR-018)을 단정하는 기존 테스트가 `src/app/menus/appMenu/help.test.js`에 있는지 보고, 없는 것은 `brand/src/contracts/urls.test.ts`에 메뉴 구성의 단정으로 더한다
   - 선행: T061
   - 확인: `npm run build-prod` 뒤에 `grep -rl "sentry.io" dist/index.js`의 결과로 오류 보고 주소가 비어 있는지 본다(빌드 환경 변수를 주지 않는다). 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
-- [ ] T063 [US4] 화면의 문구를 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. `npm run build`와 `npm start`로 앱을 띄워 영어, 한국어, 독일어에서 환영 화면, 서버 추가 화면, 개발자 모드의 툴팁, 도움말 메뉴를 본다
+- [X] T063 [US4] 화면의 문구를 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. `npm run build`와 `npm start`로 앱을 띄워 영어, 한국어, 독일어에서 환영 화면, 서버 추가 화면, 개발자 모드의 툴팁, 도움말 메뉴를 본다
   - 선행: T057, T058
   - 확인: 제품을 가리키는 말이 `O'talk`이고 아포스트로피가 깨지지 않는다. 개발 실행에서 제품명이 개발용 이름으로 보이는 문구는 명세의 가정대로 기록만 한다
 
@@ -327,23 +327,23 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Tests for User Story 5 ⚠️
 
-- [ ] T064 [US5] 실패하는 테스트로 바꾼다: `src/common/config/policyConfigLoader.test.js:28,48,123,134,137`의 기대 경로를 `common/brandValues`의 `windows.policyRegistryPath`에서 읽게 하고, `SOFTWARE\Policies\Mattermost`를 읽는 호출이 없다는 경우를 더한다
+- [X] T064 [US5] 실패하는 테스트로 바꾼다: `src/common/config/policyConfigLoader.test.js:28,48,123,134,137`의 기대 경로를 `common/brandValues`의 `windows.policyRegistryPath`에서 읽게 하고, `SOFTWARE\Policies\Mattermost`를 읽는 호출이 없다는 경우를 더한다
   - 대상: data-model.md의 `브랜드 정의.windows.policyRegistryPath`
   - 확인: `npm run test:unit -- src/common/config/policyConfigLoader.test.js`가 실패한다. `brand/connection-points.json`에 `kind: test`로 더한다
-- [ ] T065 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/contracts/policy.test.ts`
+- [X] T065 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/contracts/policy.test.ts`
   - 대상: data-model.md의 `정책 템플릿.otalk.admx, en-US/otalk.adml`(키가 `브랜드 정의.windows.policyRegistryPath`와 같고, 정책의 이름과 값의 형식이 `resources/windows/gpo/mattermost.admx`와 같다),
     `정책 템플릿.mdm/example-managed-preferences.plist, mdm/README.md`(도메인이 `브랜드 정의.appId`이고 예시 주소에 Mattermost 소유의 호스트가 없다), `정책 템플릿.README.md`
   - 이 과제가 더하는 조건: `electron-builder.ts` 결과의 `win.extraFiles`가 `resources/windows/gpo`가 아니라 `brand/policy`의 Windows 템플릿을 `gpo`로 싣고, macOS 배포물에 MDM 예시가 들어간다
 
 ### Implementation for User Story 5
 
-- [ ] T066 [US5] `src/common/config/policyConfigLoader.ts:14`의 경로를 `common/brandValues`에서 읽게 해서 T064를 통과시킨다. macOS에서 정책 도메인이 앱의 bundle ID에서 정해지는지 같은 파일의 `cf-prefs` 호출부로 확인하고, 근거를 research.md의 R9에 한 줄로 더한다
+- [X] T066 [US5] `src/common/config/policyConfigLoader.ts:14`의 경로를 `common/brandValues`에서 읽게 해서 T064를 통과시킨다. macOS에서 정책 도메인이 앱의 bundle ID에서 정해지는지 같은 파일의 `cf-prefs` 호출부로 확인하고, 근거를 research.md의 R9에 한 줄로 더한다
   - 선행: T064
   - 확인: `npm run test:unit -- src/common/config`가 통과한다. `brand/connection-points.json`에 더한다
-- [ ] T067 [US5] `brand/policy/`의 파일(`otalk.admx`, `en-US/otalk.adml`, `mdm/example-managed-preferences.plist`, `mdm/README.md`, `README.md`)을 만들고 `brand/src/packaging/builder.js`가 이 파일들을 싣게 해서 T065를 통과시킨다. 원본의 `resources/windows/gpo/`와 `resources/mac/mdm/`는 고치지 않는다
+- [X] T067 [US5] `brand/policy/`의 파일(`otalk.admx`, `en-US/otalk.adml`, `mdm/example-managed-preferences.plist`, `mdm/README.md`, `README.md`)을 만들고 `brand/src/packaging/builder.js`가 이 파일들을 싣게 해서 T065를 통과시킨다. 원본의 `resources/windows/gpo/`와 `resources/mac/mdm/`는 고치지 않는다
   - 선행: T060, T065
   - 확인: `npm run test:unit -- brand/src/contracts/policy.test.ts`가 통과한다
-- [ ] T068 [P] [US5] `e2e/specs/policy/policy.test.ts:18-19`의 정책 경로를 브랜드 정의에서 읽게 한다
+- [X] T068 [P] [US5] `e2e/specs/policy/policy.test.ts:18-19`의 정책 경로를 브랜드 정의에서 읽게 한다
   - 선행: T066
   - 확인: T004와 같은 방법으로 실행하고, 실행하지 못하면 미검증으로 적는다. `brand/connection-points.json`에 `kind: test`로 더한다
 
@@ -359,36 +359,36 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 ### Tests for User Story 6 ⚠️
 
-- [ ] T069 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/identifiers.test.ts`. (1) 브랜드 정의의 값(앱 식별자, 파일 이름, 패키지 이름, 정책 경로, 연락 메일 주소)이 직접 적힌 가짜 파일을 넣으면 점검 함수가 위치를 돌려준다. (2) 저장소의 추적 파일(`brand/`, `specs/`, `spec-docs/`, `src/common/brandValues.ts` 제외)에서는 위반이 0건이다
+- [X] T069 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/identifiers.test.ts`. (1) 브랜드 정의의 값(앱 식별자, 파일 이름, 패키지 이름, 정책 경로, 연락 메일 주소)이 직접 적힌 가짜 파일을 넣으면 점검 함수가 위치를 돌려준다. (2) 저장소의 추적 파일(`brand/`, `specs/`, `spec-docs/`, `src/common/brandValues.ts` 제외)에서는 위반이 0건이다
   - 대상: data-model.md의 `점검 허용 목록.identifierLiteralExceptions`(예외마다 이유가 있어야 한다)
-- [ ] T070 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/productName.test.ts`. (1) 허용 목록 밖의 키에 `Mattermost`가 든 가짜 문구를 넣으면 점검 함수가 그 키를 지목한다. (2) 문구 처리를 거친 영어와 한국어의 전체 문구에서는 위반이 0건이다
+- [X] T070 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/productName.test.ts`. (1) 허용 목록 밖의 키에 `Mattermost`가 든 가짜 문구를 넣으면 점검 함수가 그 키를 지목한다. (2) 문구 처리를 거친 영어와 한국어의 전체 문구에서는 위반이 0건이다
   - 대상: data-model.md의 `점검 허용 목록.retainedProductNameInMessages`(항목마다 이유가 있어야 한다)
   - 선행: T057
-- [ ] T071 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/assets.test.ts`에 원본과의 비교를 더한다. (1) `src/assets`의 모든 파일이 `brand/assets/manifest.json`의 대응 항목이나 제외 목록에 있다. (2) 두 목록 어디에도 없는 가짜 파일을 넣으면 점검 함수가 그 파일을 보고한다
+- [X] T071 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/assets.test.ts`에 원본과의 비교를 더한다. (1) `src/assets`의 모든 파일이 `brand/assets/manifest.json`의 대응 항목이나 제외 목록에 있다. (2) 두 목록 어디에도 없는 가짜 파일을 넣으면 점검 함수가 그 파일을 보고한다
   - 대상: data-model.md의 `점검 허용 목록.assetExclusions`
   - 선행: T033
-- [ ] T072 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/upstreamChanges.test.ts`. (1) `brand/connection-points.json`, `brand/UPSTREAM-CHANGES.md`, `spec-docs/workflow.md`의 "수정한 원본 소유 파일" 표가 같은 파일을 가리킨다. (2) 목록의 모든 파일이 `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 걸린다.
+- [X] T072 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/audit/upstreamChanges.test.ts`. (1) `brand/connection-points.json`, `brand/UPSTREAM-CHANGES.md`, `spec-docs/workflow.md`의 "수정한 원본 소유 파일" 표가 같은 파일을 가리킨다. (2) 목록의 모든 파일이 `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 걸린다.
   (3) 한 곳에서 파일을 뺀 가짜 입력에서는 점검 함수가 그 파일을 지목한다. (4) `upstream-master`가 있는 체크아웃에서는 `git diff --name-only upstream-master...HEAD` 가운데 원본에 있던 파일이 목록과 같다. 없으면 이 비교를 건너뛰고 건너뛴 사실을 출력한다
   - 대상: data-model.md의 `점검 허용 목록.unbrandedUpstreamFiles`
-- [ ] T073 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/packaging/noUpstreamName.test.js`. `electron-builder.ts`의 결과에서 허용한 블록(`mas`, `masDev`, 서명 설정)과 원본의 경로 값(`resources/…`)을 뺀 모든 문자열 값에 `Mattermost`가 없는지, 웹팩 설정 결과의 HTML 제목에도 없는지 검사한다(research R14)
+- [X] T073 [P] [US6] 실패하는 테스트를 쓴다: `brand/src/packaging/noUpstreamName.test.js`. `electron-builder.ts`의 결과에서 허용한 블록(`mas`, `masDev`, 서명 설정)과 원본의 경로 값(`resources/…`)을 뺀 모든 문자열 값에 `Mattermost`가 없는지, 웹팩 설정 결과의 HTML 제목에도 없는지 검사한다(research R14)
 
 ### Implementation for User Story 6
 
-- [ ] T074 [US6] `brand/src/audit/identifiers.ts`, `brand/src/audit/productName.ts`를 구현하고 `brand/src/audit/assets.ts`에 원본과의 비교를 더해서 T069~T071을 통과시킨다. 예외는 `brand/audit-allowlist.json`에 이유와 함께 적는다
+- [X] T074 [US6] `brand/src/audit/identifiers.ts`, `brand/src/audit/productName.ts`를 구현하고 `brand/src/audit/assets.ts`에 원본과의 비교를 더해서 T069~T071을 통과시킨다. 예외는 `brand/audit-allowlist.json`에 이유와 함께 적는다
   - 선행: T069, T070, T071
   - 확인: `npm run test:unit -- brand/src/audit`가 통과한다. 허용 목록의 항목마다 이유가 있다
-- [ ] T075 [US6] `brand/src/packaging/builder.js`에 남은 값(T073이 지목하는 값)을 정리하고, 고치지 않기로 한 값은 테스트의 허용 블록이나 `brand/audit-allowlist.json`의 `unbrandedUpstreamFiles`에 이유와 함께 둔다
+- [X] T075 [US6] `brand/src/packaging/builder.js`에 남은 값(T073이 지목하는 값)을 정리하고, 고치지 않기로 한 값은 테스트의 허용 블록이나 `brand/audit-allowlist.json`의 `unbrandedUpstreamFiles`에 이유와 함께 둔다
   - 선행: T067, T073
   - 확인: `npm run test:unit -- brand/src/packaging`이 통과한다
-- [ ] T076 [US6] `brand/UPSTREAM-CHANGES.md`를 완성한다. `brand/connection-points.json`의 파일마다 변경 요지를 적고, 이 파일이 세 운영체제의 배포물에 `LICENSE.txt`, `NOTICE.txt`와 함께 들어가게 `brand/src/packaging/builder.js`를 고친다(FR-024). `brand/src/packaging/builder.test.js`에 그 단정을 더한다
+- [X] T076 [US6] `brand/UPSTREAM-CHANGES.md`를 완성한다. `brand/connection-points.json`의 파일마다 변경 요지를 적고, 이 파일이 세 운영체제의 배포물에 `LICENSE.txt`, `NOTICE.txt`와 함께 들어가게 `brand/src/packaging/builder.js`를 고친다(FR-024). `brand/src/packaging/builder.test.js`에 그 단정을 더한다
   - 선행: T075
   - 확인: 단정이 먼저 실패하고 구현 뒤에 통과한다. 원본 파일 안에는 고지 줄을 더하지 않는다
-- [ ] T077 [US6] `spec-docs/workflow.md`의 "수정한 원본 소유 파일" 표에 연결 지점의 파일과 고친 원본 테스트를 더하고, `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 빠져 있는 경로를 더한다(FR-023)
+- [X] T077 [US6] `spec-docs/workflow.md`의 "수정한 원본 소유 파일" 표에 연결 지점의 파일과 고친 원본 테스트를 더하고, `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 빠져 있는 경로를 더한다(FR-023)
   - 선행: T076
   - 확인: `brand/src/audit/upstreamChanges.ts`를 구현해서 T072가 통과한다. `node .specify/scripts/check-workflow-wiring.mjs`, `node .specify/scripts/tests/workflow-env.test.mjs`, `node .specify/scripts/tests/upstream-sync.test.mjs`가 종료 코드 0이다
-- [ ] T078 [P] [US6] `brand/README.md`를 완성한다: 값을 바꾸는 방법과 사본을 다시 만드는 명령, 아이콘을 다시 만드는 방법, 문구 처리의 설명(번역 파일에는 Mattermost로 적혀 있고 화면에는 O'talk으로 보인다), 유지 항목, 원본을 받은 뒤 점검이 실패했을 때 할 일, 패키징 도구의 판이 올라 패치 파일의 이름이 바뀌었을 때 할 일
+- [X] T078 [P] [US6] `brand/README.md`를 완성한다: 값을 바꾸는 방법과 사본을 다시 만드는 명령, 아이콘을 다시 만드는 방법, 문구 처리의 설명(번역 파일에는 Mattermost로 적혀 있고 화면에는 O'talk으로 보인다), 유지 항목, 원본을 받은 뒤 점검이 실패했을 때 할 일, 패키징 도구의 판이 올라 패치 파일의 이름이 바뀌었을 때 할 일
   - 선행: T074
-- [ ] T079 [US6] 네 점검이 실제 위반을 잡는지 확인한다(SC-008). 다음을 하나씩 넣고 `npm run test:unit -- brand/src`가 실패하는 것을 본 뒤 되돌린다: (1) `src/main/utils.ts`에 앱 식별자를 직접 적는다. (2) `i18n/en.json`에 `Mattermost`가 든 새 키를 임시로 더한다. (3) `src/assets`에 임시 PNG를 둔다. (4) `brand/UPSTREAM-CHANGES.md`에서 파일 하나를 지운다
+- [X] T079 [US6] 네 점검이 실제 위반을 잡는지 확인한다(SC-008). 다음을 하나씩 넣고 `npm run test:unit -- brand/src`가 실패하는 것을 본 뒤 되돌린다: (1) `src/main/utils.ts`에 앱 식별자를 직접 적는다. (2) `i18n/en.json`에 `Mattermost`가 든 새 키를 임시로 더한다. (3) `src/assets`에 임시 PNG를 둔다. (4) `brand/UPSTREAM-CHANGES.md`에서 파일 하나를 지운다
   - 선행: T077
   - 확인: 위반마다 실패한 테스트의 이름과 메시지를 `specs/002-otalk-rebrand/verification.md`에 적는다. 끝난 뒤 `git status --short`에 임시 변경이 없다
 
@@ -400,15 +400,15 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 
 **Purpose**: 전체 검증, 리뷰, 기록, 마무리
 
-- [ ] T080 품질 게이트 5종과 구성 검사를 최신 코드에서 실행하고 T003의 기준선과 비교해서 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 1절)
+- [X] T080 품질 게이트 5종과 구성 검사를 최신 코드에서 실행하고 T003의 기준선과 비교해서 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 1절)
   - 확인: 모두 종료 코드 0이고 새 실패가 0개다. `i18n/en.json`이 바뀌지 않는다
-- [ ] T081 고치지 않기로 한 파일과 아이콘의 재현을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 2절과 3절)
+- [X] T081 고치지 않기로 한 파일과 아이콘의 재현을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 2절과 3절)
   - 선행: T080
   - 확인: `git diff --stat upstream-master...HEAD -- package.json src/assets resources ':(glob)i18n/*.json'`의 출력이 비어 있다(SC-007). 아이콘을 다시 만든 뒤 `git status --porcelain brand/assets`가 비어 있다
-- [ ] T082 Linux 패키지를 만들어 내용을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 4절). `deb`와 `tar.gz`를 만들고, `rpm`, `appimage`, `flatpak`은 `npm run package:linux`로 시도한다
+- [X] T082 Linux 패키지를 만들어 내용을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 4절). `deb`와 `tar.gz`를 만들고, `rpm`, `appimage`, `flatpak`은 `npm run package:linux`로 시도한다
   - 선행: T080
   - 확인: 4절의 기대 결과를 항목별로 적는다. 도구가 없어서 만들지 못한 대상은 미검증으로 적는다(SC-009)
-- [ ] T083 Linux에서 `release/linux-unpacked`의 앱을 실행해서 표면과 나가는 요청을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 5절)
+- [X] T083 Linux에서 `release/linux-unpacked`의 앱을 실행해서 표면과 나가는 요청을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 5절)
   - 선행: T082
   - 확인: 표면 점검표의 결과, `Otalk`으로 보이는 표면, Mattermost 소유의 주소로 간 요청의 수(0이어야 한다. SC-006)를 적는다
 - [ ] T084 OKR Best 서버에서 서버와의 약속을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 6절). 서버 계정이 필요하므로 담당자와 함께 하거나 담당자가 한다
@@ -422,9 +422,9 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
   - 확인: 7절의 표를 항목별로 적는다(SC-002, SC-003, SC-004). 확인할 환경이 없으면 미검증으로 적는다
 - [ ] T087 macOS에서 `dmg`를 설치해 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 8절). Mac이 없으면 이 절 전체를 미검증으로 적는다
   - 선행: T085
-- [ ] T088 `specs/002-otalk-rebrand/verification.md`를 완성한다: SC-001~SC-009의 결과, `Otalk`으로 보이는 표면의 목록, 미검증 목록, 과제별 실패·통과 증거, 받아들인 위험(`mattermost://` 링크를 어느 앱이 여는지는 운영체제가 정한다)
+- [X] T088 `specs/002-otalk-rebrand/verification.md`를 완성한다: SC-001~SC-009의 결과, `Otalk`으로 보이는 표면의 목록, 미검증 목록, 과제별 실패·통과 증거, 받아들인 위험(`mattermost://` 링크를 어느 앱이 여는지는 운영체제가 정한다)
   - 선행: T081~T087
-- [ ] T089 `specs/002-otalk-rebrand/research.md`의 미검증 항목(macOS의 표시 이름, WiX와 아포스트로피, `WM_CLASS`, `rpm`과 `flatpak`)을 확인한 결과로 고치고, 구현이 계획과 달라진 곳이 있으면 `specs/002-otalk-rebrand/`의 plan.md와 data-model.md, contracts/에 반영한다
+- [X] T089 `specs/002-otalk-rebrand/research.md`의 미검증 항목(macOS의 표시 이름, WiX와 아포스트로피, `WM_CLASS`, `rpm`과 `flatpak`)을 확인한 결과로 고치고, 구현이 계획과 달라진 곳이 있으면 `specs/002-otalk-rebrand/`의 plan.md와 data-model.md, contracts/에 반영한다
   - 선행: T088
 - [ ] T090 `requesting-code-review`로 전체 변경을 명세 준수와 코드 품질의 두 기준으로 검토하고, `receiving-code-review`로 지적을 확인해 반영한다. 리뷰의 범위와 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
   - 선행: T088
@@ -563,6 +563,8 @@ Task: "T020 brand/src/contracts/autoLaunch.test.ts"
 - 구현 중에 새 요구나 설계의 변경이 드러나면 구현을 멈추고 spec.md, plan.md, 이 파일을 먼저 고친다
 - 담당자의 승인이 필요한 과제는 T001(커밋), T029와 T085(push와 PR), T084와 T086, T087(서버 계정과 다른 운영체제에서의 확인), T092(병합)다. 승인을 받지 못한 과제는 미검증으로 적고 통과로 쓰지 않는다
 - 줄 번호는 기준 커밋의 값이다. 원본을 받아 줄이 밀렸으면 research.md의 해당 절에 적힌 내용으로 위치를 찾는다
+- 구현하면서 과제의 설명과 다르게 한 곳이 있다. bootstrap이 고정하는 경로(T015, T021), `.ico`와 `.icns`를 만드는 방법(T033), `desktopName`의 값(T040, T043), 한국어 브랜드 문구(T057), 변경 고지에 넣는 파일(T076)이다.
+  이유와 근거는 [verification.md](verification.md)의 "결정 기록"과 [research.md](research.md)의 "구현에서 확인"에 있다
 - 2026-12-31에 담당자가 승인한 결정은 두 가지다. 문구는 번역 파일을 고치지 않고 한 지점에서 처리한다(T055, T057). `O'talk`도 서버의 기본 사이트 이름으로 본다(T047, T053)
 
 
