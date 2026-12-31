@@ -20,7 +20,7 @@
 | 실행 스킬 | `executing-plans`. 과제를 이 세션에서 순차로 실행한다. 서브에이전트에 과제를 나눠 맡기지 않았다 |
 | 순차 실행을 고른 이유 | 담당자가 위임을 따로 요청하지 않았고, 과제 다수가 `brand/src/packaging/builder.js`와 `brand/connection-points.json`을 차례로 고친다 |
 | 보조 스크립트 | `executing-plans`의 `task-start`, `task-done`은 `### Task N:` 형식을 전제하므로 쓰지 않았다. 완료 상태는 tasks.md, 증거와 결정은 이 파일에 적는다 |
-| 커밋 | 과제별 커밋을 만들지 않았다. tasks.md의 T001과 Notes가 커밋을 담당자의 요청에 따르도록 정했기 때문이다 |
+| 커밋 | 과제별 커밋을 만들지 않았다. tasks.md의 T001과 Notes가 커밋을 담당자의 요청에 따르도록 정했기 때문이다. 구현(T001~T089)이 끝난 뒤 담당자의 요청으로 세 커밋으로 나눠 커밋했다: `c7412d29`(브랜드 정의와 자산, 점검), `19509527`(원본 파일의 연결), `58befe7e`(구현과 검증 기록). 리뷰 반영분(T090)도 담당자가 요청할 때 커밋한다 |
 
 ## 기준선
 
@@ -74,7 +74,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | T017 → T023 메인 번들 | `webpackMain.test.js` 4건 실패(`entry.index`가 배열이 아니다, 브랜드 복사 규칙이 없다) | 5건 통과. `npm run build:main` 종료 코드 0(`brand/assets`가 없는 상태) |
 | T018 → T024 HTML 제목 | `webpackRenderer.test.js` 2건 실패(제목에 `Mattermost`가 있다) | 3건 통과. `npm run build:renderer` 종료 코드 0. `dist/renderer/*.html` 16개의 제목이 모두 `O'talk Desktop …`이고 `Mattermost`가 든 파일은 0개다 |
 | T019 → T025 afterpack | `afterpack.test.js` 4건 실패(`Expected: "/out/Otalk.exe"`, `Received: "/out/Mattermost.exe"`) | 6건 통과 |
-| T020 → T026 자동 실행 이름 | `autoLaunch.test.ts` 2건 실패(등록 이름이 `O'talk`) | 2건 통과. 기존 `src/main/AutoLauncher.test.js` 1건 통과 |
+| T020 → T026 자동 실행 이름 | `autoLaunch.test.ts` 2건 실패(등록 이름이 `O'talk`) | 2건 통과. 기존 `src/main/AutoLauncher.test.js` 1건 통과. 리뷰 뒤에 이 변경을 원본으로 되돌리고 테스트를 바꿨다("리뷰 기록"의 M1) |
 | T027 팝아웃 종단 테스트 | 해당 없음(테스트 수정) | spec이 읽히고 6건이 건너뛰어진다(기준선과 같다). 단정은 **미검증**이다 |
 | T028 Linux 패키지로 이름 확인 | 해당 없음(확인) | 아래 "Linux 패키지와 실행 확인"의 1차 결과 |
 | T029 CI 산출물로 Windows·macOS 확인 | | 하지 않았다. 작업 브랜치의 push와 PR이 필요하고 담당자의 승인을 받지 않았다. **미검증** |
@@ -89,7 +89,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | T039 → T042 MSI 템플릿 패치 | 위 12건 가운데 패치에 관한 3건과, 새로 더한 3건(표시 이름 값이 `undefined`, 렌더링 결과에 `O&#39;talk`이 없다) | 19건 통과. `npx patch-package app-builder-lib`로 패치를 다시 만들었고 `npx patch-package`가 종료 코드 0으로 다시 적용했다. 패치한 템플릿을 패키징 도구와 같은 방법(ejs)으로 렌더링한 결과가 올바른 XML이고 `Mattermost`가 없다. WiX 빌드는 **미검증**이다 |
 | T043 창 식별자 측정 | 해당 없음(측정) | 아래 "Linux 패키지와 실행 확인"의 3차 결과. `brand/brand.json`의 `linux.startupWMClass`는 초기값 그대로다 |
 | T044 기존 설치본의 데이터 | bootstrap 테스트에 단정 1건을 더했다(코드 변경 없이 통과하는 보호 단정이다) | 아래 3차 결과. `brand/src/main` 20건 통과 |
-| T045 → T049 User-Agent | `userAgent.test.ts`: `Cannot find module './userAgent'`. `serverContracts.test.ts`의 User-Agent 단정 3건 실패(`O'talk/6.5.0` 토큰이 남는다) | `userAgent.test.ts` 17건, `serverContracts.test.ts` 19건 통과. 기존 `src/main/utils.test.js`, `utils.test.ts` 통과 |
+| T045 → T049 User-Agent | `userAgent.test.ts`: `Cannot find module './userAgent'`. `serverContracts.test.ts`의 User-Agent 단정 3건 실패(`O'talk/6.5.0` 토큰이 남는다) | `userAgent.test.ts` 17건, `serverContracts.test.ts` 19건 통과. 기존 `src/main/utils.test.js`, `utils.test.ts` 통과. 리뷰 뒤에 방법을 바꿨다("리뷰 기록"의 I1) |
 | T046 → T050 딥링크 | `deepLink.test.ts`: `Cannot find module './deepLink'`. `deepLinkEntryPoints.test.ts` 4건 실패 | `deepLink.test.ts` 17건, `deepLinkEntryPoints.test.ts` 7건 통과. 기존 `ParseArgs.test.js`, `src/main/app/utils.test.js` 통과 |
 | T048 → T051 스킴 등록 | `serverContracts.test.ts`의 스킴 단정 3건 실패(패키징 설정의 스킴이 `mattermost` 하나다, 시작할 때 한 스킴만 등록한다) | 통과. 기존 `initialize.test.js` 통과 |
 | T048 → T052 허용 스킴 | `serverContracts.test.ts`: `allowedProtocols`에 `otalk`이 없다 | 통과. `npm run check-build-config` 종료 코드 0이고 출력이 `dist/common/config/buildConfig.js`에 만들어진다 |
@@ -127,7 +127,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 
 | 과제 | 결정 | 이유 | 틀렸을 때의 비용 |
 |---|---|---|---|
-| T001 | 과제별 커밋을 만들지 않는다 | tasks.md가 커밋을 담당자의 요청에 따르도록 정했다 | 변경을 단계별로 나눠 커밋하려면 마지막에 파일 단위로 나눠야 한다 |
+| T001 | 과제별 커밋을 만들지 않는다 | tasks.md가 커밋을 담당자의 요청에 따르도록 정했다 | 변경을 단계별로 나눠 커밋하려면 마지막에 파일 단위로 나눠야 한다. 실제로 담당자의 요청을 받아 파일 단위로 세 커밋으로 나눴다 |
 | T005 | `.mjs` 파일은 `npm run lint:js`의 대상이 아니다. 헤더는 파일을 직접 지정해 확인한다 | lint 명령이 `--ext .js,.jsx,.tsx,.ts`를 주기 때문에 재정의의 `files` 패턴이 대상 파일을 늘리지 않는 것을 실행해서 확인했다. JSON 파일도 대상이 되지 않는다 | `brand/tools/*.mjs`의 헤더가 빠져도 품질 게이트가 알려 주지 않는다 |
 | T008 | 사본 일치 테스트에 "생성 스크립트의 출력과 같은지"를 더했다(`--check`) | 값은 같지만 손으로 고친 사본을 잡기 위해서다 | 테스트가 Node 프로세스를 하나 더 띄운다(약 0.1초) |
 | T015, T021 | bootstrap은 `userData`만 고정하고, macOS에서만 `logs`를 고정한다. `sessionData`와 `crashDumps`는 고정하지 않는다 | 임시 Electron 앱으로 실험했다(Electron 45.8.0, Linux). `userData`를 고정하면 이름을 바꾼 뒤에도 `sessionData`, `crashDumps`, `logs`가 `userData`를 따라간다. 계획(R1)대로 넷을 모두 고정하면 `--data-dir`(`src/main/app/initialize.ts:148`)로 `userData`를 옮겨도 `sessionData`와 `crashDumps`가 기본 위치에 남는다 | macOS에서 `crashDumps`가 앱 이름에서 직접 계산된다면 그 경로에 아포스트로피가 들어간다. macOS는 확인하지 못했다 |
@@ -153,6 +153,9 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | T071 | 썸네일은 파일마다 제외 목록에 적고, 글꼴과 소리는 폴더로 적는다 | 원본이 로고가 든 썸네일을 더하면 점검이 알려 주어야 한다 | 원본이 썸네일을 더할 때마다 목록을 고쳐야 한다 |
 | T072, T076 | 연결 지점 목록과 변경 고지 파일에 워크플로 도입 때 고친 `AGENTS.md`와 `.gitignore`도 넣었다 | 명세(FR-024)는 고지 파일의 목록이 실제로 고친 원본 파일과 일치해야 한다고 정한다. 원본과 다른 원본 파일은 25개다 | 없다 |
 | T072 | 원본과의 비교는 커밋이 아니라 작업 트리로 한다(`git diff --name-status <merge-base>`) | 커밋하기 전에도 어긋난 곳이 드러난다 | 없다 |
+| T090(M2) | 헝가리어의 아홉 문구는 영어로 돌리지 않고 정관사만 고친 헝가리어 문구로 둔다(`brand/messages/hu.json`) | 명세의 Edge Cases는 제품명을 바꾼 결과가 문법에 맞지 않으면 영어로 보이게 하라고 정했다. 아홉 문구를 영어로 돌리면 헝가리어 화면의 서버 추가 화면과 환영 화면 대부분이 영어가 된다. 바뀌는 낱말은 정관사 하나이고 규칙이 단순하다(모음으로 시작하는 낱말 앞에서 `a`가 `az`가 된다) | 헝가리어 사용자가 검토하지 않았다. 틀렸으면 그 파일에 영어 문구를 적어 명세의 방법으로 돌린다(T095) |
+| T090(I1) | User-Agent는 `src/main/utils.ts`의 필터가 아니라 bootstrap에서 기본값을 고쳐서 맞춘다 | 필터는 서버 화면에만 적용된다. 기본값을 원본과 같은 모양으로 맞추면 원본 코드를 고치지 않아도 모든 요청이 약속을 지킨다 | Electron이 기본 User-Agent의 토큰 모양을 바꾸면 토큰을 찾지 못한다. `serverContracts.test.ts`는 Electron을 흉내 내므로 이 변화를 잡지 못하고, 패키징한 앱의 확인(6차)으로만 드러난다 |
+| T090(M3) | 서버 화면 안에서 누른 링크의 판별은 원본 파일(`webContentEventsCommon.ts`)에 연결 지점을 하나 더해서 고쳤다 | 링크가 앱에 들어오는 지점에서 `otalk://`을 바꾸는 방법(T050)은 운영체제가 넘기는 링크에만 닿는다. 화면 안의 링크는 이 판별 함수를 바로 거친다 | 고친 원본 파일이 하나 는다. 원본이 이 파일을 고치면 충돌할 수 있다 |
 | T010 | `brand/UPSTREAM-CHANGES.md`와 연결 지점 목록의 `summary`는 영어로 쓴다 | 설치 패키지에 `LICENSE.txt`, `NOTICE.txt`와 함께 실려 사용자에게 가는 법적 고지 파일이다. 그 밖의 문서(`brand/README.md`)는 한국어로 쓴다 | 한국어가 필요하면 고지 파일을 번역해 함께 싣는다 |
 
 ## 최종 품질 게이트 (T080)
@@ -174,6 +177,26 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 
 종단 테스트는 `npm run build-test`로 테스트용 빌드를 다시 만든 뒤 진단 실행 확인(아래 5차)에 썼다. 고친 단정 세 곳은 기준선과 같은 이유로 실행되지 않는다(**미검증**).
 
+### 리뷰 반영 뒤의 재실행 (T090)
+
+리뷰의 지적을 반영한 작업 트리에서 같은 명령을 다시 실행했다.
+
+| 명령 | 종료 코드 | 결과 | 리뷰 전과의 차이 |
+|---|---|---|---|
+| `npm run check` | 0 | lint, 빌드 설정 검사, 타입 검사 통과. 단위 테스트 115개 스위트 2527건 통과 | 스위트 3개, 테스트 52건이 늘었다. 새 실패 0개 |
+| `npm run i18n-extract:check` | 0 | `i18n/en.json` 변화 없음 | 같다 |
+| `npm run i18n-check` | 0 | 카탈로그 29개 통과 | 같다 |
+| `npm run test:i18n-scripts` | 0 | 9건 통과 | 같다 |
+| `npm run test:ci-utils` | 0 | 228건 통과 | 같다 |
+| `node .specify/scripts/check-workflow-wiring.mjs` | 0 | `Workflow wiring OK` | 같다 |
+| `node .specify/scripts/tests/workflow-env.test.mjs` | 0 | 6건 통과 | 같다 |
+| `node .specify/scripts/tests/upstream-sync.test.mjs` | 0 | 34건 통과 | 같다 |
+| `node brand/tools/sync-brand-values.mjs --check` | 0 | 사본이 정의와 같다 | 같다 |
+| `node brand/tools/generate-icons.mjs --check` | 0 | 저장된 아이콘 41개가 원본에서 나온 결과와 같다 | 같다 |
+
+`brand/src`의 모든 파일(테스트 포함)에 임시 설정으로 `tsc`를 따로 실행해서 오류 0건을 확인했다. `brand/tools/*.mjs` 두 개는 파일을 직접 지정한 `eslint`가 통과한다.
+`package.json`, lock 파일, `src/assets`, `resources`, `i18n/*.json`에는 변경이 없다(`git status --short`가 비어 있다).
+
 ## 점검이 위반을 잡는지 (T079, SC-008)
 
 위반을 하나씩 넣고 `npm run test:unit -- brand/src`를 실행한 뒤 되돌렸다.
@@ -183,7 +206,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | `src/main/utils.ts`에 앱 식별자를 직접 적었다 | `brand/src/audit/identifiers.test.ts` › `the repository › should write the brand identifiers nowhere but in the brand definition` |
 | `i18n/en.json`에 `Mattermost`가 든 새 키를 더했다 | `brand/src/audit/productName.test.ts` › `the en messages the app shows › should not name the upstream product`. 번역 파일이 바뀌었으므로 `upstreamChanges.test.ts` › `should record exactly the upstream files that differ from upstream`도 실패했다 |
 | `src/assets`에 PNG를 하나 두었다 | `brand/src/audit/assets.test.ts` › `src/assets › should be covered file by file by the brand assets or the exclusion list` |
-| `brand/UPSTREAM-CHANGES.md`에서 `src/main/AutoLauncher.ts`의 줄을 지웠다 | `brand/src/audit/upstreamChanges.test.ts` › `should record the same files in the list, the notice and the operating guide, all protected`와 `should record exactly the upstream files that differ from upstream` |
+| `brand/UPSTREAM-CHANGES.md`에서 `src/main/AutoLauncher.ts`의 줄을 지웠다(당시의 목록 기준이다. 리뷰 뒤에 이 파일은 목록에서 빠졌다) | `brand/src/audit/upstreamChanges.test.ts` › `should record the same files in the list, the notice and the operating guide, all protected`와 `should record exactly the upstream files that differ from upstream` |
 | `brand/src/packaging/builder.js`에서 권한 안내문을 넣는 부분을 뺐다 | `brand/src/packaging/noUpstreamName.test.js` › `should not name the upstream product outside the allowed blocks`와 `brand/src/contracts/urls.test.ts`의 2건 |
 
 되돌린 뒤 `git status --short`, 추적 파일의 `git diff`, 새 파일의 체크섬이 넣기 전과 같고 `npm run test:unit -- brand/src`가 종료 코드 0이다.
@@ -191,8 +214,9 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 ## Linux 패키지와 실행 확인
 
 `npm run build-prod` 뒤에 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`로 만들었다(둘 다 종료 코드 0).
-실행 확인은 사용자의 실제 설정 폴더를 건드리지 않게 `XDG_CONFIG_HOME`을 임시 폴더로 바꾸고, `release/linux-unpacked`의 실행 파일을
-`--no-sandbox --remote-debugging-port=<포트> --ozone-platform=x11`로 띄워서 했다. 내부 화면의 값은 DevTools 프로토콜로 읽고, 창의 제목과 `WM_CLASS`는 `xwininfo -root -tree`로 읽었다.
+실행 확인은 `XDG_CONFIG_HOME`을 임시 폴더로 바꾸고, `release/linux-unpacked`의 실행 파일을
+`--no-sandbox --remote-debugging-port=<포트> --ozone-platform=x11`로 띄워서 했다.
+1차부터 5차까지는 `HOME`을 바꾸지 않았다. 그래서 앱의 설정은 임시 폴더에 생겼지만, 자동 실행을 등록하는 라이브러리가 실제 홈에 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`을 만들었다("리뷰 기록"의 I4). 이 파일은 지웠고, 6차부터는 `HOME`도 임시 폴더로 바꿨다. 내부 화면의 값은 DevTools 프로토콜로 읽고, 창의 제목과 `WM_CLASS`는 `xwininfo -root -tree`로 읽었다.
 
 ### 1차: 이름 (T028, 이름 과제만 반영한 상태)
 
@@ -212,7 +236,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 알게 된 것:
 
 - 패키징 도구가 패키지 설명과 desktop 항목의 `Comment`에 있는 곧은 아포스트로피를 굽은 아포스트로피(`’`)로 바꾼다(`node_modules/app-builder-lib/out/appInfo.js:12,28`, `targets/FpmTarget.js:133,149`). `Name`은 그대로다.
-- 내부 화면의 기본 User-Agent에 `O'talk/6.5.0-develop.1` 토큰이 들어 있다. 서버 화면의 User-Agent에서는 T049가 이 토큰을 지운다.
+- 내부 화면의 기본 User-Agent에 `O'talk/6.5.0-develop.1` 토큰이 들어 있다. 서버 화면의 User-Agent에서는 T049가 이 토큰을 지운다. 리뷰 뒤에는 기본 User-Agent에서 이 토큰이 `Mattermost/<버전>`으로 바뀐다(6차).
 - 이 시점의 `WM_CLASS`는 `("com.mattermost.desktop" "com.Mattermost.Desktop")`이다. Electron 45는 창의 클래스를 `desktopName`에서 만든다.
 
 ### 2차: 아이콘 (T038, 아이콘 과제까지 반영한 상태)
@@ -284,6 +308,23 @@ arm64 대상은 만들지 않았다(**미검증**).
 - 소스(`src/`, 테스트 제외)에 남은 Mattermost 호스트는 주석 다섯 줄뿐이다. 앱이 스스로 요청을 보내는 코드는 진단, 서버 API, 업데이트 확인(꺼져 있고 주소가 비어 있다)이다.
 - 도움말 메뉴를 눌러 여는 링크와 서버에 접속한 뒤의 요청은 확인하지 못했다(**미검증**). 링크의 값은 `helpMenu.test.ts`와 `urls.test.ts`가 확인한다.
 
+### 6차: 리뷰 반영 뒤의 패키지 (T090)
+
+`npm run build-prod`(종료 코드 0) 뒤에 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`(종료 코드 0)로 다시 만들었다.
+이번에는 `XDG_CONFIG_HOME`과 `HOME`을 모두 임시 폴더로 바꿔서 실행했다.
+
+| 확인 | 결과 |
+|---|---|
+| 실행 중의 앱 이름, 창 제목, `WM_CLASS` | `O'talk`, `O'talk Desktop App`, `("com.okrbest.otalk.desktop" "com.okrbest.otalk.desktop")`. 5차까지와 같다 |
+| 내부 화면의 제목(`document.title`) | `O'talk Desktop App`, `O'talk Desktop Settings` |
+| 내부 화면의 User-Agent | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Mattermost/6.5.0-develop.1 Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36`. `O'talk/…` 토큰이 없다(1차에서는 있었다) |
+| 메인 프로세스가 보내는 요청의 User-Agent | 테스트용 빌드에서 메인 프로세스의 `net.request`가 로컬 서버에 위와 같은 모양의 User-Agent로 도착했다. 기본 세션은 루프백 주소를 막으므로(`ERR_BLOCKED_BY_CLIENT`) 별도의 세션으로 보냈다 |
+| 자동 시작 파일 | 임시 `HOME`의 `.config/autostart/com.okrbest.otalk.desktop.desktop`에 생겼다. `Name=com.okrbest.otalk.desktop`이고 아포스트로피가 없다. 실제 홈의 `~/.config/autostart`는 비어 있다 |
+| 패키지 안의 자산 | `app.asar`의 `assets/appicon_48.png`, `assets/linux/app_icon.png`, `assets/windows/tray_light_unread.ico`, `assets/osx/menuIcons/MenuIcon16Template.png`가 `brand/assets`의 파일과 같다. `brand/assets`의 파일 가운데 빠진 것이 없고 `source/`와 `manifest.json`은 들어 있지 않다. 파일을 꺼내지 않고 `@electron/asar`로 메모리에서 읽었다 |
+| 사용자 데이터 폴더 | `$XDG_CONFIG_HOME/Otalk` |
+
+서버 화면 안에서 `otalk://` 링크를 누르는 것은 서버에 접속해야 하므로 화면으로 확인하지 못했다(**미검증**). 판별 함수는 `inAppLinks.test.ts`가 확인한다.
+
 ## 성공 기준별 결과
 
 | 기준 | 결과 | 근거 |
@@ -291,12 +332,12 @@ arm64 대상은 만들지 않았다(**미검증**).
 | SC-001 영어·한국어의 남은 제품명 0건 | 충족(자동 검사와 Linux 화면) | `productName.test.ts`: 문구 처리를 거친 영어와 한국어 문구에서 0건, 허용 목록의 항목 0개. 패키징한 앱이 받은 번역 묶음에서 다섯 문구를 세 언어로 확인했다(4차). 모든 화면을 눈으로 보지는 않았다 |
 | SC-002 표면 점검표 | Linux 일부 충족, 나머지 **미검증** | Linux: 창 제목, 실행 중의 앱 이름, 환영 화면과 로딩 화면의 로고, desktop 항목의 이름을 확인했다. 트레이, 알림, 메뉴, 설치 과정은 확인하지 못했다. Windows와 macOS는 확인하지 못했다 |
 | SC-003 경로의 아포스트로피 0건 | Linux 충족, Windows·macOS **미검증** | deb, rpm, tar.gz의 경로와 사용자 데이터 폴더(`Otalk`)에서 0건. 패키징 설정의 파일 이름 값은 `builder.test.js`가, 고정하는 경로는 `bootstrap.test.ts`가 세 운영체제에 대해 단정한다 |
-| SC-004 Mattermost 공식 앱과의 공존 | **미검증** | 설치해서 확인하지 못했다. 근거가 되는 것: 식별자가 모두 다르다(`osIdentity.test.ts`), MSI 템플릿이 Mattermost의 설치본을 찾지 않는다, Linux에서 Mattermost의 설정 폴더가 있어도 빈 상태로 시작하고 그 폴더를 건드리지 않는다(3차) |
-| SC-005 서버 인식과 "앱에서 열기" | **미검증** | 서버에서 확인하지 못했다. 근거가 되는 것: `serverContracts.test.ts`(User-Agent의 모양이 원본과 같다, 두 스킴 등록), `deepLinkEntryPoints.test.ts`(`otalk://`과 `mattermost://`의 결과가 같다), desktop 항목의 `MimeType`에 두 스킴이 있다 |
+| SC-004 Mattermost 공식 앱과의 공존 | **미검증** | 설치해서 확인하지 못했다. 근거가 되는 것: 식별자가 모두 다르다(`osIdentity.test.ts`), MSI 템플릿이 Mattermost의 설치본을 찾지 않는다, Linux에서 Mattermost의 설정 폴더가 있어도 빈 상태로 시작하고 그 폴더를 건드리지 않는다(3차), 자동 실행 항목의 이름이 Mattermost의 것과 다르다(`autoLaunch.test.ts`), Mattermost의 정책 키에 둔 값이 적용되지 않는다(`policyNamespace.test.ts`). `mattermost://` 링크는 두 앱이 공유한다("받아들인 위험") |
+| SC-005 서버 인식과 "앱에서 열기" | **미검증** | 서버에서 확인하지 못했다. 근거가 되는 것: `serverContracts.test.ts`(User-Agent의 모양이 원본과 같다, 두 스킴 등록), `deepLinkEntryPoints.test.ts`(`otalk://`과 `mattermost://`의 결과가 같다), `inAppLinks.test.ts`(서버 화면 안에서 누른 두 스킴의 링크를 앱이 직접 연다), desktop 항목의 `MimeType`에 두 스킴이 있다 |
 | SC-006 Mattermost 소유 주소로의 요청 0건 | Linux에서 서버 접속 전까지 충족, 나머지 **미검증** | 5차의 네트워크 기록 두 건에서 0건. 서버에 접속한 뒤와 도움말 링크를 누른 뒤는 확인하지 못했다 |
 | SC-007 고치지 않기로 한 파일 | 충족 | `package.json`, lock 파일, `src/assets`, `resources`, `i18n/*.json`의 원본 대비 변경 0건. 고친 원본 파일 25개가 연결 지점 목록, 변경 고지 파일, 운영 문서의 표에 똑같이 있고 `git diff`의 결과와도 같다(`upstreamChanges.test.ts`) |
 | SC-008 품질 게이트와 점검 | 충족 | "최종 품질 게이트"와 "점검이 위반을 잡는지" |
-| SC-009 패키지 9종 | 9종 가운데 4종 만듦, 5종 **미검증** | Linux x64의 `deb`, `rpm`, `tar.gz`, `appimage`를 만들었다. `flatpak`은 도구가 없어서, Windows의 `zip`·`msi`와 macOS의 `zip`·`dmg`는 CI 실행이 없어서 만들지 못했다 |
+| SC-009 패키지 9종 | 9종 가운데 4종 만듦, 5종 **미검증** | Linux x64의 `deb`, `rpm`, `tar.gz`, `appimage`를 만들었다. `flatpak`은 도구가 없어서, Windows의 `zip`·`msi`와 macOS의 `zip`·`dmg`는 CI 실행이 없어서 만들지 못했다. CI(T085)가 만드는 것은 Windows의 `zip`·`msi`와 macOS의 `zip`이다. `dmg`와 `flatpak`은 CI로도 만들어지지 않아서 따로 만드는 과제(T093, T094)를 더했다 |
 
 ## `Otalk`으로 보이는 표면 (FR-002)
 
@@ -310,8 +351,9 @@ arm64 대상은 만들지 않았다(**미검증**).
 | Windows | 작업 관리자의 설명 | 패키징 도구가 제품명에서 만들고 따로 바꾸는 설정이 없다 | **미검증** |
 | Windows | "앱 및 기능"의 이름 | 템플릿 패치로 `O'talk`을 넣었다. WiX가 받아들이지 않으면 `Otalk`으로 둔다 | **미검증** |
 | macOS | 앱 번들 `Otalk.app`, 메뉴 막대의 앱 이름(`CFBundleName`), DMG의 볼륨 이름과 파일 이름 | Electron이 보조 앱을 `CFBundleName`으로 찾으므로 파일 이름과 같게 둔다 | **미검증** |
-| 공통 | 자동 실행 항목의 이름 `Otalk` | 항목의 이름이 파일 이름으로 쓰인다 | 단위 테스트로 확인 |
-| 공통 | 서버 화면의 `appName` 인자와 내부 화면의 기본 User-Agent에 든 `O'talk/<버전>` | 실행 중의 앱 이름을 쓴다. 서버로 가는 User-Agent에서는 이 토큰을 지운다 | 내부 화면에서 확인했다 |
+| Windows, macOS | 자동 실행 항목의 이름 `Otalk` | 자동 실행 라이브러리가 실행 파일의 이름을 쓴다 | 실제 라이브러리를 쓰는 테스트(`autoLaunch.test.ts`)로 확인. 운영체제에서는 **미검증** |
+| Linux | 자동 실행 항목의 이름 `com.okrbest.otalk.desktop`(`~/.config/autostart/com.okrbest.otalk.desktop.desktop`, 항목의 `Name`도 같은 값) | 위와 같다. Linux의 실행 파일 이름은 앱 식별자다 | 패키징한 앱이 만든 파일로 확인했다(6차) |
+| 공통 | 서버 화면이 받는 앱 이름(`appName`)은 `O'talk`이다. User-Agent에는 앱 이름으로 된 토큰이 없고 `Mattermost/<버전>`이 있다 | 서버가 `Mattermost` 토큰으로 데스크톱 앱을 판별한다(FR-010) | 패키징한 앱의 내부 화면에서 확인했다(6차) |
 
 ## 미검증 목록
 
@@ -329,16 +371,114 @@ arm64 대상은 만들지 않았다(**미검증**).
 | `flatpak` 패키지, arm64 대상, AppImage의 실행 | `flatpak` 도구와 교차 컴파일 환경이 없다. AppImage는 만들기만 했다 | 도구가 있는 환경이나 CI |
 | 종단 테스트의 고친 단정 세 곳(MM-T4411_1, MM-T828, 정책 테스트) | 테스트 서버 계정, macOS, Windows가 각각 필요하다 | `e2e/AGENTS.md`의 방법으로 해당 환경에서 실행한다 |
 | deb 설치와 제거(`dpkg -i`) | 관리자 권한으로 시스템에 설치하는 일이어서 하지 않았다. 패키지의 내용과 설치 스크립트만 읽었다 | 시험용 컴퓨터에서 설치한다 |
+| 브랜드 테스트가 Windows에서 통과하는지 | 리뷰가 지적한 세 곳(경로 구분자, 실행 권한 비트, 줄 끝)을 고쳤지만 Windows에서 실행하지 못했다 | T085의 CI(`build-win-no-installer`의 `ci/test`) |
+| CI의 Windows 작업이 고친 MSI 템플릿으로 빌드하는지 | `.github/workflows/ci.yaml`은 `node_modules`를 `package-lock.json`의 해시만으로 캐시하고, 캐시가 맞으면 `npm ci`(패치 적용 포함)를 건너뛴다. 예전 패치가 적용된 캐시가 복원될 수 있다 | 그 경우 `osIdentity.test.ts`가 설치된 템플릿을 읽으므로 `ci/test`가 실패한다. 실패하면 저장소의 Actions 캐시를 지우고 다시 실행한다. 워크플로 파일은 이 기능에서 고치지 않았다 |
+| macOS의 `dmg` | CI의 macOS 작업(`build-mac-no-dmg`)은 `dmg`를 만들지 않는다 | Mac에서 `npm run package:mac`의 `dmg` 대상을 직접 만들거나 `003-otalk-distribution`의 릴리스 빌드로 확인한다 |
+| macOS 키체인 항목의 이름과 `.icns`의 작은 크기 | Mac이 없다. Electron은 암호화 키를 `<앱 이름> Safe Storage` 항목에 보관한다. `.icns`에는 16·32 크기의 1배율 항목이 없다 | T087에서 키체인 접근 앱과 Finder의 목록 보기로 확인한다 |
+| 서버 화면 안에서 누른 `otalk://` 링크 | 서버의 계정이 필요하다 | T084에서 `otalk://` 링크가 든 글을 눌러 본다 |
+| 설치한 앱의 모든 화면에 원본의 로고가 없는지 | 화면을 모두 넘겨 보지는 않았다. 확인한 것은 다음과 같다. 번들에 원본 워드마크와 나침반 바늘의 경로가 없다. 환영 화면 첫 장과 로딩 화면을 캡처해서 봤다. 원본의 삽화 컴포넌트 여덟 개(`src/renderer/components/Images`의 `alert`, `background`, `calls`, `collaborate`, `server`, `server-small`, `threads-empty`, `tools`)를 그림으로 그려서 봤고 로고가 든 것은 없었다 | 설치한 앱에서 환영 화면의 슬라이드와 설정, 오류 화면을 넘겨 본다 |
+| 아이콘과 설치 화면 배경의 디자인 품질 | 구현자가 생성한 아이콘의 모음 그림을 보고 형태와 색만 확인했다. 디자인으로 적합한지는 담당자와 디자이너가 판단할 일이다 | `brand/assets`의 파일을 운영체제별 화면에서 본다 |
+| 헝가리어 문구 | `a`를 `az`로 바꾼 아홉 문구를 헝가리어 사용자가 읽어 보지 않았다 | 헝가리어를 아는 사람이 `brand/messages/hu.json`을 읽어 본다 |
 
 ## 받아들인 위험
 
-- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 `mattermost://` 링크를 어느 앱이 여는지 운영체제가 정한다(명세의 Edge Cases). 서버가 `otalk://` 링크를 만들게 되면 해소된다.
+- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 마지막으로 시작한 앱이 `mattermost://` 링크를 연다. 두 앱 모두 시작할 때마다 이 스킴의 처리 프로그램으로 자신을 등록하기 때문이다(`src/main/app/initialize.ts`의 `setAsDefaultProtocolClient`). 명세의 Edge Cases는 "운영체제가 정한다"고 적었는데 코드로 보면 이렇게 동작한다.
+  O'talk을 제거하면 Mattermost 공식 앱을 다시 시작할 때까지 `mattermost://` 링크가 열리지 않을 수 있다. 서버가 `otalk://` 링크를 만들게 되면 O'talk이 `mattermost` 스킴을 등록하지 않아도 되므로 해소된다. Windows와 macOS에서 실제로 그런지는 확인하지 못했다.
 - 서명하지 않은 설치 파일에는 운영체제의 경고가 뜬다. 서명은 `003-otalk-distribution`에서 다룬다.
 - 환영 화면의 소개 문구는 원본의 문구에서 제품명만 바뀐다(`O'talk is a sovereign collaboration platform…`). 문구 자체를 바꾸려면 `brand/messages/`에 문구를 더한다.
 - 테스트용 빌드(`NODE_ENV=test`)에서는 원본의 규칙대로 업데이트 메뉴가 보인다(`src/common/config/index.ts:225`). 패키징한 앱에서는 `canUpgrade`가 `false`다.
 - 진단의 연결 확인은 `team.okrbest.com`으로 간다. 이 서버가 응답하지 않으면 진단의 인터넷 연결 항목이 실패로 나온다(명세의 Assumptions).
 - 구현 도중에 패키징 결과를 확인하다가 `asar extract-file`이 꺼낸 `package.json`이 worktree의 루트 `package.json`을 덮어썼다. 고친 내용이 없는 파일이어서 `git checkout HEAD -- package.json`으로 되돌렸고, 그 뒤 원본 대비 변경이 없는 것을 확인했다(T081).
+- 패키징한 앱을 띄워 확인하는 동안(1차~5차) 담당자의 실제 홈에 자동 시작 파일 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`이 생겼다. `Exec`가 worktree의 `release/linux-unpacked`를 가리키는 파일이었다. 리뷰에서 발견해 지웠고, 그 밖에 실제 홈에서 바뀐 것은 찾지 못했다(`~/.config/mimeapps.list`는 바뀌지 않았다).
+- 설치 패키지의 `resources/app-update.yml`에는 패키징 도구가 저장소 주소에서 만든 값(`owner: okrbest`, `repo: okrbest-desktop`)이 들어 있다. 업데이트 확인은 꺼져 있어서(`features.updateNotifications`) 이 파일을 읽는 동작이 없다. 업데이트 피드는 `003-otalk-distribution`에서 정한다.
+- `app.asar`에는 원본이 `src/assets`에 둔 안내문과 테스트 파일(`linux/ICONS.md` 등)이 함께 들어간다. 원본의 빌드가 `src/assets`를 통째로 복사하기 때문이며 원본의 배포물도 같다.
 
-## 리뷰 기록
+## 담당자가 정할 것
 
-(T090에서 채운다)
+| 항목 | 내용 | 정하지 않았을 때 |
+|---|---|---|
+| 앱 식별자의 끝 낱말 | 앱 식별자 `com.okrbest.otalk.desktop`은 `.desktop`으로 끝난다. Flathub의 요구사항 문서는 "The ID must not end in generic terms like `.desktop, .app, .linux`"라고 정한다(https://docs.flathub.org/docs/for-app-authors/requirements, 2027-01-01에 읽었다). Electron도 `desktopName`의 끝에서 `.desktop`을 떼기 때문에 `desktopName`에 `.desktop`을 한 번 더 붙여야 했다(결정 기록의 T040, T043). 첫 배포 전에는 `brand/brand.json`의 `appId`와 `linux.startupWMClass`를 바꾸고 `WM_CLASS`를 다시 재면 된다. | 지금의 값으로 배포한다. Flatpak을 Flathub에 올리려 할 때 식별자를 바꿔야 할 수 있고, 첫 배포 뒤에 바꾸면 기존 설치본과 다른 앱이 된다 |
+| `mattermost://` 링크의 공유 | 위 "받아들인 위험"의 첫 항목이다. O'talk이 `mattermost` 스킴을 등록하지 않게 하려면 서버가 `otalk://` 링크를 만들어야 한다 | 지금처럼 두 스킴을 모두 등록한다 |
+
+## 리뷰 기록 (T090)
+
+### 범위와 방법
+
+| 항목 | 내용 |
+|---|---|
+| 대상 | `519b7093..58befe7e`의 세 커밋(구현 전체) |
+| 리뷰어 | 새 컨텍스트로 시작한 서브에이전트. 읽기 전용으로 저장소를 읽었고, 이 세션의 대화 기록은 받지 않았다. 명세·계획·과제 문서의 경로와 변경 범위를 받았다 |
+| 기준 | 명세 준수(spec.md, plan.md, contracts/)와 코드 품질 |
+| 결과 | Critical 1건, Important 4건, Minor 11건. 판정은 "수정한 뒤 병합할 수 있다"였다 |
+| 지적의 확인 | 고치기 전에 지적마다 코드와 실행으로 사실인지 확인했다(`.github/workflows/ci.yaml`의 Windows 작업 순서, `auto-launch`의 `fixOpts`, 실제 홈의 자동 시작 파일, `copy-webpack-plugin`의 동작). 사실이 아닌 지적은 없었다 |
+| 수정의 검증 | 동작을 바꾼 수정은 실패하는 테스트를 먼저 확인했다. 이미 올바른 동작을 고정하는 테스트는 코드를 일부러 틀리게 바꿔서 실패하는 것을 확인하고 되돌렸다. 수정한 내용을 독립 리뷰어에게 다시 검토받지는 않았다 |
+
+### 지적과 처리
+
+| 번호 | 등급 | 지적 | 처리 | 증거 |
+|---|---|---|---|---|
+| C1 | Critical | 브랜드 테스트 세 곳이 Windows CI에서 실패한다: `webpackRenderer.test.js`의 경로 구분자, `linuxHelperFiles.test.ts`의 실행 권한 비트, 사본의 바이트 비교(CRLF 체크아웃) | 고쳤다. 경로를 `path`로 만들고, 권한 비트 검사는 Windows에서 건너뛰며, `sync-brand-values.mjs --check`가 CRLF를 차이로 보지 않는다(`--target` 옵션을 더해 임시 파일로 검사한다) | `brandValuesSync.test.ts`에 CRLF 사본과 바뀐 사본의 테스트를 더해 실패를 본 뒤 5건 통과. Windows에서의 실행은 **미검증**이다 |
+| I1 | Important | 메인 프로세스가 직접 보내는 요청, 팝업 창, 내부 화면의 User-Agent에 `O'talk/<버전>`이 있고 `Mattermost/<버전>`이 없다. `src/main/utils.ts`의 필터는 서버 화면에만 적용된다(FR-010) | 고쳤다. bootstrap이 `app.userAgentFallback`의 앱 이름 토큰을 `Mattermost/<버전>`으로 바꾼다. `src/main/utils.ts`의 필터는 원본으로 되돌렸다 | `userAgent.test.ts`와 `bootstrap.test.ts`에서 10건 실패를 본 뒤 30건 통과. `serverContracts.test.ts`에 기본 User-Agent와 서버 화면의 단정을 더했다. 테스트용 빌드와 패키징한 앱에서 확인했다(6차) |
+| I2 | Important | 브랜드 자산의 복사 규칙이 `**/source/**`를 절대 경로에 맞춰 보기 때문에, 저장소가 `source`라는 이름의 폴더 아래에 있으면 아이콘이 하나도 복사되지 않고 오류도 나지 않는다. 로고 모듈을 바꿔 끼우는 규칙도 대상 파일이 사라지면 조용히 지나간다 | 고쳤다. 복사 규칙은 `brand/assets` 기준의 상대 경로로 걸러 내고(`brandAssetsFilter`), 아무것도 복사하지 못하면 빌드가 실패한다. 바꿔 끼우기는 `BrandModulesPlugin`으로 바꿔서 대상 모듈이 번들에 없으면 `brand: <파일> was not bundled` 오류를 낸다. Windows의 드라이브 문자 대소문자도 맞춘다 | `webpackMain.test.js` 6건 실패 뒤 9건 통과, `webpackRenderer.test.js` 실패 뒤 15건 통과. `npm run build:main`, `npm run build:renderer` 종료 코드 0. 바꿔 끼울 경로를 일부러 틀리게 한 빌드가 종료 코드 1로 멈추는 것을 확인하고 되돌렸다 |
+| I3 | Important | "원본과 실제로 다른 파일"을 공통 조상과의 `git diff`로 구하면, cherry-pick으로 원본을 받은 뒤에는 받은 파일이 모두 "포크가 고친 파일"로 잡힌다. 이 포크는 cherry-pick으로 동기화한다 | 고쳤다. `brand/src/audit/gitUpstream.ts`가 작업 트리의 파일 내용을 `upstream-master`에 있는 그 파일의 모든 판과 비교하고, 어느 판과도 같지 않을 때만 포크가 고친 파일로 본다. `upstream-master`가 없으면 이 비교를 건너뛴다 | `gitUpstream.test.ts`: 임시 Git 저장소에서 cherry-pick과 adapt를 재현한 4건이 실패한 뒤 통과 |
+| I4 | Important | 실행 확인이 담당자의 실제 홈에 자동 시작 파일을 남겼고, 기록 세 곳이 사실과 다르다("실제 설정 폴더를 건드리지 않게", 자동 실행 항목의 이름이 `Otalk`이라는 두 곳) | 파일을 지웠다. 기록을 고쳤다(이 문서의 "Linux 패키지와 실행 확인"과 "`Otalk`으로 보이는 표면", contracts/os-identity.md). quickstart.md에 `HOME`도 바꾸라는 안내를 더했다 | 6차 실행 뒤 실제 홈의 `~/.config/autostart`가 비어 있다 |
+| M1 | Minor | `src/main/AutoLauncher.ts`의 변경은 효과가 없다. `auto-launch`가 넘겨받은 이름을 실행 파일의 이름으로 덮어쓴다 | 고쳤다. 파일을 원본으로 되돌리고 연결 지점 기록 네 곳에서 뺐다. `autoLaunch.test.ts`는 원본의 `AutoLauncher`와 실제 라이브러리로 항목의 이름을 확인한다 | 되돌린 파일이 시작 커밋과 같다. 9건 통과. Linux 실행 파일의 이름을 표시 이름으로 바꾸면 2건이 실패하는 것을 확인하고 되돌렸다 |
+| M2 | Minor | 헝가리어 문구 9개가 `a O'talk`으로 나온다(모음 앞에서는 `az`). 호주 영어의 문구 하나가 `a O'talk developer`로 나온다 | 고쳤다. `brand/messages/hu.json`(9개)과 `brand/messages/en-AU.json`(1개)을 더했다. 로캘 29개에서 이름 앞뒤의 낱말을 조사했고 다른 로캘에서는 이름의 첫소리에 따라 바뀌는 낱말을 찾지 못했다. `brand/messages/`의 문구가 번역 파일과 이름 주변에서만 다른지 보는 검사도 더했다 | `brandMessages.test.ts` 4건 실패 뒤 90건 통과. 덮어쓴 문구의 다른 낱말을 바꾸면 검사가 실패한다 |
+| M3 | Minor | 서버 화면 안에서 누른 `otalk://` 링크는 `mattermost://` 링크와 다르게 처리된다. 다른 프로그램으로 열지 묻는 창이 뜬다(FR-011) | 고쳤다. `src/app/views/webContentEventsCommon.ts`의 두 판별 함수가 `brand/src/common/deepLink.ts`의 `isAppProtocol`을 쓴다. 새 연결 지점이어서 기록 네 곳에 더했다 | `inAppLinks.test.ts` 2건, `deepLink.test.ts` 3건 실패 뒤 통과. 기존 `src/app/views`의 테스트 통과 |
+| M4 | Minor | `brand/README.md`의 "바꾸지 않는 값"에 `displayName`이 없다 | 고쳤다. 키체인 항목의 이름과 함께 적었다. 항목의 실제 이름은 macOS에서 **미검증**이다 | 문서 |
+| M5 | Minor | `.icns`에 16·32 크기의 1배율 항목이 없다 | 미뤘다. macOS에서 작은 아이콘이 어떻게 보이는지 확인한 뒤(T087) 정한다 | 틀렸을 때: Finder의 목록 보기에서 아이콘이 큰 그림을 줄인 모양으로 보인다 |
+| M6 | Minor | 아이콘이 바이트 단위로 같다는 것은 한 운영체제에서만 확인되었다. `generate-icons.mjs --check`도 텍스트 결과의 CRLF를 차이로 본다 | 고쳤다. `--check`가 SVG의 CRLF를 차이로 보지 않는다. README와 스크립트에 기준 환경(Linux x64)을 적었다 | SVG를 CRLF로 바꾸면 종료 코드 1이던 것이 0이 되고, 내용을 바꾸면 여전히 1이다 |
+| M7 | Minor | 계약 테스트 일부가 소스의 글자를 검색한다 | 미뤘다. Electron 없이 가져올 수 없는 파일(`initialize.ts` 등)의 값을 확인하는 곳이다 | 틀렸을 때: 원본이 동작을 그대로 두고 코드의 모양만 바꾸면 테스트가 실패한다. 값이 글자로만 남고 쓰이지 않게 되어도 통과한다 |
+| M8 | Minor | 식별자 점검에 MSI 업그레이드 코드가 없다. 자산 점검이 파일 시스템을 그대로 읽어서 `.DS_Store`가 있으면 실패한다 | 고쳤다. 업그레이드 코드를 점검 대상에 더하고, 자산 목록을 Git이 추적하거나 무시하지 않는 파일로 만든다. 스킴(`otalk`)은 일반 낱말이어서 점검 대상에 넣지 않았다 | `identifiers.test.ts` 2건 실패 뒤 23건 통과. `src/assets/.DS_Store`를 두면 실패하던 `assets.test.ts`가 통과하고, 무시되지 않는 새 파일은 여전히 보고한다 |
+| M9 | Minor | 테스트가 직접 의존성이 아닌 패키지(`ejs`, `intl-messageformat`)를 가져온다 | 미뤘다. `package.json`을 고치지 않기로 했다(명세의 제약) | 틀렸을 때: 패키지의 배치가 바뀌면 그 테스트가 `Cannot find module`로 실패한다. 조용히 지나가지는 않는다 |
+| M10 | Minor | 원본 테스트 파일(`policyConfigLoader.test.js`)에 테스트를 더했다. 원본과의 충돌이 늘어난다 | 고쳤다. 더한 테스트를 빼고 `brand/src/contracts/policyNamespace.test.ts`로 옮겼다. 원본 테스트에는 값이 바뀌어 필요한 수정만 남았다 | 4건 통과. 로더가 Mattermost의 정책 키를 읽게 바꾸면 3건이 실패하는 것을 확인하고 되돌렸다 |
+| M11 | Minor | 스킴의 등록 시점과 `mattermost://` 링크를 여는 앱에 관한 문서의 서술이 정확하지 않다 | 고쳤다. contracts/os-identity.md에 운영체제별 등록 시점을, contracts/server-contracts.md와 이 문서에 "마지막으로 시작한 앱이 연다"를 적었다 | 문서. Windows와 macOS의 동작은 **미검증**이다 |
+
+### 리뷰어가 판단을 미룬 항목에 대한 결정
+
+| 항목 | 결정 | 틀렸을 때의 비용 |
+|---|---|---|
+| 아이콘과 설치 화면 배경의 디자인 품질 | 구현에서는 형태와 색만 확인했다. 디자인의 승인은 담당자의 일로 남긴다(미검증 목록) | 배포 뒤에 아이콘을 바꾸면 사용자가 보는 아이콘이 달라진다. 파일만 다시 만들면 된다 |
+| 삽화에 원본의 로고가 있는지 | 삽화 컴포넌트 여덟 개를 그림으로 그려서 봤다. 로고가 든 것은 없었다. 설치한 앱의 화면을 모두 넘겨 보는 일은 미검증 목록에 남겼다 | 원본의 로고가 든 화면이 남는다 |
+| 두 앱이 `mattermost://`를 번갈아 차지하는 것과 제거 뒤의 상태 | 받아들인 위험으로 두고 담당자가 정할 것에 적었다. 스킴을 유지하는 것은 명세의 요구(FR-011)다 | Mattermost 공식 앱을 함께 쓰는 사용자가 링크가 다른 앱에서 열리는 것을 겪는다 |
+| Mac App Store 설정(`mas`, `masDev`)에 남은 원본 식별자 | 그대로 둔다. 명세가 Mac App Store 배포를 범위 밖으로 정했다 | 그 설정으로 빌드하면 원본의 식별자가 쓰인다. 서명 정보가 없어서 지금은 빌드되지 않는다 |
+| CI와 릴리스 스크립트 | 고치지 않았다. `003-otalk-distribution`의 범위다 | 릴리스 작업이 원본의 이름과 저장 위치를 쓴다 |
+| Windows CI의 `node_modules` 캐시 | 워크플로 파일은 고치지 않고 미검증 목록에 확인 방법을 적었다. 낡은 캐시는 `osIdentity.test.ts`의 실패로 드러난다 | CI를 한 번 더 실행해야 한다 |
+| 리뷰하지 않은 나머지 종단 테스트 | `e2e/`에서 제품명과 식별자를 검색했다. 고친 세 파일 밖에는 입력하는 글자와 단정 메시지에만 `Mattermost`가 있다 | 검색이 놓친 단정이 있으면 종단 테스트가 실패한다 |
+| 환영 화면의 소개 문구 | 받아들인 위험에 이미 있다 | 없다 |
+| 패키지에 든 원본의 안내문과 `app-update.yml` | 받아들인 위험에 적었다. 제외 목록(`brand/audit-allowlist.json`)이 `linux/ICONS.md`를 "배포물에 들어가지 않는다"고 적은 것은 사실과 달라서 고쳤다 | 없다 |
+| Linux 패키지의 아이콘이 한 크기뿐인 것 | 결정 기록의 T034와 같다 | 작은 크기에서 흐리게 보일 수 있다 |
+| CI의 macOS 작업이 `dmg`를 만들지 않는 것 | 미검증 목록에 적었다 | `dmg`의 배경과 볼륨 이름을 릴리스 전에 확인하지 못한다 |
+
+### 리뷰에서 바뀐 과제의 결과
+
+tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에 구현이 달라졌다.
+
+| 과제 | 과제가 적은 내용 | 지금의 구현 |
+|---|---|---|
+| T020, T026 | `AutoLauncher`가 `auto-launch`에 파일 이름을 넘긴다 | `AutoLauncher.ts`는 원본 그대로다. 항목의 이름이 실행 파일의 이름이고 아포스트로피가 없는 것을 실제 라이브러리로 확인한다(M1) |
+| T045, T049 | `src/main/utils.ts`의 필터가 앱 이름으로 된 토큰을 지운다 | 필터는 원본 그대로다. bootstrap이 기본 User-Agent의 토큰을 바꾼다(I1) |
+| T064, T066 | 원본 테스트에 "다른 정책 키를 읽지 않는다"를 더한다 | 그 테스트는 `brand/src/contracts/policyNamespace.test.ts`에 있다(M10) |
+
+## 명세와의 비교 (T091)
+
+리뷰를 반영한 작업 트리를 `speckit-converge`로 spec.md, plan.md, tasks.md, constitution과 비교했다. 훅은 등록되어 있지 않다(`.specify/extensions.yml`에는 `after_specify`와 `after_plan`만 있다).
+
+| 확인한 대상 | 개수 |
+|---|---|
+| 기능 요구사항(FR-001~FR-026) | 26 |
+| 성공 기준(SC-001~SC-009) | 9 |
+| 수용 시나리오(US1~US6) | 26 |
+| Edge Cases | 9 |
+| 계획의 결정(research R1~R14) | 14 |
+| constitution의 원칙 | 11 |
+
+코드가 요구사항과 어긋나는 곳은 찾지 못했다. 찾은 것은 확인이 끝나지 않은 대상 두 개와 명세의 문장과 다르게 한 결정 하나다.
+
+| 번호 | 종류 | 심각도 | 근거 | 관찰한 것 | 남은 일 |
+|---|---|---|---|---|---|
+| F1 | partial | HIGH | FR-025, SC-009, US1/AC1 | `dmg`를 만든 적이 없다. CI의 macOS 작업도 `zip`만 만든다(`CI_MAC_ZIP_ONLY`). 남아 있던 과제(T085, T087)로는 `dmg`가 만들어지지 않는다 | T093 |
+| F2 | partial | MEDIUM | FR-025, SC-009, FR-006 | `flatpak` 빌드가 도구가 없어서 실패했다(`spawn flatpak ENOENT`). `ci.yaml`은 `flatpak`을 만들지 않는다 | T094 |
+| F3 | contradicts | LOW | Edge Cases(다른 언어의 문법), FR-015 | 헝가리어의 아홉 문구를 영어로 돌리지 않고 정관사를 고친 문구로 두었다(결정 기록의 T090(M2)). 헝가리어 사용자의 검토가 없다 | T095 |
+
+남은 과제는 담당자의 승인이나 다른 환경이 필요한 것들이다: T029와 T085(push와 PR), T084(서버 계정), T086(Windows), T087과 T093(Mac), T094(`flatpak` 도구), T095(헝가리어 검토), T092(브랜치 마무리).

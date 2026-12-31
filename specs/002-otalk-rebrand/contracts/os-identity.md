@@ -31,10 +31,14 @@
 | Linux | 설치 폴더 | `/opt/Otalk` |
 | Linux | 실행 파일과 desktop 파일 | `com.okrbest.otalk.desktop`, `com.okrbest.otalk.desktop.desktop` |
 | Linux | 사용자 데이터 | `~/.config/Otalk` |
-| 공통 | 자동 실행 항목의 이름 | `Otalk` |
+| Windows, macOS | 자동 실행 항목의 이름 | `Otalk` |
+| Linux | 자동 실행 항목의 이름 | `com.okrbest.otalk.desktop`(파일은 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`) |
 | 공통 | 산출물 파일 이름 | `otalk-desktop-<버전>-<os>-<arch>.<확장자>` (deb는 `otalk-desktop_<버전>-1_<arch>.deb`) |
 
 Mattermost 공식 앱의 대응 값은 `Mattermost.exe`, `%APPDATA%\Mattermost`, `Mattermost.app`, `/opt/Mattermost`, `com.Mattermost.Desktop`이다. 어느 것도 겹치지 않는다(FR-007).
+
+자동 실행 항목의 이름은 앱이 정하지 않는다. `auto-launch` 라이브러리가 앱이 넘긴 이름을 버리고 실행 파일의 이름을 쓴다(`node_modules/auto-launch/dist/index.js`의 `fixOpts`).
+그래서 이 이름은 실행 파일의 이름을 따라가고, 실행 파일의 이름에 아포스트로피가 없으면 항목에도 없다. `brand/src/contracts/autoLaunch.test.ts`가 원본의 `AutoLauncher`와 실제 라이브러리로 확인한다.
 
 ## 식별자
 
@@ -49,10 +53,21 @@ Windows 설치 프로그램은 Mattermost의 예전 설치본을 찾거나 정�
 
 ## URL 스킴
 
-| 스킴 | 프로토콜 이름 | 등록 시점 |
+| 스킴 | 프로토콜 이름 |
+|---|---|
+| `otalk` | `O'talk` |
+| `mattermost` | `O'talk` |
+
+두 스킴이 등록되는 시점은 운영체제마다 다르다.
+
+| 운영체제 | 설치할 때 | 앱을 실행할 때 |
 |---|---|---|
-| `otalk` | `O'talk` | 설치할 때와 앱을 실행할 때 |
-| `mattermost` | `O'talk` | 설치할 때와 앱을 실행할 때 |
+| Windows | 등록하지 않는다. MSI 템플릿에 스킴을 등록하는 부분이 없다 | 앱이 시작할 때마다 두 스킴의 처리 프로그램으로 자신을 등록한다(`src/main/app/initialize.ts`의 `setAsDefaultProtocolClient`). 설치한 뒤 한 번도 실행하지 않았으면 링크가 열리지 않는다 |
+| macOS | 앱 번들의 `Info.plist`(`CFBundleURLTypes`)에 두 스킴이 들어 있어서 운영체제가 앱을 알게 될 때 등록된다 | 위와 같이 자신을 기본 처리 프로그램으로 등록한다 |
+| Linux | desktop 항목의 `MimeType`에 두 스킴이 들어 있다(deb, rpm) | 위와 같이 등록을 시도한다. desktop 파일이 설치되어 있지 않으면(tar.gz를 풀어서 실행) 등록되지 않는다 |
+
+앱은 시작할 때마다 `mattermost` 스킴의 처리 프로그램으로 자신을 등록하고, Mattermost 공식 앱도 같은 일을 한다. 그래서 두 앱이 함께 설치된 컴퓨터에서는 마지막으로 시작한 앱이 `mattermost://` 링크를 연다.
+O'talk을 제거한 뒤에는 Mattermost 공식 앱을 다시 시작할 때까지 `mattermost://` 링크의 처리 프로그램이 없는 상태일 수 있다. Windows와 macOS의 실제 동작은 확인하지 못했다(verification.md).
 
 ## 관리자 정책
 
@@ -67,5 +82,7 @@ Windows 설치 프로그램은 Mattermost의 예전 설치본을 찾거나 정�
 ## 검사
 
 - 패키징 설정을 읽어서 위 표의 값이 나오는지, 값에 아포스트로피가 없는지 확인한다(자동).
+- 자동 실행 항목의 이름이 실행 파일의 이름이고 아포스트로피가 없는지 확인한다(자동).
+- 앱이 자기 정책 키 밖의 레지스트리 키를 읽지 않고, Mattermost의 정책 키에 둔 값이 적용되지 않는지 확인한다(자동).
 - 패키징한 Linux 산출물의 내용 목록에서 경로와 desktop 항목을 확인한다(로컬).
 - Windows와 macOS는 CI가 만든 산출물을 설치해서 표면 점검표로 확인한다([quickstart.md](../quickstart.md)).

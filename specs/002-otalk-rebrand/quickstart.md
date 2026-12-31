@@ -85,7 +85,8 @@ dpkg-deb --fsys-tarfile "$DEB" | tar -xO --wildcards './usr/share/applications/*
 release/linux-unpacked/com.okrbest.otalk.desktop --log-net-log="$PWD/release/netlog.json"
 ```
 
-샌드박스 권한을 줄 수 없는 환경(WSL 등)에서는 `--no-sandbox`를 더한다. 사용자의 실제 설정을 건드리지 않으려면 `XDG_CONFIG_HOME`을 임시 폴더로 바꿔서 실행한다.
+샌드박스 권한을 줄 수 없는 환경(WSL 등)에서는 `--no-sandbox`를 더한다. 사용자의 실제 설정을 건드리지 않으려면 `XDG_CONFIG_HOME`과 `HOME`을 모두 임시 폴더로 바꿔서 실행한다.
+`XDG_CONFIG_HOME`만 바꾸면 앱의 설정은 임시 폴더로 가지만, 자동 실행을 등록하는 라이브러리가 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`을 실제 홈에 만든다(자동 실행 설정의 기본값이 켜짐이다). 실제 홈에서 실행했다면 확인이 끝난 뒤 이 파일을 지운다.
 
 앱이 뜬 상태에서 다음을 확인한다.
 
@@ -103,8 +104,10 @@ release/linux-unpacked/com.okrbest.otalk.desktop --log-net-log="$PWD/release/net
 
 ```bash
 grep -c -E "mattermost\.com" release/netlog.json        # 0이어야 한다
-grep -c "team.okrbest.com/api/v4/system/ping" release/netlog.json   # 1 이상
 ```
+
+진단의 연결 확인(`https://team.okrbest.com/api/v4/system/ping`)은 Node의 `https`로 나가므로 이 기록에 남지 않는다.
+진단 결과의 인터넷 연결 단계가 성공으로 나오는지로 확인한다. 로그 파일에서는 `Step-1 finished successfully`로 보인다.
 
 `--log-net-log`가 동작하지 않으면 프록시로 요청을 잡아 같은 내용을 확인하고, 쓴 방법을 검증 기록에 적는다.
 
@@ -146,7 +149,17 @@ New-ItemProperty -Path "HKCU:\SOFTWARE\Policies\Otalk\DefaultServerList" -Name "
 
 ## 8. macOS (SC-002, SC-004)
 
-CI 산출물 `build-macos`의 `dmg`를 쓴다. 서명하지 않은 빌드이므로 응용 프로그램 폴더로 옮긴 뒤 격리 속성을 지운다.
+`dmg`는 Mac에서 직접 만든다. CI의 macOS 작업은 `CI_MAC_ZIP_ONLY`를 켜서 `zip`만 만들기 때문에(`.github/workflows/ci.yaml`) 산출물 `build-macos`에는 `dmg`가 없다.
+
+```bash
+npm ci
+npm run package:mac        # CI_MAC_ZIP_ONLY를 설정하지 않는다. zip과 dmg가 release/<버전>/에 생겨야 한다
+```
+
+이 명령은 CI가 `zip`만 만드는 설정으로 실행하는 것과 같은 명령이다. `dmg`까지 만드는 실행은 이 기능의 작업에서 해 보지 못했다.
+
+`dmg`를 열어 설치 화면의 배경과 볼륨 이름을 본 뒤 앱을 응용 프로그램 폴더로 옮긴다. `dmg`를 만들 수 없으면 CI 산출물의 `zip`을 풀어서 앱만 확인하고, `dmg`는 미검증으로 적는다.
+서명하지 않은 빌드이므로 응용 프로그램 폴더로 옮긴 뒤 격리 속성을 지운다.
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Otalk.app

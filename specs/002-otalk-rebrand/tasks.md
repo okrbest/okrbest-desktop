@@ -426,10 +426,10 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
   - 선행: T081~T087
 - [X] T089 `specs/002-otalk-rebrand/research.md`의 미검증 항목(macOS의 표시 이름, WiX와 아포스트로피, `WM_CLASS`, `rpm`과 `flatpak`)을 확인한 결과로 고치고, 구현이 계획과 달라진 곳이 있으면 `specs/002-otalk-rebrand/`의 plan.md와 data-model.md, contracts/에 반영한다
   - 선행: T088
-- [ ] T090 `requesting-code-review`로 전체 변경을 명세 준수와 코드 품질의 두 기준으로 검토하고, `receiving-code-review`로 지적을 확인해 반영한다. 리뷰의 범위와 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
+- [X] T090 `requesting-code-review`로 전체 변경을 명세 준수와 코드 품질의 두 기준으로 검토하고, `receiving-code-review`로 지적을 확인해 반영한다. 리뷰의 범위와 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
   - 선행: T088
   - 확인: Critical과 Important 문제가 남아 있지 않다. 독립 리뷰를 하지 못했으면 그 사실도 적는다. 반영한 뒤 T080을 다시 실행한다
-- [ ] T091 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 명세와 구현을 비교한다. 남은 과제는 `specs/002-otalk-rebrand/tasks.md`에 더한다
+- [X] T091 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 명세와 구현을 비교한다. 남은 과제는 `specs/002-otalk-rebrand/tasks.md`에 더한다
   - 선행: T089, T090
   - 확인: 남은 과제가 있으면 구현, 리뷰, 검증으로 돌아간다
 - [ ] T092 `finishing-a-development-branch`로 브랜치를 마무리한다. 반영은 `--ff-only` 또는 rebase merge로만 하고, 병합과 push는 담당자가 정한다. 마무리의 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
@@ -594,3 +594,9 @@ Task: "T020 brand/src/contracts/autoLaunch.test.ts"
 | 명세와의 비교 | T091 |
 | 브랜치 마무리 | T092 |
 | 원본 관련 변경 | 이 기능은 원본 커밋을 받지 않는다. 기준이 되는 원본은 `79e97729`이며, 고친 원본 파일의 기록은 T076과 T077이 맡는다 |
+
+## Phase 10: Convergence
+
+- [ ] T093 Mac에서 `CI_MAC_ZIP_ONLY`를 설정하지 않고 `npm run package:mac`을 실행해 `dmg`를 만들고, 파일 이름과 설치 화면의 배경, 볼륨 이름을 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 8절). Mac이 없으면 미검증으로 적는다 per FR-025, SC-009, US1/AC1 (partial)
+- [ ] T094 `flatpak`과 `flatpak-builder`가 있는 Linux에서 `npm run package:linux:arch-x64 -- flatpak --x64 --publish=never`를 실행하고, 산출물의 파일 이름과 앱 ID, 빌드 도구가 `.desktop`으로 끝나는 앱 ID를 받아들이는지를 `specs/002-otalk-rebrand/verification.md`에 적는다 per FR-025, SC-009, FR-006 (partial)
+- [ ] T095 헝가리어를 아는 사람이 `brand/messages/hu.json`의 아홉 문구를 검토하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 검토할 사람이 없거나 문구가 틀렸으면 그 파일의 문구를 영어 문구로 바꾼다 per Edge Cases(다른 언어의 문법), FR-015 (contradicts)

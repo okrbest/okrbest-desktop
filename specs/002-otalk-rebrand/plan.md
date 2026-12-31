@@ -135,13 +135,13 @@ src/main/app/initialize.ts
 src/main/app/utils.ts
 src/main/ParseArgs.ts
 src/main/utils.ts
-src/main/AutoLauncher.ts
 src/main/updateNotifier.ts
 src/main/notifications/dnd-windows.ts
 src/common/constants.ts
 src/common/config/buildConfig.ts
 src/common/config/policyConfigLoader.ts
 src/app/serverHub.ts
+src/app/views/webContentEventsCommon.ts # 코드 리뷰 뒤에 더했다. src/main/AutoLauncher.ts는 목록에서 뺐다
 
 # 값이 바뀌어 함께 고치는 원본 테스트
 src/common/config/policyConfigLoader.test.js
@@ -166,7 +166,7 @@ spec-docs/workflow.md                   # "수정한 원본 소유 파일" 표
 | 순서 | 내용 | 대응하는 시나리오와 요구사항 |
 |---|---|---|
 | 0 | 기반: `brand/brand.json`, 값 읽기와 사본, `.eslintrc.json`의 규칙, 빌드 설정을 감싸는 연결, 연결 지점 목록과 점검의 뼈대 | FR-020, FR-022 |
-| 1 | 이름: 패키징 설정, bootstrap, 진입점, `afterpack.js`, 자동 실행 이름, HTML 제목 | US1, FR-001~FR-003 |
+| 1 | 이름: 패키징 설정, bootstrap, 진입점, `afterpack.js`, 자동 실행 항목의 이름 확인, HTML 제목 | US1, FR-001~FR-003 |
 | 2 | 아이콘: Figma 원본 받기, 생성 도구, 덮어쓰기, 로고 컴포넌트 | US1, FR-004, FR-005 |
 | 3 | 식별자: 앱 식별자, upgradeCode, MSI 템플릿 패치, 정책 경로와 템플릿 | US2, US5, FR-006~FR-009 |
 | 4 | 서버와의 약속: User-Agent 정리, 스킴, 기본 사이트 이름, 유지 항목 테스트 | US3, FR-010~FR-013, FR-026 |

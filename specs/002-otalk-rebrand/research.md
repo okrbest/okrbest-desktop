@@ -73,16 +73,20 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 
 ## R2. 실행 중의 이름이 파일이나 식별자로 쓰이는 곳
 
-**Decision**: `app.name`을 표시가 아닌 용도로 쓰는 곳은 파일 이름을 쓰도록 연결한다. 대상은 자동 실행 등록 이름과 User-Agent 조립이다.
+**Decision**: `app.name`이 표시가 아닌 용도로 쓰이는 곳은 기본 User-Agent 하나다. bootstrap이 앱 이름을 바꾼 직후에 기본 User-Agent(`app.userAgentFallback`)의 앱 이름 토큰을 `Mattermost/<버전>`으로 바꾼다. 자동 실행 등록 이름은 고치지 않는다.
 
 | 위치 | 지금의 동작 | 바꾸는 내용 |
 |---|---|---|
-| `src/main/AutoLauncher.ts:18,28` | 자동 실행 항목의 이름으로 `app.name`을 쓴다 | 파일 이름 `Otalk`을 쓴다. 그러지 않으면 Linux의 자동 시작 파일 이름에 아포스트로피가 들어간다 |
-| `src/main/utils.ts:82` | 기본 User-Agent에서 `Mattermost`로 시작하는 토큰을 지운다 | 앱 자신의 이름으로 시작하는 토큰(`Otalk/…`, `O'talk/…`)도 지운다. 끝에 `Mattermost/<버전>`을 붙이는 `:88`은 그대로 둔다 |
+| `src/main/AutoLauncher.ts:18,28` | 자동 실행 항목의 이름으로 `app.name`을 넘긴다 | 고치지 않는다. `auto-launch`는 넘겨받은 이름을 버리고 실행 파일의 이름을 쓴다(`node_modules/auto-launch/dist/index.js`의 `fixOpts`). 항목의 이름은 Windows와 macOS에서 `Otalk`, Linux에서 `com.okrbest.otalk.desktop`이다 |
+| 기본 User-Agent | Electron이 `<앱 이름>/<버전>` 토큰을 넣는다. 원본에서는 이 토큰이 `Mattermost/<버전>`이다 | `brand/src/main/bootstrap.ts`가 `O'talk/…`이나 `Otalk/…`으로 시작하는 토큰을 `Mattermost/<버전>`으로 바꾼다 |
+| `src/main/utils.ts:82,88` | 기본 User-Agent에서 `Mattermost`로 시작하는 토큰을 지우고 끝에 `Mattermost/<버전>`을 붙인다 | 고치지 않는다. 기본 User-Agent가 원본과 같은 모양이므로 원본 코드가 그대로 동작한다 |
 | `src/main/utils.ts:132` | `tccutil reset ScreenCapture Mattermost.Desktop` | 앱 식별자를 브랜드 정의에서 읽는다 |
 
-**Rationale**: Electron의 기본 User-Agent에는 `<제품명>/<버전>` 토큰이 들어간다. 이름이 바뀌면 지금의 필터가 그 토큰을 지우지 못해서, 서버로 가는 User-Agent에 `Otalk/…`이나 아포스트로피가 든 토큰이 남는다.
-토큰을 지우면 User-Agent의 모양이 원본과 같아지고, 서버 웹앱의 판별 조건(`Mattermost`와 `Electron`이 모두 있음)을 그대로 충족한다.
+**Rationale**: Electron의 기본 User-Agent에는 `<앱 이름>/<버전>` 토큰이 들어간다. 이름이 바뀌면 원본의 필터가 그 토큰을 지우지 못해서, 서버로 가는 User-Agent에 아포스트로피가 든 `O'talk/…` 토큰이 남는다.
+처음에는 서버 화면의 User-Agent를 만드는 `src/main/utils.ts`의 필터만 고쳤다. 코드 리뷰에서 그 필터를 거치지 않는 요청이 드러났다. 메인 프로세스가 직접 보내는 요청(서버 정보 조회, 사전 인증 확인)과 팝업 창, 내부 화면은 기본 User-Agent를 그대로 쓰므로 `O'talk/…` 토큰이 있고 `Mattermost/…` 토큰이 없었다. 원본에서는 이 요청들에 `Mattermost/<버전>`이 있다.
+그래서 기본 User-Agent 자체를 원본과 같은 모양으로 맞추고 `src/main/utils.ts`의 필터는 원본으로 되돌렸다. 테스트용 빌드에서 메인 프로세스의 요청이 로컬 서버에 이 User-Agent로 도착하는 것을 확인했다.
+
+자동 실행 항목은 처음에 `AutoLauncher.ts`가 파일 이름을 넘기게 고쳤으나, 라이브러리가 그 이름을 쓰지 않아서 효과가 없는 변경이었다. 코드 리뷰 뒤에 원본으로 되돌리고, 실제 라이브러리로 항목의 이름을 확인하는 테스트(`brand/src/contracts/autoLaunch.test.ts`)로 바꿨다.
 
 **Alternatives considered**: User-Agent에 `Otalk/…` 토큰을 남기는 방법. 서버나 중간 장비가 토큰을 해석하는 방식에 따라 문제가 생길 수 있고 얻는 것이 없다.
 
@@ -259,7 +263,7 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
 
 조사에서 확인한, 단계 1에서 고치는 원본 파일이다. 처음의 추정(약 15개)보다 늘었다. 아래 표의 17개 행에 원본 파일 18개가 있다(9번 행이 파일 2개다).
 1~3번은 내보내는 설정을 감싸는 줄만 고친다(R14). 5~14번 가운데 값만 필요한 곳은 `common/brandValues`에서 읽고(R13),
-로직이 필요한 곳(7번의 User-Agent 필터, 9번의 딥링크, 14번의 사이트 이름 판별, 15번의 문구 처리)은 `brand/src/`의 함수를 부른다.
+로직이 필요한 곳(8번과 9번의 딥링크, 14번의 사이트 이름 판별, 15번의 문구 처리)은 `brand/src/`의 함수를 부른다.
 
 | 번호 | 파일 | 연결하는 내용 | 근거 |
 |---|---|---|---|
@@ -269,8 +273,8 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
 | 4 | `scripts/afterpack.js` | fuses를 설정할 실행 파일 이름을 패키징 정보에서 읽는다(`:27,30`) | R10 |
 | 5 | `src/main/app/initialize.ts` | AppUserModelID(`:334`), 두 스킴 등록(`:237`) | R7 |
 | 6 | `src/main/notifications/dnd-windows.ts` | AppUserModelID(`:23`) | |
-| 7 | `src/main/utils.ts` | User-Agent 필터(`:82`), 권한 초기화 명령의 식별자(`:132`) | R2 |
-| 8 | `src/main/AutoLauncher.ts` | 자동 실행 항목의 이름(`:18,28`) | R2 |
+| 7 | `src/main/utils.ts` | 권한 초기화 명령의 식별자(`:132`) | R2 |
+| 8 | `src/app/views/webContentEventsCommon.ts` | 서버 화면 안에서 누른 링크의 스킴 판별(`:53,86`) | R7 |
 | 9 | `src/main/ParseArgs.ts`, `src/main/app/utils.ts` | 딥링크 스킴 판별(`:18`, `:51`) | R7 |
 | 10 | `src/main/updateNotifier.ts` | 설치 파일 이름의 접두사(`:236`) | R6 |
 | 11 | `src/common/config/policyConfigLoader.ts` | 정책 레지스트리 경로(`:14`) | |
@@ -284,7 +288,8 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
 11번의 macOS 쪽은 고칠 곳이 없다. `policyConfigLoader.ts`는 `cf-prefs`의 `getPreferenceValue`를 도메인 없이 부르고, 그 모듈은 도메인이 없으면 `kCFPreferencesCurrentApplication`을 쓴다(`node_modules/cf-prefs/preferences.mm:180-196`). 그래서 정책 도메인은 앱의 bundle ID(`com.okrbest.otalk.desktop`)가 된다.
 
 **구현에서 확인**: 원본과 다른 원본 파일은 위 18개와 아래 테스트 5개, 그리고 워크플로 도입 때 고친 `AGENTS.md`와 `.gitignore`를 더해 25개다. 연결 지점 목록과 변경 고지 파일에는 25개를 모두 적었다(FR-024).
-`src/main/AutoLauncher.ts`에서는 쓰이지 않게 된 `electron`의 `app` import를, `src/main/ParseArgs.ts`와 `src/main/app/initialize.ts`에서는 `MATTERMOST_PROTOCOL` import를 함께 지웠다.
+`src/main/ParseArgs.ts`, `src/main/app/initialize.ts`, `src/app/views/webContentEventsCommon.ts`에서는 쓰이지 않게 된 `MATTERMOST_PROTOCOL` import를 함께 지웠다.
+코드 리뷰 뒤에 8번이 `src/main/AutoLauncher.ts`에서 `src/app/views/webContentEventsCommon.ts`로 바뀌었다. 개수는 그대로 25개다.
 
 값이 바뀌어서 함께 고쳐야 하는 원본 테스트는 다음과 같다.
 
@@ -331,6 +336,9 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
   Linux는 이미 패키징 정보에서 읽는다(`:32`). macOS의 ASAR 무결성 검사는 켜진 채로 둔다.
 
 **미검증**: CI의 `package:linux-tar`는 `tar.gz`만 만든다. `rpm`과 `flatpak`은 로컬에 도구가 있어야 만들 수 있다. 만들지 못한 대상은 검증 기록에 미검증으로 적는다(SC-009).
+
+**코드 리뷰 뒤에 확인**: 위 표의 "macOS, CI, `dmg`"는 틀렸다. CI의 macOS 작업은 `CI_MAC_ZIP_ONLY`를 켜고(`.github/workflows/ci.yaml:143`), 그때 `electron-builder.ts`가 macOS의 대상을 `zip`으로 줄인다. CI가 만드는 것은 Linux의 `tar.gz`, Windows의 `zip`과 `msi`, macOS의 `zip`이다.
+`dmg`는 Mac에서 직접 만들어야 하고, `flatpak`은 도구가 있는 Linux에서 만들어야 한다. 두 대상을 만드는 과제는 tasks.md의 Convergence 단계에 있다.
 
 **Linux의 창 식별자**: desktop 항목의 `StartupWMClass`는 실행 중인 창의 `WM_CLASS`와 같아야 작업 표시줄에서 아이콘이 묶인다.
 Electron이 `WM_CLASS`를 어떻게 정하는지는 설치된 코드에서 확인하지 못했다. 원본은 실행 파일 이름, `desktopName`, `StartupWMClass`를 모두 같은 값으로 둔다(`electron-builder.ts:96-101`).
