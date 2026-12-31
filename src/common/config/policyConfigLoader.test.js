@@ -4,7 +4,11 @@
 import {getPreferenceValue as getCFPreferenceValue} from 'cf-prefs';
 import {enumerateValues} from 'registry-js';
 
+import mockBrandValues from 'common/brandValues';
 import policyConfigLoader from 'common/config/policyConfigLoader';
+
+// The registry path of the product's policies, e.g. SOFTWARE\Policies\<name>.
+const policyPath = mockBrandValues.windows.policyRegistryPath;
 
 jest.mock('registry-js', () => {
     return {
@@ -25,7 +29,7 @@ jest.mock('registry-js', () => {
                         {name: 'jitsi-lm', data: JSON.stringify({serverOrigin: 'https://chat-lm.example.com', embeddedOrigin: 'https://meet-lm.example.com'})},
                     ];
                 }
-                if (key.includes('SOFTWARE\\Policies\\Mattermost')) {
+                if (key.includes(mockBrandValues.windows.policyRegistryPath)) {
                     return [
                         {name: 'EnableServerManagement', data: 1},
                         {name: 'EnableAutoUpdater', data: 0},
@@ -45,7 +49,7 @@ jest.mock('registry-js', () => {
                         {name: 'jitsi-cu', data: JSON.stringify({serverOrigin: 'https://chat-cu.example.com', embeddedOrigin: 'https://meet-cu.example.com'})},
                     ];
                 }
-                if (key.includes('SOFTWARE\\Policies\\Mattermost')) {
+                if (key.includes(mockBrandValues.windows.policyRegistryPath)) {
                     return [
                         {name: 'EnableServerManagement', data: 0},
                         {name: 'EnableAutoUpdater', data: 1},
@@ -118,9 +122,21 @@ describe('common/config/policyConfigLoader', () => {
                 });
             });
 
+            it('reads only the policy key of the product', () => {
+                enumerateValues.mockClear();
+                policyConfigLoader.getPolicyConfig();
+
+                const keys = enumerateValues.mock.calls.map(([, key]) => key);
+                expect(keys.length).toBeGreaterThan(0);
+                for (const key of keys) {
+                    expect(key === policyPath || key.startsWith(`${policyPath}\\`)).toBe(true);
+                }
+                expect(keys.filter((key) => key.includes('Policies\\Mattermost'))).toEqual([]);
+            });
+
             it('handles undefined from one hive', () => {
                 enumerateValues.mockImplementation((hive, key) => {
-                    if (key.includes('Mattermost') && !key.includes('DefaultServerList')) {
+                    if (key.includes(policyPath) && !key.includes('DefaultServerList')) {
                         return hive === 'HKEY_LOCAL_MACHINE' ? [{name: 'EnableServerManagement', data: 1}] : [];
                     }
                     return [];
@@ -131,10 +147,10 @@ describe('common/config/policyConfigLoader', () => {
 
             it('handles registry error in one hive', () => {
                 enumerateValues.mockImplementation((hive, key) => {
-                    if (key.includes('Mattermost') && hive === 'HKEY_CURRENT_USER') {
+                    if (key.includes(policyPath) && hive === 'HKEY_CURRENT_USER') {
                         throw new Error('Registry access error');
                     }
-                    if (key.includes('Mattermost') && !key.includes('DefaultServerList')) {
+                    if (key.includes(policyPath) && !key.includes('DefaultServerList')) {
                         return [{name: 'EnableServerManagement', data: 1}];
                     }
                     if (key.endsWith('DefaultServerList')) {

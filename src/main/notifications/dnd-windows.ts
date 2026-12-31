@@ -3,6 +3,8 @@
 
 import {getFocusAssist, isPriority} from 'windows-focus-assist';
 
+import brandValues from 'common/brandValues';
+
 /**
     -2: NOT_SUPPORTED,
     -1: FAILED,
@@ -20,7 +22,7 @@ function getWindowsDoNotDisturb() {
     case 2:
         return true;
     case 1:
-        return !(isPriority('Mattermost.Desktop').value);
+        return !(isPriority(brandValues.appId).value);
     default:
         return false;
     }

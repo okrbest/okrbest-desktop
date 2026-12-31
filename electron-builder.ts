@@ -2,6 +2,7 @@
 // See LICENSE.txt for license information.
 const semver = require('semver');
 
+const {applyBrand} = require('./brand/src/packaging/builder');
 const pkg = require('./package.json');
 
 function getMacVersions() {
@@ -229,4 +230,4 @@ if (process.env.CI_MAC_ZIP_ONLY) {
     config.mac.gatekeeperAssess = false;
 }
 
-module.exports = config;
+module.exports = applyBrand(config, pkg);

@@ -4,10 +4,11 @@
 import {app} from 'electron';
 import yargs from 'yargs';
 
-import {MATTERMOST_PROTOCOL} from 'common/constants';
 import * as Validator from 'common/Validator';
 
 import type {Args} from 'types/args';
+
+import {findDeepLinkIndex, normalizeDeepLink} from '../../brand/src/common/deepLink';
 
 export default function parse(args: string[]) {
     return validateArgs(parseArgs(triageArgs(args)));
@@ -15,9 +16,9 @@ export default function parse(args: string[]) {
 
 function triageArgs(args: string[]) {
     // ensure any args following a possible deeplink are discarded
-    const deeplinkIndex = args.findIndex((arg) => arg.toLowerCase().includes(`${MATTERMOST_PROTOCOL}:`));
+    const deeplinkIndex = findDeepLinkIndex(args);
     if (deeplinkIndex !== -1) {
-        return args.slice(0, deeplinkIndex + 1);
+        return [...args.slice(0, deeplinkIndex), normalizeDeepLink(args[deeplinkIndex])];
     }
     return args;
 }

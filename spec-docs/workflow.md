@@ -212,10 +212,36 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 |---|---|---|
 | `AGENTS.md` | 첫 제목 아래에 spec-kit + Superpowers 워크플로 블록과 `SPECKIT` 관리 구간을 넣었다 | Claude·Codex·Cursor가 같은 진입점에서 워크플로를 읽는다. 원본이 이 파일을 고치면 블록을 유지하고 원본의 변경을 그 아래에 받는다 |
 | `.gitignore` | 끝에 워크플로의 로컬 상태와 임시 경로를 무시하는 규칙을 더했다 | `.specify/feature.json`, worktree, 임시 설계, 개인 설정이 추적되지 않게 한다 |
+| `.eslintrc.json` | `overrides` 끝에 `brand/`와 `src/common/brandValues.ts`용 규칙(OKR Best Inc 헤더, 테스트 환경, CommonJS 허용)을 더했다. 기본 헤더 규칙은 그대로다 | 포크가 새로 만든 파일에만 포크의 헤더를 쓴다 |
+| `electron-builder.ts` | 내보내는 설정을 `brand/src/packaging/builder.js`의 `applyBrand`로 감쌌다 | 제품명, 식별자, 스킴, 아이콘, 정책 템플릿, 고지 파일을 브랜드 정의에서 넣는다. 원본이 이 파일을 고치면 감싸는 두 줄만 유지한다 |
+| `webpack.config.main.js` | 끝에 `applyBrand`로 감싸는 줄을 더했다 | 메인 번들의 맨 앞에 `brand/src/main/bootstrap.ts`를 두고 `brand/assets`로 아이콘을 덮어쓴다 |
+| `webpack.config.renderer.js` | 끝에 `applyBrand`로 감싸는 줄을 더했다 | 내부 화면의 HTML 제목과 로고 모듈을 브랜드의 것으로 바꾼다 |
+| `scripts/afterpack.js` | fuses를 설정할 Windows·macOS 실행 파일의 이름을 패키징 정보에서 읽게 했다 | 실행 파일 이름이 `Mattermost`가 아니다. fuses의 설정 값은 그대로다 |
+| `patches/app-builder-lib+26.6.0.patch` | MSI 템플릿이 제품 표시 이름과 실행 파일 이름을 변수로 받게 하고, Mattermost의 예전 설치본을 찾아 지우는 부분을 뺐다 | O'talk은 별개의 제품이다. 원본이 패키징 도구의 판을 올리면 파일 이름이 바뀌므로 같은 변경을 다시 적용한다 |
+| `i18n/i18n.ts` | 번역 묶음을 읽을 때 `brand/src/common/brandMessages.ts`의 `brandMessages`를 거치게 했다 | 번역 파일을 고치지 않고 제품명이 든 문구를 O'talk으로 보여 준다 |
+| `src/main/app/initialize.ts` | AppUserModelID와 시작할 때 등록하는 스킴을 `common/brandValues`에서 읽는다 | 식별자를 Mattermost와 나누고 `otalk` 스킴을 함께 등록한다 |
+| `src/main/app/utils.ts` | `getDeeplinkingURL`이 `brand/src/common/deepLink.ts`로 `otalk://` 링크를 `mattermost://`로 바꾼다 | 두 스킴의 링크를 같은 방식으로 처리한다 |
+| `src/main/ParseArgs.ts` | 명령줄 인자에서 두 스킴의 링크를 찾고 `otalk://`을 `mattermost://`로 바꾼다 | 위와 같다 |
+| `src/main/utils.ts` | User-Agent에서 지울 토큰을 `brand/src/common/userAgent.ts`로 판별하고, 권한 초기화 명령의 앱 식별자를 `common/brandValues`에서 읽는다 | 앱 이름이 든 토큰을 지워 User-Agent의 모양을 원본과 같게 한다. `Mattermost/<버전>` 토큰을 붙이는 줄은 고치지 않았다 |
+| `src/main/AutoLauncher.ts` | 자동 실행 항목의 이름을 `common/brandValues`의 파일 이름으로 바꿨다 | 실행 중의 앱 이름에는 아포스트로피가 있다 |
+| `src/main/updateNotifier.ts` | 내려받을 설치 파일 이름의 접두사를 `common/brandValues`의 패키지 이름으로 바꿨다 | 산출물 파일 이름과 맞춘다 |
+| `src/main/notifications/dnd-windows.ts` | 방해 금지 확인에 넘기는 앱 식별자를 `common/brandValues`에서 읽는다 | 식별자를 Mattermost와 나눈다 |
+| `src/common/constants.ts` | 연결 확인 주소와 기본 링크 여섯 개를 `./brandValues`에서 읽는다 | Mattermost 소유의 주소로 요청과 링크가 가지 않게 한다 |
+| `src/common/config/buildConfig.ts` | 업데이트 설정과 주소, 자동으로 허용하는 스킴을 `../brandValues`에서 읽는다 | 업데이트 확인을 끄고 `otalk` 스킴을 허용한다. 이 파일은 단독으로 컴파일되므로 사본을 상대 경로로 가져온다 |
+| `src/common/config/policyConfigLoader.ts` | 정책 레지스트리 경로를 `common/brandValues`에서 읽는다 | Mattermost의 정책 키를 읽지 않는다 |
+| `src/app/serverHub.ts` | 서버의 사이트 이름이 기본값인지를 `brand/src/common/serverName.ts`로 판별한다 | OKR Best 서버의 기본 사이트 이름 `O'talk`도 기본값으로 본다 |
+| `src/common/config/policyConfigLoader.test.js` | 기대하는 정책 경로를 `common/brandValues`에서 읽고, 다른 정책 키를 읽지 않는다는 테스트를 더했다 | 값이 바뀌어 실패하는 원본 테스트다 |
+| `src/app/menus/appMenu/help.test.js` | 기대하는 문제 신고 주소를 `common/constants`에서 읽는다 | 위와 같다 |
+| `e2e/specs/server_management/popout_windows.test.ts` | 창 제목의 기대값을 `brand/brand.json`의 표시 이름으로 바꿨다 | 위와 같다 |
+| `e2e/specs/menu_bar/help_menu.test.ts` | 도움말 주소의 기대 호스트를 `brand/brand.json`에서 읽는다 | 위와 같다 |
+| `e2e/specs/policy/policy.test.ts` | 테스트가 쓰는 정책 레지스트리 경로를 `brand/brand.json`에서 읽는다 | 위와 같다 |
 
-포크가 새로 만든 파일(`CLAUDE.md`, `.github/workflows/workflow-check.yml`, `.specify/`, `spec-docs/`, `specs/`, 에이전트의 `speckit-*`)은 원본에 없으므로 이 표에 넣지 않는다.
+포크가 새로 만든 파일(`CLAUDE.md`, `.github/workflows/workflow-check.yml`, `.specify/`, `spec-docs/`, `specs/`, 에이전트의 `speckit-*`, `brand/`, `src/common/brandValues.ts`)은 원본에 없으므로 이 표에 넣지 않는다.
 원본이 같은 경로에 파일을 추가하면 그때 표로 옮긴다. 제품 이름·브랜드·서명 값처럼 포크 고유 변경으로 원본 파일을 고치면 같은 작업에서 이 표와
 `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`를 함께 갱신한다.
+
+브랜드 때문에 고친 파일은 `brand/connection-points.json`에도 같은 목록으로 있고, 배포물에 싣는 변경 고지 파일 `brand/UPSTREAM-CHANGES.md`에도 있다.
+세 곳의 목록과 보호 경로가 어긋나면 `brand/src/audit/upstreamChanges.test.ts`가 실패한다. 원본 파일을 새로 고치면 네 곳을 함께 고친다.
 
 ## 표준을 다시 적용한다
 

@@ -11,9 +11,12 @@ const exec = promisify(execOriginal);
 import type {BrowserWindow} from 'electron';
 import {app, shell} from 'electron';
 
+import brandValues from 'common/brandValues';
 import {MAILTO_PREFIX} from 'common/constants';
 import {Logger} from 'common/log';
 import {TAB_BAR_HEIGHT} from 'common/utils/constants';
+
+import {isProductToken} from '../../brand/src/common/userAgent';
 
 const log = new Logger('Utils');
 
@@ -79,7 +82,7 @@ export function composeUserAgent(browserMode?: boolean) {
     const baseUserAgent = app.userAgentFallback.split(' ');
 
     // filter out the Mattermost tag that gets added earlier on
-    const filteredUserAgent = baseUserAgent.filter((ua) => !ua.startsWith('Mattermost'));
+    const filteredUserAgent = baseUserAgent.filter((ua) => !isProductToken(ua));
 
     if (browserMode) {
         return filteredUserAgent.join(' ');
@@ -129,7 +132,7 @@ export function resetScreensharePermissionsMacOS() {
     if (process.platform !== 'darwin') {
         return Promise.resolve();
     }
-    return exec('tccutil reset ScreenCapture Mattermost.Desktop',
+    return exec(`tccutil reset ScreenCapture ${brandValues.appId}`,
         {timeout: 1000});
 }
 

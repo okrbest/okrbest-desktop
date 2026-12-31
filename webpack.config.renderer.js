@@ -8,6 +8,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const {merge} = require('webpack-merge');
 
+const {applyBrand} = require('./brand/src/packaging/webpackRenderer');
 const base = require('./webpack.config.base');
 
 module.exports = merge(base, {
@@ -192,3 +193,5 @@ module.exports = merge(base, {
     },
     target: 'web',
 });
+
+module.exports = applyBrand(module.exports);

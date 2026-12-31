@@ -178,6 +178,71 @@
                     ]
                 ]
             }
+        },
+        {
+            "files": [
+                "brand/**/*.js",
+                "brand/**/*.ts",
+                "brand/**/*.tsx",
+                "brand/**/*.mjs",
+                "src/common/brandValues.ts"
+            ],
+            "rules": {
+                "header/header": [
+                    2,
+                    "line",
+                    [
+                        " Copyright (c) 2026-present OKR Best Inc. All Rights Reserved.",
+                        " See LICENSE.txt for license information."
+                    ]
+                ]
+            }
+        },
+        {
+            "files": [
+                "brand/src/**/*.test.js",
+                "brand/src/**/*.test.ts"
+            ],
+            "env": {
+                "jest": true
+            },
+            "rules": {
+                "no-unused-expressions": 0,
+                "func-names": 0,
+                "global-require": 0,
+                "new-cap": 0,
+                "prefer-arrow-callback": 0,
+                "no-import-assign": 0,
+                "no-only-tests/no-only-tests": 1,
+                "import/no-commonjs": 0,
+                "import/no-unresolved": 0,
+                "import/order": 0,
+                "import/no-duplicates": 0,
+                "no-empty-pattern": 0,
+                "no-await-in-loop": 0
+            }
+        },
+        {
+            "files": [
+                "brand/src/packaging/**/*.js"
+            ],
+            "rules": {
+                "import/no-commonjs": 0,
+                "no-console": 0,
+                "no-template-curly-in-string": 0
+            }
+        },
+        {
+            "files": [
+                "brand/tools/**/*.mjs"
+            ],
+            "rules": {
+                "no-console": 0,
+                "no-await-in-loop": 0,
+                "import/order": 0,
+                "import/no-duplicates": 0,
+                "import/no-unresolved": 0
+            }
         }
     ]
 }

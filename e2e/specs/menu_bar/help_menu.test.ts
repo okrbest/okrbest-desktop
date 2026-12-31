@@ -1,6 +1,7 @@
 // Copyright (c) 2016-present Mattermost, Inc. All Rights Reserved.
 // See LICENSE.txt for license information.
 
+import brand from '../../../brand/brand.json';
 import {test, expect} from '../../fixtures/index';
 import {waitForAppReady} from '../../helpers/appReadiness';
 import {clickApplicationMenuItem} from '../../helpers/menu';
@@ -144,7 +145,7 @@ test.describe('menu_bar/help_menu', () => {
             });
 
             expect(helpMenuItem.label, 'Help menu must expose a User Guide item').toContain('User Guide');
-            expect(helpMenuItem.helpLink, 'Config.helpLink must be set').toContain('docs.mattermost.com');
+            expect(helpMenuItem.helpLink, 'Config.helpLink must be set').toContain(new URL(brand.urls.help).host);
 
             await stubShellOpenExternal(electronApp);
             try {

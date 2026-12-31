@@ -23,6 +23,8 @@ import {ServerInfo} from 'main/server/serverInfo';
 import type {RemoteInfo} from 'types/server';
 import type {Boundaries} from 'types/utils';
 
+import {normalizeDeepLink} from '../../../brand/src/common/deepLink';
+
 const log = new Logger('App.Utils');
 
 export function openDeepLink(deeplinkingUrl: string) {
@@ -47,7 +49,7 @@ export function updateSpellCheckerLocales() {
 export function getDeeplinkingURL(args: string[]) {
     if (Array.isArray(args) && args.length) {
     // deeplink urls should always be the last argument, but may not be the first (i.e. Windows with the app already running)
-        const url = args[args.length - 1];
+        const url = normalizeDeepLink(args[args.length - 1]);
         const protocol = isDev ? 'mattermost-dev' : MATTERMOST_PROTOCOL;
         if (url && protocol && url.startsWith(protocol) && isValidURI(url)) {
             return url;

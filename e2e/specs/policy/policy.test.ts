@@ -7,6 +7,7 @@ import * as path from 'path';
 
 import {_electron as electron} from 'playwright';
 
+import brand from '../../../brand/brand.json';
 import {test, expect} from '../../fixtures/index';
 import {waitForAppReady} from '../../helpers/appReadiness';
 import {appDir, demoConfig, electronBinaryPath, exampleURL, mattermostURL, writeConfigFile} from '../../helpers/config';
@@ -15,8 +16,8 @@ import {buildServerMap} from '../../helpers/serverMap';
 
 const isSupported = (process.platform === 'win32' || process.platform === 'darwin') && process.env.RUN_POLICY_E2E === 'true';
 
-const WIN_REG_PATH_HKCU = 'HKCU:\\SOFTWARE\\Policies\\Mattermost';
-const WIN_REG_PATH_HKLM = 'HKLM:\\SOFTWARE\\Policies\\Mattermost';
+const WIN_REG_PATH_HKCU = `HKCU:\\${brand.windows.policyRegistryPath}`;
+const WIN_REG_PATH_HKLM = `HKLM:\\${brand.windows.policyRegistryPath}`;
 const WIN_REG_SERVER_LIST_PATH = `${WIN_REG_PATH_HKCU}\\DefaultServerList`;
 const APP_ID = 'com.github.Electron';
 

@@ -5,6 +5,7 @@ import * as fs from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 
+import brand from '../../../brand/brand.json';
 import {test, expect} from '../../fixtures/index';
 import {demoMattermostConfig} from '../../helpers/config';
 import {launchDirectTestApp} from '../../helpers/directLaunch';
@@ -142,8 +143,8 @@ test.describe('server_management/popout_windows', () => {
             const mainWindowTitle = await mainWindow.title();
             const popoutWindowTitle = await popoutWindow.title();
 
-            expect(mainWindowTitle).toContain('Mattermost');
-            expect(popoutWindowTitle).toContain('Mattermost');
+            expect(mainWindowTitle).toContain(brand.displayName);
+            expect(popoutWindowTitle).toContain(brand.displayName);
         });
 
         test('MM-T4411_2 should maintain separate navigation state in popout window', {tag: ['@P2', '@all']}, async () => {

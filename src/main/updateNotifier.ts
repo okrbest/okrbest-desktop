@@ -8,6 +8,7 @@ import electronIsDev from 'electron-is-dev';
 import semver from 'semver';
 
 import MessageModal from 'app/mainWindow/modals/messageModal';
+import brandValues from 'common/brandValues';
 import {
     UPDATE_AVAILABLE,
     CHECK_FOR_UPDATES,
@@ -233,7 +234,7 @@ export class UpdateNotifier {
     };
 
     private getDownloadURL = (version: string, platformName: string, fileExt: string, archName: string): string => {
-        return `mattermost-desktop-${version}-${platformName}-${archName}.${fileExt}`;
+        return `${brandValues.packageName}-${version}-${platformName}-${archName}.${fileExt}`;
     };
 
     private skipVersion = (): void => {

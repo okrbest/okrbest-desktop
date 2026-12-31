@@ -33,6 +33,8 @@ import vi from './vi.json';
 import zhCN from './zh-CN.json';
 import zhTW from './zh-TW.json';
 
+import {brandMessages} from '../brand/src/common/brandMessages';
+
 export type Language = LanguageInfo & {
     url: Record<string, string>;
 };
@@ -83,5 +85,5 @@ const catalogs: Record<string, Record<string, CatalogEntry>> = {
 };
 
 export const languages: Record<string, Language> = Object.fromEntries(
-    Object.values(languageInfo).map((info) => [info.value, {...info, url: toMessages(catalogs[info.value])}]),
+    Object.values(languageInfo).map((info) => [info.value, {...info, url: brandMessages(info.value, toMessages(catalogs[info.value]), toMessages(en))}]),
 );

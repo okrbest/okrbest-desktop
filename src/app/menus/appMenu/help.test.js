@@ -4,6 +4,7 @@
 import {shell, clipboard} from 'electron';
 
 import Config from 'common/config';
+import {DEFAULT_EE_REPORT_PROBLEM_LINK, DEFAULT_TE_REPORT_PROBLEM_LINK} from 'common/constants';
 import ServerManager from 'common/servers/serverManager';
 import Diagnostics from 'main/diagnostics';
 import {localizeMessage} from 'main/i18nManager';
@@ -291,7 +292,7 @@ describe('app/menus/appMenu/help', () => {
             const menu = createHelpMenu();
             const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             reportProblemItem.click();
-            expect(shell.openExternal).toHaveBeenCalledWith('https://support.mattermost.com/hc/en-us/requests/new');
+            expect(shell.openExternal).toHaveBeenCalledWith(DEFAULT_EE_REPORT_PROBLEM_LINK);
         });
 
         it('should use default report problem link for team edition', () => {
@@ -307,7 +308,7 @@ describe('app/menus/appMenu/help', () => {
             const menu = createHelpMenu();
             const reportProblemItem = menu.submenu.find((item) => item.label === 'Report a Problem');
             reportProblemItem.click();
-            expect(shell.openExternal).toHaveBeenCalledWith('https://mattermost.com/pl/report-a-bug');
+            expect(shell.openExternal).toHaveBeenCalledWith(DEFAULT_TE_REPORT_PROBLEM_LINK);
         });
 
         describe('should only show report problem link if the link is a valid http or https URL', () => {

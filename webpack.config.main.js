@@ -5,6 +5,7 @@
 const CopyPlugin = require('copy-webpack-plugin');
 const {merge} = require('webpack-merge');
 
+const {applyBrand} = require('./brand/src/packaging/webpackMain');
 const base = require('./webpack.config.base');
 
 module.exports = merge(base, {
@@ -41,3 +42,5 @@ module.exports = merge(base, {
     },
     target: 'electron-main',
 });
+
+module.exports = applyBrand(module.exports);

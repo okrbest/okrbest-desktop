@@ -40,6 +40,8 @@ import type {Server, UniqueServer} from 'types/config';
 import type {Permissions, UniqueServerWithPermissions} from 'types/permissions';
 import type {ErrorReason, ServerTestResult, URLValidationResult} from 'types/server';
 
+import {isDefaultSiteName} from '../../brand/src/common/serverName';
+
 const log = new Logger('App', 'ServerHub');
 
 export class ServerHub {
@@ -398,7 +400,7 @@ export class ServerHub {
             };
         }
 
-        const remoteServerName = remoteInfo.siteName === 'Mattermost' ? remoteURL.host.split('.')[0] : remoteInfo.siteName;
+        const remoteServerName = isDefaultSiteName(remoteInfo.siteName) ? remoteURL.host.split('.')[0] : remoteInfo.siteName;
 
         // If we were only able to connect via HTTP, warn the user that the connection is not secure
         if (remoteURL.protocol === 'http:') {
