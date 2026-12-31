@@ -1,6 +1,7 @@
 # O'talk 리브랜딩 전략
 
-- 상태: 승인됨(2026-12-31, 프로젝트 담당자). 다음 단계는 `002-otalk-rebrand`의 명세 작성이다
+- 상태: 승인됨(2026-12-31, 프로젝트 담당자). 같은 날 계획 단계의 조사 결과로 6절, 7절, 15절을 고쳤고 담당자가 승인했다(17절).
+  단계 1의 명세와 계획, 과제는 `specs/002-otalk-rebrand/`에 있다
 - 작성일: 2026-12-31
 - 작업 브랜치: `002-otalk-rebrand`
 - 기준 커밋: `f4d1245a` (`master`, 원본 `79e97729` 위에 워크플로 도입 커밋 1개)
@@ -126,50 +127,59 @@ Mattermost 공식 데스크톱 앱과 완전히 별개인 앱으로 배포한다
 
 ```text
 brand/
-├── brand.ts                 이름, 식별자, URL, 유지할 서버 약속을 담는 유일한 정의
+├── brand.json               이름, 식별자, URL, 유지할 서버 약속을 담는 유일한 정의
+├── messages/                치환만으로 문법이 맞지 않는 문구를 통째로 바꿀 때 쓰는 문구(7절)
 ├── assets/
 │   ├── source/              Figma에서 받은 원본(마크 SVG, 전체 PNG)과 받은 날짜·node 기록
 │   └── ...                  src/assets와 같은 경로 구조로 둔 생성 결과
 ├── policy/                  Windows 정책 템플릿(otalk.admx, otalk.adml)과 macOS MDM 예시
-├── (변경 고지 파일)          고친 원본 파일의 목록과 변경 요지. 설치 패키지에 함께 넣는다(9절)
-├── scripts/                 아이콘 생성, 브랜드 점검
+├── UPSTREAM-CHANGES.md      고친 원본 파일의 목록과 변경 요지. 설치 패키지에 함께 넣는다(9절)
+├── src/                     앱에 들어가는 코드(시작 시 이름 설정, 문구 처리, 빌드 설정을 감싸는 함수)와 브랜드 점검
+├── tools/                   아이콘 생성 도구
 └── README.md                값을 바꾸는 방법, 아이콘을 다시 만드는 방법
 ```
 
-원본 파일에는 아래 연결 지점만 둔다. 조사로 확인한 지점이며, 계획 단계에서 전수 확인한다.
+원본 파일에는 아래 연결 지점만 둔다. 계획 단계에서 전수 확인한 결과이며, 근거와 줄 번호는 `specs/002-otalk-rebrand/research.md`의 R9에 있다.
+`src/`의 파일은 값을 `brand/brand.json`의 사본인 `src/common/brandValues.ts`로 읽는다. 빌드 설정 검사가 `src/` 밖의 파일을 가져올 수 없기 때문이다(같은 문서의 R13).
 
 | 원본 파일 | 연결하는 내용 |
 |---|---|
-| `electron-builder.ts` | `package.json` 값의 주입(`name`, `productName`, `description`, `author`, `desktopName`, `homepage`), 앱 식별자, 프로토콜, Linux 앱 ID와 실행 파일 이름, MSI upgradeCode, 아이콘 경로, 정책 템플릿을 `brand/policy`에서 가져오는 경로 |
-| `webpack.config.main.js` | `src/assets`를 복사한 뒤 `brand/assets`를 같은 위치에 덮어쓰는 복사 규칙 |
-| `webpack.config.renderer.js` | 내부 화면 16개의 HTML 제목 |
+| `electron-builder.ts` | 내보내는 설정을 `brand/`의 함수로 감싼다. 그 함수가 `package.json` 값의 주입(`name`, `productName`, `description`, `author`, `desktopName`, `homepage`), 앱 식별자, 프로토콜, Linux 앱 ID와 실행 파일 이름, 표시 이름 항목, MSI upgradeCode, 아이콘 경로, 정책 템플릿과 변경 고지 파일의 경로를 정한다 |
+| `webpack.config.main.js` | 내보내는 설정을 감싼다. 시작 시 이름을 설정하는 모듈을 진입점의 맨 앞에 두고, `src/assets`를 복사한 뒤 `brand/assets`를 같은 위치에 덮어쓴다 |
+| `webpack.config.renderer.js` | 내보내는 설정을 감싼다. 내부 화면 16개의 HTML 제목을 바꾸고, 화면 안의 로고 컴포넌트를 바꿔 끼운다 |
 | `scripts/afterpack.js` | Electron fuses를 설정할 실행 파일 이름 |
-| `src/main/app/initialize.ts` | 표시 이름과 사용자 데이터 경로의 설정, AppUserModelID |
+| `src/main/app/initialize.ts` | AppUserModelID, 두 URL 스킴의 등록 |
 | `src/main/notifications/dnd-windows.ts` | AppUserModelID |
+| `src/main/AutoLauncher.ts` | 자동 실행 항목의 이름(파일 이름을 쓴다) |
 | `src/common/config/policyConfigLoader.ts` | Windows 정책 레지스트리 경로 |
 | `src/main/utils.ts` | macOS 권한 초기화 명령의 bundle ID, User-Agent 조립(8절의 약속을 지키는 범위에서만 고친다) |
+| `src/main/ParseArgs.ts`, `src/main/app/utils.ts` | 들어온 `otalk://` 링크를 `mattermost://`와 같은 방식으로 처리한다 |
 | `src/common/config/buildConfig.ts`, `src/common/constants.ts` | 업데이트·도움말·문제 신고·연결 확인의 URL(16절) |
 | `src/main/updateNotifier.ts` | 설치 파일 이름의 조립(`mattermost-desktop-` 접두사) |
-| 제품명이 직접 적힌 메시지 정의 12곳 | `{appName}` 사용으로 전환 |
-| 번역 카탈로그를 읽는 코드 | 영어·한국어 외 로캘에서 제품명을 바꾸는 처리(7절) |
-| `patches/app-builder-lib+26.6.0.patch` | MSI 템플릿의 실행 파일 이름과 안내 문구 |
-| `scripts/linux_dev_setup.js`, `src/assets/linux/create_desktop_file.sh` | desktop 파일의 이름과 `StartupWMClass` |
+| `src/app/serverHub.ts` | 서버의 기본 사이트 이름 판별에 `O'talk`을 더한다(15절) |
+| `i18n/i18n.ts` | 번역이 앱으로 들어오는 지점에서 제품명을 바꾸는 처리(7절) |
+| `patches/app-builder-lib+26.6.0.patch` | MSI 템플릿의 실행 파일 이름과 안내 문구, 표시 이름. Mattermost의 예전 설치본을 찾는 부분을 뺀다 |
 | `.eslintrc.json` | `brand/`에만 적용하는 헤더 규칙(9절) |
 
-`package.json`과 `src/assets`의 원본 파일, 영어·한국어 외 로캘 카탈로그는 고치지 않는다.
+`package.json`과 `src/assets`의 원본 파일, 번역 카탈로그(영어와 한국어를 포함한다), 코드의 메시지 정의는 고치지 않는다.
 원본의 정책 템플릿(`resources/windows/gpo/mattermost.admx`, `en-US/mattermost.adml`, `resources/mac/mdm/`)도 그대로 두고,
 이름과 키를 바꾼 사본을 `brand/policy`에 만들어 빌드가 그쪽을 싣게 한다.
-처음 설명할 때는 연결 지점을 6~8개 파일로 추정했지만, 조사와 검토를 거친 결과 위 표의 약 15개 파일(메시지 정의 제외)이다.
+`src/assets/linux/create_desktop_file.sh`와 `README.md`도 고치지 않고 브랜드용 사본을 `brand/assets/linux/`에 둔다. 개발용인 `scripts/linux_dev_setup.js`는 배포물에 들어가지 않으므로 고치지 않는다.
+처음 설명할 때는 연결 지점을 6~8개 파일로, 설계를 쓸 때는 약 15개로 추정했다. 계획 단계의 전수 조사 결과는 위 표의 원본 파일 18개이며, 값이 바뀌어 함께 고치는 원본 테스트가 5개 더 있다.
 
 ## 7. 문구와 로캘
 
-- 제품명이 직접 적힌 영어 문구 12개는 코드의 메시지 정의에서 `{appName}`을 쓰도록 바꾸고 `npm run i18n-extract`로 `i18n/en.json`을 다시 만든다.
+- 영어와 한국어를 포함한 모든 번역 카탈로그와 코드의 메시지 정의는 고치지 않는다. 번역이 앱으로 들어오는 한 지점(`i18n/i18n.ts`)에서 제품명을 바꾼다.
+  처음에는 영어 문구 12개를 코드에서 `{appName}`으로 바꾸고 한국어 파일의 8개 키를 직접 고치기로 했지만, 계획 단계의 조사 결과로 방법을 바꿨고 담당자가 승인했다(2026-12-31).
+  번역문이 있으면 코드의 영어 문구보다 번역문이 먼저 쓰이므로 코드만 고쳐서는 다른 로캘이 바뀌지 않고, 고쳐야 하는 원본 파일도 8개 늘어나기 때문이다.
+- 방법은 키 허용 목록과 문자열 치환이다. 허용 목록의 키(제품명이 직접 적힌 12개)에서만 번역문 안의 `Mattermost`를 표시 이름으로 바꾸고, 다른 키는 건드리지 않는다.
   "Mattermost server"처럼 서버 제품을 가리키는 표현도 모바일의 기준(제품·서비스를 가리키면 O'talk)에 따라 바꾼다.
-- 한국어(`i18n/ko.json`)는 포크가 직접 관리한다. 제품명이 들어간 8개 키를 같은 작업에서 고친다.
-- 그 밖의 로캘 카탈로그(제품명이 들어간 항목 합계 331개)는 파일을 고치지 않는다. 카탈로그를 읽을 때 해당 12개 키에 한해 제품명을 표시 이름으로 바꾼다.
-  원본의 번역 파이프라인이 이 파일들을 다시 쓰더라도 충돌하지 않는다.
-  방법은 키 허용 목록과 문자열 치환이다. 허용 목록의 키에서만 번역문 안의 `Mattermost`를 표시 이름으로 바꾸고, 다른 키는 건드리지 않는다.
-  기존 번역문이 제품명을 변형하지 않고 그대로 적고 있으므로 치환한 뒤의 문법은 원래 번역과 같다. 접미사를 붙여 쓰는 언어에서 어색한 결과가 나오면 그 로캘의 키를 허용 목록에서 빼고 영어 문구가 나오게 한다.
+- 치환만으로 문법이 맞지 않는 문구는 `brand/messages/<로캘>.json`에 그 로캘의 문구를 두어 통째로 바꾼다. 영어의 "a Mattermost developer"가 그 예다("an O'talk developer").
+  허용 목록의 키가 어떤 로캘에 없으면 영어 문구를 같은 방식으로 처리해서 채운다.
+- 그 밖의 로캘(제품명이 들어간 항목 합계 331개)의 번역문은 제품명을 변형하지 않고 그대로 적고 있으므로 치환한 뒤의 문법이 원래 번역과 같다.
+  접미사를 붙여 쓰는 언어에서 어색한 결과가 나오면 그 로캘의 문구를 `brand/messages/`에 두거나 영어 문구가 나오게 한다.
+- 원본의 번역 파이프라인이 카탈로그를 다시 쓰더라도 충돌하지 않는다. 원본이 제품명을 직접 적은 문구를 새로 추가하면 브랜드 점검이 그 키를 알려 주고, 허용 목록에 키를 더하는 것으로 끝난다.
+  번역 파일에는 Mattermost로 적혀 있고 화면에는 O'talk으로 보이게 되므로, 이 차이를 `brand/README.md`에 설명한다.
 - "Mattermost Academy" 메뉴는 Mattermost의 교육 사이트로 가므로 숨긴다. 도움말·문제 신고·변경 기록 링크는 OKR Best의 전용 주소가 정해질 때까지 `https://okr.best`로 보낸다.
   지금 쓰는 주소와 구축할 주소는 16절에 정리했다.
 
@@ -187,7 +197,7 @@ brand/
 - `otalk://` 스킴은 지금 함께 등록해 둔다. 서버가 나중에 `otalk://` 링크를 만들도록 바뀌어도 앱을 다시 배포하지 않아도 된다.
 - Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 `mattermost://` 링크를 어느 앱이 여는지 운영체제가 정한다. 모바일과 같은 위험이며 받아들인다.
   서버의 링크 생성, 모바일, 데스크톱을 함께 `otalk://`으로 옮기는 일은 서버 저장소의 작업과 묶어 뒤 단계에서 한다.
-- 유지하는 값은 `brand/brand.ts`에 "유지" 항목으로 적고 테스트로 고정한다. 원본을 받다가 실수로 바뀌면 테스트가 실패해야 한다.
+- 유지하는 값은 `brand/brand.json`에 "유지" 항목으로 적고 테스트로 고정한다. 원본을 받다가 실수로 바뀌면 테스트가 실패해야 한다.
 
 ## 9. 라이선스와 저작권 표기
 
@@ -256,9 +266,9 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 ## 13. 원본 동기화에 미치는 영향
 
 - 6절의 연결 지점 파일을 운영 문서의 "수정한 원본 소유 파일" 표에 적는다. `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`는
-  `electron-builder.ts`, `buildConfig.ts`, `scripts/afterpack.js`, `.eslintrc.json`을 이미 포함한다. 빠져 있는 `webpack.config.*.js`, `patches/`,
-  `scripts/linux_dev_setup.js`, `src/main`과 `src/common`의 연결 지점 파일을 더한다.
-- 원본이 제품명을 직접 적은 문구를 새로 추가하면 브랜드 점검이 실패한다. 동기화 세션의 품질 게이트에서 발견하고 `{appName}`으로 맞춘다.
+  `electron-builder.ts`, `buildConfig.ts`, `scripts/afterpack.js`, `.eslintrc.json`, `i18n/`을 이미 포함한다. 빠져 있는 `webpack.config.*.js`, `patches/`,
+  `src/main`과 `src/common`, `src/app`의 연결 지점 파일을 더한다.
+- 원본이 제품명을 직접 적은 문구를 새로 추가하면 브랜드 점검이 실패한다. 동기화 세션의 품질 게이트에서 발견하고 그 키를 브랜드 문구의 허용 목록에 더한다.
 - 원본이 `src/assets`에 새 아이콘 파일을 추가하면 `brand/assets`에 대응 파일이 없어 원본 그림이 그대로 나온다. 브랜드 점검이 두 디렉터리의 파일 목록을 비교한다.
 
 ## 14. 위험
@@ -267,7 +277,7 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 |---|---|
 | 표시 이름과 파일 이름의 분리가 운영체제마다 다르게 동작한다 | 단계 1의 초반에 세 운영체제의 산출물로 먼저 확인하고, 안 되는 표면은 `Otalk`으로 두고 기록한다 |
 | 연결 지점이 조사한 것보다 많다 | 계획 단계에서 전수 조사하고, 12절의 브랜드 점검으로 누락을 찾는다 |
-| 로캘 치환이 일부 언어에서 문법에 맞지 않는다 | 대상이 12개 키뿐이다. 영어와 한국어는 직접 관리하므로 영향이 없다 |
+| 로캘 치환이 일부 언어에서 문법에 맞지 않는다 | 대상이 12개 키뿐이다. 맞지 않는 문구는 `brand/messages/`에 그 로캘의 문구를 두어 통째로 바꾼다. 영어의 관사 한 곳이 그 예이며, 한국어는 조사가 그대로 맞는다 |
 | 두 앱이 `mattermost://`를 함께 등록한다 | 받아들이고 기록한다. 서버와 함께 `otalk://`으로 옮길 때 해결한다 |
 | 외부 계정 준비가 늦어진다 | 단계 1은 계정 없이 끝낼 수 있게 범위를 나눴다 |
 
@@ -276,12 +286,13 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 담당자가 정한 것은 방식 2, 표시 이름과 파일 이름의 분리, 설치 식별자의 변경, Mattermost와 별개인 배포다.
 명세를 쓰면서 담당자가 더 정한 것은 변경 고지를 포크 소유 파일 하나에 모으는 방식(9절), 연결 확인용 주소 `team.okrbest.com`(U7),
 모바일 앱의 스토어 등록과 같은 연락 메일 주소 `team@okr.best`(U9)다.
+계획을 쓴 뒤 담당자가 승인한 것은 문구를 번역 파일에서 고치지 않고 한 지점에서 처리하는 방식(4번)과, `O'talk`도 서버의 기본 사이트 이름으로 보는 것(12번)이다.
 아래는 설계를 쓰면서 내가 정한 값이며, 승인할 때 함께 확인이 필요하다.
 
 1. 앱 식별자 `com.okrbest.otalk.desktop`, 패키지 이름 `otalk-desktop`, 정책 레지스트리 키 `Otalk`.
 2. `otalk://`을 지금 함께 등록하고 `mattermost://`을 유지한다.
 3. 원본 소스의 저작권 헤더를 바꾸지 않고, `brand/`의 새 파일에만 OKR Best Inc 헤더를 쓴다. 이전 시도의 결정(모든 소스에 줄 추가)과 다르다.
-4. 영어와 한국어는 직접 고치고, 그 밖의 로캘은 파일을 고치지 않고 읽을 때 제품명을 바꾼다.
+4. 영어와 한국어를 포함한 모든 로캘의 번역 파일을 고치지 않고, 읽을 때 제품명을 바꾼다. 처음에는 영어와 한국어를 직접 고치기로 했다가 계획 단계에서 바꿨다(7절).
 5. Academy 메뉴를 숨기고, 도움말 계열 링크를 `https://okr.best`로 보낸다.
 6. 단계 1에서 업데이트 확인과 오류 보고를 끈다.
 7. Figma에 없는 아이콘 변형을 스크립트로 만든다.
@@ -289,6 +300,7 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 9. "Mattermost server"처럼 서버 제품을 가리키는 문구 12개를 모두 O'talk으로 바꾼다.
 10. 빌드 대상을 원본의 목록 그대로 둔다. 단계 1에서 직접 설치해 확인하는 대상은 운영체제마다 하나다.
 11. 정책은 새 이름공간(`SOFTWARE\Policies\Otalk`, 새 MDM 도메인)만 읽고 Mattermost의 정책 키는 읽지 않는다.
+12. 서버가 알려 준 사이트 이름이 OKR Best 서버의 기본값 `O'talk`이면, 원본이 `Mattermost`를 다루는 것과 같이 서버 이름을 호스트 이름에서 만든다. 계획 단계의 조사에서 더한 항목이다.
 
 ## 16. 외부 주소 목록
 
@@ -376,3 +388,9 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 앱 식별자가 적힌 네 번째 파일(`src/main/utils.ts`), `scripts/afterpack.js`의 실행 파일 이름, `webpack.config.renderer.js`의 HTML 제목,
 `package.json`에서 주입해야 하는 필드 목록, 원본 정책 템플릿의 경로, 이미 보호 경로에 들어 있는 파일이다.
 `src/common/utils/`에 `mattermost.com` 참조가 있다는 지적은 확인되지 않았다. 그 디렉터리에는 서버와의 약속인 플러그인 ID만 있다.
+
+같은 날 계획 단계(`specs/002-otalk-rebrand/research.md`)의 조사 결과로 다음을 고쳤고, 담당자가 승인했다.
+
+- 6절: 브랜드 정의의 형식을 `brand.json`으로, 연결 지점의 표를 전수 조사 결과(원본 파일 18개)로 바꿨다. `src/`의 파일이 값을 읽는 사본과 빌드 설정을 감싸는 방식을 더했다.
+- 7절과 15절 4번: 영어와 한국어의 번역 파일을 직접 고치는 방식에서, 모든 로캘을 한 지점에서 처리하는 방식으로 바꿨다.
+- 15절 12번: 서버의 기본 사이트 이름에 `O'talk`을 더했다.

@@ -374,5 +374,5 @@ Environment and server setup can be found in .cursor/SETUP.md. GUI testing with 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan
-at specs/001-adopt-workflow/plan.md
+at specs/002-otalk-rebrand/plan.md
 <!-- SPECKIT END -->
