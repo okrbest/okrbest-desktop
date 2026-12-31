@@ -482,3 +482,17 @@ tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에
 | F3 | contradicts | LOW | Edge Cases(다른 언어의 문법), FR-015 | 헝가리어의 아홉 문구를 영어로 돌리지 않고 정관사를 고친 문구로 두었다(결정 기록의 T090(M2)). 헝가리어 사용자의 검토가 없다 | T095 |
 
 남은 과제는 담당자의 승인이나 다른 환경이 필요한 것들이다: T029와 T085(push와 PR), T084(서버 계정), T086(Windows), T087과 T093(Mac), T094(`flatpak` 도구), T095(헝가리어 검토), T092(브랜치 마무리).
+
+## 브랜치 마무리 (T092)
+
+| 항목 | 내용 |
+|---|---|
+| 요청 | 담당자가 2027-01-01에 `master`로의 선형 병합과 작업 브랜치의 정리를 요청했다 |
+| 방법 | `master`(`f4d1245a`)가 작업 브랜치의 조상이므로 `git merge --ff-only`로 반영한다. 병합 커밋을 만들지 않는다 |
+| 반영하는 커밋 | `master` 뒤의 커밋 8개다. 명세와 계획 2개(`3726686d`, `519b7093`), 구현 3개(`c7412d29`, `19509527`, `58befe7e`), 리뷰 반영 2개(`13a84f57`, `36f252a6`), 이 기록 1개 |
+| 반영 전의 검사 | 이 기록을 더한 작업 트리에서 `npm run check`가 종료 코드 0이다(115개 스위트 2527건). `master`는 같은 커밋을 가리키게 되므로 반영한 결과의 트리가 검사한 트리와 같다 |
+| 정리 | 반영한 뒤 worktree `.worktrees/002-otalk-rebrand-impl`과 작업 브랜치 `002-otalk-rebrand-impl`, `002-otalk-rebrand`, `001-adopt-workflow`를 지운다. 세 브랜치는 모두 `master`에 포함된다. `master-backup`(자체 커밋 15개, 원격에도 있다)과 `upstream-master`(원본 mirror)는 작업 브랜치가 아니어서 그대로 둔다 |
+| push | 하지 않는다. 반영한 뒤 `master`는 `origin/master`보다 커밋 9개 앞선다 |
+| 반영 시점의 미완료 과제 | T029, T084~T087, T093~T095. 모두 미검증 목록에 있다. 구현 규율은 과제가 남아 있으면 브랜치를 마무리하지 않도록 정한다. 이번에는 담당자가 반영을 직접 요청했고, 남은 과제는 승인이나 다른 환경이 필요한 확인이다 |
+| 남은 확인에 미치는 영향 | `.github/workflows/ci.yaml`은 PR에서만 실행된다. `master`를 push하는 것만으로는 Windows와 macOS의 빌드(T085)가 실행되지 않는다. 확인하려면 `origin/master`를 대상으로 하는 PR을 연다 |
+| 지워지는 빌드 산출물 | worktree의 `release/`에 있는 Linux 패키지(`deb`, `rpm`, `tar.gz`, `AppImage`)는 worktree와 함께 지워진다. `npm run build-prod` 뒤에 `npm run package:linux:arch-x64 -- deb rpm tar.gz appimage --x64 --publish=never`로 다시 만든다 |

@@ -432,7 +432,7 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 - [X] T091 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 명세와 구현을 비교한다. 남은 과제는 `specs/002-otalk-rebrand/tasks.md`에 더한다
   - 선행: T089, T090
   - 확인: 남은 과제가 있으면 구현, 리뷰, 검증으로 돌아간다
-- [ ] T092 `finishing-a-development-branch`로 브랜치를 마무리한다. 반영은 `--ff-only` 또는 rebase merge로만 하고, 병합과 push는 담당자가 정한다. 마무리의 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
+- [X] T092 `finishing-a-development-branch`로 브랜치를 마무리한다. 반영은 `--ff-only` 또는 rebase merge로만 하고, 병합과 push는 담당자가 정한다. 마무리의 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
   - 선행: T091
 
 ---
