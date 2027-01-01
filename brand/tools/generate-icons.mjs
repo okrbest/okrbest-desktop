@@ -37,16 +37,21 @@ if (!markPath) {
 // The mark inside the Figma symbol: 380 of 512, centered.
 const MARK_IN_ICON = source.markSize / source.iconSize;
 
-// macOS app icons sit on a rounded plate with a margin (Apple's 1024 grid: an
-// 824 plate with a 185.4 corner radius). Windows and Linux use the full square.
+// The app icon is the mark on a blue plate with round corners on every platform.
+// The corner radius is the one of Apple's 1024 grid (an 824 plate with a 185.4
+// radius), as a fraction of the side of the plate.
+const PLATE_CORNER = 185.4 / 824;
+
+// macOS app icons leave a margin around the plate, as that grid does.
+// Windows and Linux icons have no margin: the plate fills the image.
 const MAC_PLATE = 824 / 1024;
 const MAC_PLATE_RADIUS = 185.4 / 1024;
 
-// appicon_with_spacing_32.png: the square icon with a 3 pixel margin.
+// appicon_with_spacing_32.png: the plate with a 3 pixel margin.
 const SPACED_PLATE = 26 / 32;
 
 // thumbnails/mattermost.svg, the thumbnail of the app's own update in the downloads list:
-// the square icon with the 4 of 32 corner radius of the other thumbnails.
+// the plate with the 4 of 32 corner radius of the other thumbnails.
 const THUMBNAIL_RADIUS = 4 / 32;
 
 // Tray, menu bar and top bar icons: the mark alone with a 1/16 margin.
@@ -76,7 +81,9 @@ function centeredMark(side, size, fill, attributes) {
     return mark({x: offset, y: offset, size, fill, attributes});
 }
 
-function appIcon(side) {
+// The Figma symbol as it was exported: a full square. It is only drawn to check
+// the sources against each other. No generated file has this shape.
+function sourceIcon(side) {
     return svg(side, side,
         `<rect width="${side}" height="${side}" fill="${source.background}"/>` +
         centeredMark(side, side * MARK_IN_ICON, source.foreground));
@@ -124,11 +131,11 @@ function dmgBackground(width, height) {
 function draw(file, side) {
     switch (file.rule) {
     case 'app-icon':
-        return appIcon(side);
+        return appIconOnPlate(side, 1, PLATE_CORNER);
     case 'app-icon-macos':
         return appIconOnPlate(side, MAC_PLATE, MAC_PLATE_RADIUS);
     case 'app-icon-with-spacing':
-        return appIconOnPlate(side, SPACED_PLATE, 0);
+        return appIconOnPlate(side, SPACED_PLATE, SPACED_PLATE * PLATE_CORNER);
     case 'tray':
     case 'top-bar':
     case 'menu-template': {
@@ -268,7 +275,7 @@ async function checkSources() {
     if (reference.info.width !== side || reference.info.height !== side) {
         throw new Error(`${source.appIcon} is ${reference.info.width}x${reference.info.height}, expected ${side}x${side}`);
     }
-    const drawn = await toRgba(appIcon(side), side, side);
+    const drawn = await toRgba(sourceIcon(side), side, side);
 
     let total = 0;
     let far = 0;

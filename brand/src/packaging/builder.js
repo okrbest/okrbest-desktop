@@ -81,7 +81,7 @@ function assets(config) {
         linux: {
             ...config.linux,
 
-            // The square icon, not the macOS one with a margin.
+            // The icon whose plate fills the image, not the macOS one with a margin.
             icon: `${BRAND_ASSETS}/linux/app_icon.png`,
 
             // The desktop entry script, the icon and the README that ship next to the executable.

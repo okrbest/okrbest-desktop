@@ -98,6 +98,7 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 | 실패하는 테스트 | 뜻 | 할 일 |
 |---|---|---|
 | `src/audit/productName.test.ts` | 원본이 제품명을 직접 적은 문구를 더했다 | 키를 `brand.json`의 `messages.keys`에 더하고 사본을 다시 만든다. 이름을 남겨야 하는 문구면 `audit-allowlist.json`의 `retainedProductNameInMessages`에 이유와 함께 적는다 |
+| `src/audit/iconShape.test.ts` | 앱 아이콘의 판이 모서리가 각진 사각형이다 | `tools/generate-icons.mjs`의 모양 규칙을 확인하고 아이콘을 다시 만든다. 앱 아이콘은 모든 운영체제에서 모서리가 둥근 판 위의 마크다 |
 | `src/audit/assets.test.ts` | 원본이 `src/assets`에 파일을 더하거나 지웠다. 파일 목록은 Git이 추적하거나 무시하지 않는 파일로 만든다 | 브랜드가 드러나는 파일이면 `assets/manifest.json`에 더하고 아이콘을 다시 만든다. 아니면 `audit-allowlist.json`의 `assetExclusions`에 이유와 함께 적는다 |
 | `src/audit/identifiers.test.ts` | 브랜드 값이 정의 밖에 직접 적혔다 | `common/brandValues`에서 읽게 고친다 |
 | `src/audit/connectionPoints.test.ts` | 연결 지점의 표식이 사라졌다. 충돌을 해결하다가 원본 쪽을 택한 경우가 많다 | `connection-points.json`의 `summary`를 보고 연결을 다시 넣는다 |
