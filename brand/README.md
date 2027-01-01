@@ -14,10 +14,12 @@ O'talk의 브랜드 값과 자산, 코드를 모아 둔 포크 소유의 디렉�
 | `src/main/bootstrap.ts` | 메인 번들의 첫 모듈이다. 사용자 데이터 경로를 고정한 뒤 앱 이름을 표시 이름으로 바꾸고, 기본 User-Agent의 앱 이름 토큰을 `Mattermost/<버전>`으로 바꾼다 |
 | `src/common/` | 값 읽기(`brand.ts`), 문구 처리, 딥링크와 앱의 스킴 판별, User-Agent 토큰, 기본 사이트 이름의 판별 |
 | `src/renderer/` | 원본의 로고 컴포넌트 대신 번들에 들어가는 컴포넌트 |
-| `src/packaging/` | 빌드 설정 세 개(`electron-builder.ts`, 웹팩 설정 두 개)를 감싸는 함수 |
-| `src/audit/` | 브랜드 점검 네 가지와 그 테스트 |
+| `src/packaging/` | 빌드 설정 세 개(`electron-builder.ts`, 웹팩 설정 두 개)를 감싸는 함수. 서명 절(`builder.js`), 서명 점검(`signingGuard.js`), 스토어용 권한 파일의 변환(`masEntitlements.js`)도 여기에 있다 |
+| `src/ci/` | 워크플로가 `node`로 실행하는 스크립트. 릴리스의 사전 점검, 릴리스 안내문과 알림 글의 생성기, 저장소 설정의 점검. Node.js의 기본 모듈만 쓴다 |
+| `src/audit/` | 브랜드 점검 네 가지와 자동화 점검(`automation.ts`), 그 테스트 |
 | `src/contracts/` | 서버와의 약속, 운영체제 식별자, 정책 템플릿, 주소를 고정하는 테스트 |
 | `tools/` | 아이콘 생성 도구와 값 사본을 만드는 스크립트. 자체 `package.json`을 가진다 |
+| `automation.json` | 저장소의 워크플로와 그 준비물의 목록. 워크플로마다 Mattermost의 무엇에 의존했고 OKR Best의 무엇으로 대체했는지, 지금의 상태가 무엇인지 적는다(8절) |
 | `connection-points.json` | 포크가 고친 원본 파일의 목록 |
 | `UPSTREAM-CHANGES.md` | 같은 목록을 담은 변경 고지 파일. 배포물에 `LICENSE.txt`와 함께 들어간다 |
 | `audit-allowlist.json` | 점검의 예외와 그 이유 |
@@ -102,6 +104,7 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 | `src/audit/assets.test.ts` | 원본이 `src/assets`에 파일을 더하거나 지웠다. 파일 목록은 Git이 추적하거나 무시하지 않는 파일로 만든다 | 브랜드가 드러나는 파일이면 `assets/manifest.json`에 더하고 아이콘을 다시 만든다. 아니면 `audit-allowlist.json`의 `assetExclusions`에 이유와 함께 적는다 |
 | `src/audit/identifiers.test.ts` | 브랜드 값이 정의 밖에 직접 적혔다 | `common/brandValues`에서 읽게 고친다 |
 | `src/audit/connectionPoints.test.ts` | 연결 지점의 표식이 사라졌다. 충돌을 해결하다가 원본 쪽을 택한 경우가 많다 | `connection-points.json`의 `summary`를 보고 연결을 다시 넣는다 |
+| `src/audit/automation.test.ts` | 원본이 워크플로를 더했거나, 자동화 파일에 Mattermost의 주소나 저장소 이름이 다시 들어왔거나, 워크플로가 목록에 없는 비밀 값을 읽는다. 실패한 출력에 파일과 줄, 어긴 규칙이 있다 | 8절을 따른다 |
 | `src/audit/upstreamChanges.test.ts` | 고친 원본 파일의 기록 네 곳이 서로 다르거나, 실제로 바뀐 파일과 다르다. 실제로 바뀐 파일은 작업 트리의 내용이 `upstream-master`에 있는 그 파일의 어느 판과도 같지 않은 파일이다(`src/audit/gitUpstream.ts`). `upstream-master`가 없는 체크아웃에서는 이 비교를 건너뛴다 | 아래 "원본 파일을 새로 고칠 때"를 따른다 |
 | `src/packaging/noUpstreamName.test.js` | 원본이 빌드 설정에 제품명이 든 값을 더했다 | `src/packaging/`의 해당 함수에서 덮어쓴다 |
 | `src/packaging/webpackRenderer.test.js` | 원본이 내부 화면을 더했거나 로고 컴포넌트를 옮겼다. 이때 `npm run build:renderer`도 `brand: <파일> was not bundled` 오류로 멈춘다 | 제목의 치환이나 `REPLACED_MODULES`의 경로를 고친다 |
@@ -132,3 +135,36 @@ node brand/tools/generate-icons.mjs --check   # 저장된 파일이 원본에서
 
 `src/contracts/osIdentity.test.ts`는 패치한 템플릿을 패키징 도구와 같은 방법으로 렌더링해서 확인한다. WiX의 실제 빌드는 Windows나 CI에서만 확인할 수 있다.
 `src/packaging/webpackRenderer.js`는 `html-webpack-plugin`의 `userOptions`와 웹팩의 `normalModuleFactory.afterResolve` 훅에 의존하고, `src/packaging/webpackMain.js`는 `copy-webpack-plugin`의 `filter` 옵션에 의존한다. 이 도구들의 판이 오르면 `npm run build`와 그 테스트로 확인한다.
+
+## 8. 자동화 목록
+
+`automation.json`은 `.github/workflows/`의 모든 워크플로와, 그 워크플로가 실행하는 스크립트 가운데 포크가 고치거나 대체한 것을 적는다. 설계의 근거는 `specs/003-otalk-distribution/`에 있다.
+
+| 상태 | 뜻 |
+|---|---|
+| `active` | 고치지 않고 동작한다 |
+| `adapted` | Mattermost의 값이 적힌 줄을 OKR Best의 값으로 바꿨다. `connection-points.json`에도 있어야 한다 |
+| `replaced` | 포크 소유의 파일이 대신한다. 동작하는 워크플로가 호출하지 않는다 |
+| `waiting` | 준비물이 갖춰지지 않았다. 스스로 시작할 수 있는 워크플로는 GitHub에서 꺼 둔다(`enabledOnGitHub: false`) |
+
+자동화 점검은 이 목록과 실제 파일을 줄 단위로 비교한다. 읽는 파일은 모든 워크플로와 `.github/actions/`의 액션, `scripts`에 적힌 파일이다. `active`와 `adapted`인 파일에는 `forbiddenPatterns`의 값이 없어야 하고, 읽는 비밀 값과 변수의 이름이 목록에 있어야 하며,
+Mattermost의 액션은 `allowedActions`에 있는 것을 커밋 해시로 고정해서 써야 한다. 규칙 전체는 `specs/003-otalk-distribution/contracts/automation-inventory.md`에 있다.
+
+원본을 받은 뒤 이 점검이 실패하면 다음과 같이 한다.
+
+| 규칙 | 할 일 |
+|---|---|
+| `unlisted-workflow` | 원본이 더한 워크플로다. 무엇에 의존하는지 읽고 상태와 함께 목록에 더한다. Mattermost의 인프라를 전제로 하면 `waiting`으로 두고 GitHub에서 끈다 |
+| `forbidden-value` | 그 줄을 OKR Best의 값으로 바꾼다. 주석이어서 남겨도 되는 글자는 그 항목의 `allowedLiterals`에 이유와 함께 적는다 |
+| `upstream-literal` | 주석이 아닌 줄에 소문자 `mattermost`가 있다. 목록의 금지하는 값에는 없지만 파일 이름의 패턴이나 다른 주소일 수 있다. 무엇인지 읽고 값을 바꾸거나 `allowedLiterals`에 이유와 함께 적는다 |
+| `unlisted-script` | 동작하는 워크플로가 목록에 없는 스크립트를 실행한다. 그 스크립트를 읽고 `scripts`에 상태와 함께 더한다. 목록에 있어야 점검이 그 파일도 읽는다 |
+| `untrusted-trigger` | 워크플로가 `pull_request_target`으로 시작한다. 이 이벤트는 저장소 밖에서 온 PR의 코드에 비밀 값을 준다. 원본이 왜 바꿨는지 읽고, 쓰지 않는 쪽으로 고치거나 `waiting`으로 돌려서 GitHub에서 끈다 |
+| `preflight-not-gating` | `release.yaml`이나 `release-mas.yaml`의 작업이 사전 점검을 기다리지 않는다. 충돌을 해결하다가 `needs:`가 빠진 경우가 많다. 모든 작업이 `otalk-preflight`에 닿게 다시 넣는다 |
+| `unknown-secret`, `unknown-variable` | 워크플로가 새 이름을 읽는다. 용도를 확인해서 `secrets`나 `variables`에 더하고, 유지보수자용 문서(`spec-docs/otalk-release-runbook.md`)의 표에도 더한다 |
+| `action-not-allowed`, `action-not-pinned` | 액션이 Mattermost의 서버에 닿는지 소스에서 확인한 뒤 `allowedActions`에 더한다. 닿으면 쓰지 않는다 |
+| `notification-mismatch`, `reports-url-mismatch`, `docs-repository-mismatch` | 파일에 적힌 값을 `brand.json`의 값과 같게 맞춘다 |
+| `not-a-connection-point`, `changed-but-active` | 고친 파일의 상태와 6절의 기록 네 곳을 맞춘다 |
+
+워크플로를 GitHub에서 켜거나 끄면 `enabledOnGitHub`를 같이 고친다. 실제 설정과 목록이 같은지는 `node brand/src/ci/checkRepoSettings.js`가 알려 준다.
+서명이 필요한 워크플로(`requiresSigning`)의 이름은 `src/packaging/signingGuard.js`가 읽는다. 원본이 그 워크플로의 `name:`을 바꾸면 점검의 `name-mismatch`로 드러난다.
+
