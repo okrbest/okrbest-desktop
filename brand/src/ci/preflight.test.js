@@ -232,8 +232,13 @@ describe('brand/src/ci/preflight', () => {
 
     // The workflow that runs the check. It cannot hand the check a list of secret names, only
     // one line per secret, so the lines are compared with the automation list here.
-    describe('.github/workflows/otalk-release-preflight.yml', () => {
-        const workflow = () => fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8');
+    // A Windows checkout has CRLF line endings (the repository has no .gitattributes), and the
+    // tests run on Windows as well. The checks are run on the file with either kind.
+    describe.each([
+        ['LF', (content) => content.replace(/\r\n/g, '\n')],
+        ['CRLF', (content) => content.replace(/\r?\n/g, '\r\n')],
+    ])('.github/workflows/otalk-release-preflight.yml with %s line endings', (_, lineEndings) => {
+        const workflow = () => lineEndings(fs.readFileSync(PREFLIGHT_WORKFLOW, 'utf8'));
 
         it('should tell the check whether each secret of either kind of release is registered', () => {
             const flags = [...workflow().matchAll(/^\s*HAS_([A-Z0-9_]+): \$\{\{ secrets\.([A-Z0-9_]+) != '' \}\}\s*$/gm)];
@@ -253,7 +258,7 @@ describe('brand/src/ci/preflight', () => {
 
         it('should run the check of this directory and be started by a call only', () => {
             expect(workflow()).toContain('node brand/src/ci/preflight.js');
-            expect(workflow()).toMatch(/^on:\n {2}workflow_call:\n/m);
+            expect(workflow()).toMatch(/^on:\r?\n {2}workflow_call:\r?\n/m);
             expect(workflow()).not.toMatch(/^ {2}(push|pull_request|workflow_dispatch|schedule):/m);
         });
     });
