@@ -41,7 +41,7 @@
 | `ANTHROPIC_API_KEY` | AI를 쓰는 세 자동화(PR의 테스트 분석, 문서 영향 검토, 종단 테스트의 실패 분류)의 키 | Anthropic Console | 한 줄의 글자 | 보조 자동화, 종단 테스트 | 회사의 키 교체 주기 |
 | `GH_TOKEN` | PR의 테스트 분석을 재정의하는 댓글 명령이 쓰는 토큰 | GitHub(세분화된 개인 토큰. 이 저장소만) | 한 줄의 글자 | 보조 자동화(재정의 명령) | 토큰을 만들 때 정한 만료일 |
 | `SNYK_TOKEN` | 구성 요소의 목록을 만드는 Snyk의 토큰 | Snyk | 한 줄의 글자 | 보조 자동화(취약점 검사) | Snyk의 토큰을 바꿀 때 |
-| `MATTERMOST_BUILD_GH_TOKEN` | 릴리스 스크립트가 올린 태그가 릴리스를 시작시키게 하는 토큰 | GitHub(세분화된 개인 토큰. 이 저장소의 Contents 쓰기만) | 한 줄의 글자 | 릴리스 스크립트 실행(선택) | 토큰을 만들 때 정한 만료일 |
+| `MATTERMOST_BUILD_GH_TOKEN` | 릴리스 스크립트가 올린 태그가 릴리스를 시작시키게 하는 토큰. 등록하면 쓰기 권한자가 이 토큰으로 버전 태그를 만들 수 있다 | GitHub(세분화된 개인 토큰. 이 저장소의 Contents 쓰기만. 태그 규칙의 우회 권한이 있는 사람의 것이어야 한다) | 한 줄의 글자 | 릴리스 스크립트 실행(선택) | 토큰을 만들 때 정한 만료일 |
 
 `ANTHROPIC_API_KEY`는 세 자동화가 함께 읽는다. `docs-impact-review.yml`의 대상을 O'talk의 문서 저장소로 바꾸는 변경이 반영되기 전에 이 키를 등록하면, 그 워크플로가 켜져 있는 한 Mattermost의 문서를 대상으로 검토가 돈다.
 그래서 그 워크플로를 꺼 둔 상태에서 키를 등록한다.
@@ -110,6 +110,7 @@
 | 항목 | 기대하는 상태 | 이유 |
 |---|---|---|
 | 푸시 보호 | 저장소의 "Secret Protection"과 "Push protection"을 켠다 | 인증서나 키가 실수로 커밋에 섞여 공개 저장소에 올라가는 것을 막는다. 저장소 단위의 푸시 보호는 기본으로 꺼져 있고, 공개 저장소에서는 무료다 |
+| `master`의 직접 push | `master`의 브랜치 규칙에 "Require a pull request before merging"을 켜거나, 직접 push할 수 있는 사람을 관리자로 제한한다 | `master`에서 시작한 실행은 배포 저장소의 역할을 받는다. 쓰기 권한자가 워크플로를 고쳐 바로 올리는 길을 막는다. 선형 반영(`--ff-only`)은 관리자의 우회 권한으로 계속 할 수 있다 |
 | PR을 만들고 승인하는 권한 | "Allow GitHub Actions to create and approve pull requests"를 끈다 | 워크플로가 스스로 PR을 승인하지 못하게 한다 |
 | 액션의 고정 | "Require actions to be pinned to a full-length commit SHA"를 켠다 | 원본의 워크플로는 액션을 모두 커밋 해시로 고정해 두었다. 재사용 워크플로는 이 설정에서도 태그로 부를 수 있다 |
 | 종단 테스트의 필수 상태 검사 | 종단 테스트가 안정된 뒤에 `master`의 브랜치 규칙에 `e2e/linux`, `e2e/macos`, `e2e/windows` 등을 필수 상태 검사로 더한다 | 원본은 이 상태들을 필수로 두고 `E2E/Override` 라벨로 재정의한다. 인프라가 안정되기 전에 더하면 PR이 막힌다 |
@@ -118,7 +119,13 @@
 
 - 쓰기 권한을 가진 사람은 비밀 값을 읽을 수 있다. 서명 값(Azure의 클라이언트 비밀, Apple의 인증서)은 읽은 사람이 저장소 밖에서도 쓸 수 있다. 쓰기 권한의 범위가 유일한 통제다.
 - 버전 태그를 올리면 승인 없이 서명과 올리기가 진행된다. 태그와 버전이 맞지 않는 경우는 사전 점검이 멈추지만, 맞는 태그를 잘못된 시점에 올린 경우는 멈추지 않는다. 최신 버전 안내를 갱신하지 않으면 기존 사용자에게는 알려지지 않는다.
-- 쓰기 권한자는 `nightly-main.yml`을 손으로 실행해서 임의의 ref를 서명할 수 있다.
+- 사전 점검은 태그가 가리키는 커밋에 들어 있어야 동작한다. 원본의 태그나 이 기능보다 앞선 커밋에 올린 태그는 그 커밋의 릴리스 워크플로를 사전 점검 없이 실행하고, OKR Best의 비밀 값이 전달된다.
+  이것을 막는 것은 `v*` 태그의 규칙과 원본의 태그를 올리지 않는 절차뿐이다.
+- `MATTERMOST_BUILD_GH_TOKEN`을 등록하면 쓰기 권한자는 누구나 버전 태그를 만들 수 있다. 이 토큰이 태그 규칙을 통과하려면 우회 권한을 가진 사람의 토큰이어야 하고,
+  쓰기 권한자는 `run-release-script.yml`을 실행하거나 작업 브랜치의 워크플로에서 이 값을 읽을 수 있다. 태그를 관리자만 만들게 하려면 이 토큰을 등록하지 않고 로컬에서 태그를 올린다.
+- 쓰기 권한자가 `master`에 직접 push할 수 있으면, 워크플로를 고친 커밋을 `master`에 올려서 배포 저장소의 역할을 받을 수 있다. 역할의 조건은 브랜치의 이름만 본다.
+  `master`에 PR을 요구하거나 직접 push할 수 있는 사람을 관리자로 제한하면 막을 수 있다(권장 항목).
+- 쓰기 권한자는 `nightly-main.yml`을 손으로 실행해서 임의의 ref를 서명할 수 있다. 이미 게시한 버전의 태그를 넣으면 그 버전의 폴더와 안내 파일을 덮어쓴다.
 - 라벨을 붙일 수 있는 사람(Triage 이상)은 `E2E/Run`으로 시험 서버의 생성을 시작할 수 있다. 봇은 라벨을 붙인 사람을 따로 확인하지 않는다.
 - 결과 수집 서비스의 보고서는 로그인 없이 읽을 수 있다. 테스트의 이름과 실패 화면이 공개된다.
 
@@ -134,7 +141,7 @@
 | 파일 | 꺼 두는 기간 |
 |---|---|
 | `nightly-builds.yaml` | 나이틀리의 준비물을 등록하고 손으로 한 번 실행해서 확인할 때까지 |
-| `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml` | 결과 수집 서비스의 주소와 올리기 액션을 바꾸는 변경이 반영되고, 종단 테스트의 준비물이 갖춰질 때까지. `e2e-pr-trigger.yml`과 `cmt-provisioner.yml`은 봇이 연결된 뒤에 켠다 |
+| `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-functional-template.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml` | 결과 수집 서비스의 주소와 올리기 액션을 바꾸는 변경이 반영되고, 종단 테스트의 준비물이 갖춰질 때까지. `e2e-pr-trigger.yml`과 `cmt-provisioner.yml`은 봇이 연결된 뒤에 켠다 |
 | `pr-test-analysis.yml`, `pr-test-analysis-override.yml` | 저장소 이름을 바꾸는 변경이 반영되고, Claude GitHub 앱과 키가 준비될 때까지 |
 | `docs-impact-review.yml` | 문서 저장소가 확정되어 대상을 바꾸는 변경이 반영되고, 앱과 키가 준비될 때까지 |
 | `snyk-sbom.yml` | `SNYK_TOKEN`을 등록할 때까지 |

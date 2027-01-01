@@ -127,10 +127,11 @@ curl https://<결과 수집 서비스의 주소>/api/v1/info
 1. 시험 전용 O'talk 서버를 준비한다. 운영 서버나 다른 사람이 쓰는 서버는 쓰지 않는다. 테스트가 관리자 계정으로 팀과 채널을 만들고 지우며, 서버의 주소가 공개된 실행 기록에 보인다.
    운영체제마다 서버를 하나씩 두기를 권한다. 같은 서버를 함께 쓰면 테스트가 서로 방해할 수 있다.
 2. 그 서버에 B절의 이름과 암호로 관리자 계정을 만들고, 이름이 `ad-1`인 공개 팀을 만들어 그 계정을 넣는다. 봇이 서버마다 하는 일과 같다.
-3. `e2e-functional.yml`을 켜고 작업 브랜치에서 실행한다.
+3. `e2e-functional.yml`과 그것이 호출하는 `e2e-functional-template.yml`을 켜고 작업 브랜치에서 실행한다.
 
    ```bash
    gh workflow enable e2e-functional.yml
+   gh workflow enable e2e-functional-template.yml
    gh workflow run e2e-functional.yml --ref <브랜치> \
      -f version_name=<브랜치> \
      -f MM_SERVER_VERSION=<서버 버전> \
@@ -246,6 +247,7 @@ curl https://<결과 수집 서비스의 주소>/api/v1/info
    ```bash
    gh workflow enable e2e-pr-trigger.yml
    gh workflow enable e2e-functional.yml
+   gh workflow enable e2e-functional-template.yml
    gh workflow enable e2e-label-cleanup.yml
    gh workflow enable e2e-tests-rerun.yml
    gh workflow enable cmt-provisioner.yml

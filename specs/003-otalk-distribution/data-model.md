@@ -60,7 +60,7 @@
 | `prerequisites` | 문자열 배열 | 필요한 준비물의 이름(비밀 값, 변수, 라벨, 저장소 설정, 브랜드 값, 저장소 밖의 서비스) |
 | `enabledOnGitHub` | 불리언 | GitHub에서 켜져 있어야 하는지. `waiting` 가운데 스스로 시작하는 실행 조건(push, PR, 예약, 수동 실행, 다른 실행의 완료)이 있는 것은 `false`다. 호출로만 시작하는 것(`workflow_call`)은 끌 필요가 없다 |
 | `requiresSigning` | 불리언 | 이 워크플로에서 도는 Windows와 macOS의 패키징이 서명 값을 요구하는지(R5) |
-| `allowedLiterals` | 문자열 배열 | 금지한 값이지만 이 파일에서 허용하는 것과 그 이유. 주석의 글자 등 |
+| `allowedLiterals` | 객체 배열(`literal`, `reason`) | 금지한 값이지만 이 파일에서 허용하는 줄의 글자와 그 이유. 주석의 글자 등. 없으면 쓰지 않는다 |
 
 상태의 뜻:
 
@@ -78,7 +78,9 @@
 
 ### scripts[]
 
-워크플로가 실행하는 스크립트(`scripts/` 아래의 릴리스 관련 스크립트와 `e2e/utils/`의 보조 스크립트 가운데 이 기능이 고치는 것). 필드는 `file`, `state`(`active` \| `adapted` \| `replaced` \| `waiting`), `stateWhenReady`(`waiting`일 때만), `replacement`다.
+워크플로가 실행하는 스크립트와 저장소 안의 액션이다. 동작하는 워크플로가 실행하는 스크립트(`scripts/`, `brand/src/ci/`, `fastlane/Fastfile`)는 고치지 않은 것도 모두 여기에 둔다. 목록에 있어야 자동화 점검이 그 파일을 읽는다.
+`e2e/utils/`의 보조 스크립트 가운데 이 기능이 고치는 것과 `.github/actions/e2e-triage/action.yml`도 여기에 든다. 목록에 없는 액션은 고치지 않은 원본의 것으로 보고 점검이 읽는다.
+필드는 `file`(저장소 루트에서의 경로), `state`(`active` \| `adapted` \| `replaced` \| `waiting`), `stateWhenReady`(`waiting`일 때만), `replacement`, `allowedLiterals`다.
 상태의 뜻과 점검은 워크플로와 같다.
 
 ### secrets[]
