@@ -1,0 +1,77 @@
+# The release preflight of O'talk. This file belongs to the fork: it is not an
+# upstream workflow. release.yaml and release-mas.yaml call it before they build.
+#
+# A release starts when a version tag is pushed and no one approves it. This
+# check stops a tag that should not become a release, and it names what is
+# missing when a signing value or a secret has not been prepared. The rules are
+# in brand/src/ci/preflight.js, and the names of the secrets come from
+# brand/automation.json (brand/src/ci/preflight.test.js compares the two).
+#
+# Only whether a secret is registered is passed to the check, never its value.
+# The one exception is the place of the release storage, which the check hands
+# to the AWS CLI to see whether the version was already published.
+name: otalk-release-preflight
+
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: "release for a direct release, mas for the Mac App Store"
+        required: true
+        type: string
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-22.04
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      # Read by the step that takes the role, and by the check with the other flags below.
+      HAS_MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME: ${{ secrets.MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME != '' }}
+    steps:
+      - name: preflight/checkout-repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The check looks for the tagged commit on the release branches.
+          fetch-depth: 0
+
+      - name: preflight/setup-node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      # Without the role the check reports the missing secret by name instead.
+      - name: preflight/setup-aws-credentials
+        if: ${{ inputs.kind == 'release' && env.HAS_MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME == 'true' }}
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          aws-region: us-east-1
+          role-to-assume: ${{ secrets.MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME }}
+
+      - name: preflight/check
+        env:
+          PREFLIGHT_KIND: ${{ inputs.kind }}
+          RELEASE_BUCKET: ${{ secrets.MM_DESKTOP_RELEASE_BUCKET }}
+          HAS_MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID: ${{ secrets.MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID != '' }}
+          HAS_MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_ID: ${{ secrets.MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_ID != '' }}
+          HAS_MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_SECRET: ${{ secrets.MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_SECRET != '' }}
+          HAS_MM_DESKTOP_MAC_INSTALLER_CSC_LINK: ${{ secrets.MM_DESKTOP_MAC_INSTALLER_CSC_LINK != '' }}
+          HAS_MM_DESKTOP_MAC_INSTALLER_CSC_KEY_PASSWORD: ${{ secrets.MM_DESKTOP_MAC_INSTALLER_CSC_KEY_PASSWORD != '' }}
+          HAS_MM_DESKTOP_MAC_INSTALLER_DMG_PROFILE: ${{ secrets.MM_DESKTOP_MAC_INSTALLER_DMG_PROFILE != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_MACOS_API_ISSUER_ID: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_MACOS_API_ISSUER_ID != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_CSC_LINK: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_CSC_LINK != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_CSC_KEY_PASSWORD: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_CSC_KEY_PASSWORD != '' }}
+          HAS_MM_DESKTOP_MAC_APP_STORE_MAS_PROFILE: ${{ secrets.MM_DESKTOP_MAC_APP_STORE_MAS_PROFILE != '' }}
+          HAS_MM_DESKTOP_RELEASE_BUCKET: ${{ secrets.MM_DESKTOP_RELEASE_BUCKET != '' }}
+          HAS_MM_DESKTOP_RELEASE_WEBHOOK_URL: ${{ secrets.MM_DESKTOP_RELEASE_WEBHOOK_URL != '' }}
+        run: node brand/src/ci/preflight.js

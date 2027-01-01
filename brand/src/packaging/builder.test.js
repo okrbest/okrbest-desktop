@@ -49,7 +49,7 @@ describe('brand/src/packaging/builder', () => {
 
             expect(branded.files).toEqual(sampleConfig().files);
             expect(branded.asarUnpack).toEqual(sampleConfig().asarUnpack);
-            expect(branded.mas).toEqual(sampleConfig().mas);
+            expect(branded.mas.extendInfo).toEqual(sampleConfig().mas.extendInfo);
             expect(branded.masDev).toEqual(sampleConfig().masDev);
             expect(branded.directories).toEqual(sampleConfig().directories);
         });
@@ -100,6 +100,156 @@ describe('brand/src/packaging/builder', () => {
 
             const [config] = applyBrand.mock.calls[0];
             expect(config.mac.target).toEqual(['zip']);
+        });
+    });
+
+    // Signing values come from the brand definition and nowhere else (FR-001, FR-025).
+    // electron-builder.ts still carries the upstream account, and it only adds the
+    // signing options when AZURE_CLIENT_ID is set, which is why these load it again.
+    describe('signing', () => {
+        const originalEnv = process.env;
+        const actualBrand = jest.requireActual('../../brand.json');
+        const UPSTREAM_SIGNING_VALUES = ['mattermost-desktop-app', 'DesktopAppCodeSigning', 'Mattermost, Inc.'];
+        const SIGNING = {
+            accountName: 'OtalkSigningAccount',
+            certificateProfileName: 'otalk-desktop',
+            endpoint: 'https://krc.codesigning.azure.net',
+            publisherName: 'CN="OKR Best Inc", O="OKR Best Inc", C=KR',
+        };
+
+        afterEach(() => {
+            process.env = originalEnv;
+            jest.dontMock('../../brand.json');
+            jest.dontMock('./signingGuard');
+            jest.dontMock('./masEntitlements');
+            jest.dontMock('../../../scripts/beforepack.js');
+
+            // The hook loads the upstream script when it runs, which is after the isolated load
+            // is over. Without this the next test would get the mock the previous one created.
+            jest.resetModules();
+        });
+
+        function load({azure, signing}) {
+            const env = {...originalEnv};
+            delete env.AZURE_CLIENT_ID;
+            if (azure) {
+                env.AZURE_CLIENT_ID = 'client-id';
+            }
+            process.env = env;
+
+            let config;
+            jest.isolateModules(() => {
+                jest.doMock('../../brand.json', () => ({
+                    ...actualBrand,
+                    distribution: {...actualBrand.distribution, windows: {signing}},
+                }));
+                config = require(BUILDER_CONFIG);
+            });
+            return config;
+        }
+
+        const empty = {accountName: '', certificateProfileName: '', endpoint: '', publisherName: ''};
+
+        it('should not sign when the signing environment is not there', () => {
+            expect(load({azure: false, signing: SIGNING}).win.azureSignOptions).toBeFalsy();
+            expect(load({azure: false, signing: empty}).win.azureSignOptions).toBeFalsy();
+        });
+
+        it('should sign with the values of the brand definition when the signing environment is there', () => {
+            expect(load({azure: true, signing: SIGNING}).win.azureSignOptions).toEqual({
+                codeSigningAccountName: SIGNING.accountName,
+                certificateProfileName: SIGNING.certificateProfileName,
+                endpoint: SIGNING.endpoint,
+                publisherName: SIGNING.publisherName,
+            });
+        });
+
+        it('should stop and name the empty values when the signing environment is there but the brand values are not', () => {
+            expect(() => load({azure: true, signing: empty})).toThrow(/distribution\.windows\.signing\.accountName.*certificateProfileName.*endpoint.*publisherName/s);
+            expect(() => load({azure: true, signing: {...SIGNING, endpoint: ''}})).toThrow(/distribution\.windows\.signing\.endpoint/);
+        });
+
+        it('should never carry the upstream signing values', () => {
+            for (const config of [load({azure: true, signing: SIGNING}), load({azure: false, signing: SIGNING}), load({azure: false, signing: empty})]) {
+                const text = JSON.stringify(config.win);
+                for (const value of UPSTREAM_SIGNING_VALUES) {
+                    expect(text).not.toContain(value);
+                }
+            }
+        });
+
+        describe('the Mac App Store entitlements', () => {
+            it('should sign the store build with the copy made for the brand, not with the upstream file', () => {
+                const {applyBrand} = require('./builder');
+
+                const branded = applyBrand(sampleConfig(), pkg);
+
+                // Outside dist/, which is packed into the app as a whole.
+                expect(branded.mas.entitlements).toBe('release/brand/entitlements.mas.plist');
+                expect(branded.mas).toEqual({...sampleConfig().mas, entitlements: 'release/brand/entitlements.mas.plist'});
+            });
+        });
+
+        describe('beforePack', () => {
+            function loadHook() {
+                const calls = [];
+                const guard = {assertSigningValues: jest.fn(() => calls.push('guard'))};
+                const entitlements = {writeMasEntitlements: jest.fn(() => calls.push('entitlements'))};
+                const upstream = jest.fn(async () => calls.push('upstream'));
+                let beforePack;
+                jest.isolateModules(() => {
+                    jest.doMock('./signingGuard', () => guard);
+                    jest.doMock('./masEntitlements', () => entitlements);
+                    jest.doMock('../../../scripts/beforepack.js', () => ({default: upstream}));
+                    ({beforePack} = require('./builder').applyBrand({...sampleConfig(), beforePack: 'scripts/beforepack.js'}, pkg));
+                });
+                return {beforePack, guard, entitlements, upstream, calls};
+            }
+
+            const context = {electronPlatformName: 'linux', outDir: 'release', packager: {projectDir: '.', appInfo: {version: '1.0.0'}}};
+
+            it('should check the signing values before it runs the upstream hook', async () => {
+                const {beforePack, guard, upstream, calls} = loadHook();
+
+                await beforePack(context);
+
+                expect(guard.assertSigningValues).toHaveBeenCalledWith(context);
+                expect(upstream).toHaveBeenCalledWith(context);
+                expect(calls).toEqual(['guard', 'upstream']);
+            });
+
+            it('should make the store entitlements for a store build, from the upstream file and the brand values', async () => {
+                const brand = require('../../brand.json');
+                const {beforePack, entitlements, calls} = loadHook();
+
+                await beforePack({...context, electronPlatformName: 'mas'});
+
+                expect(entitlements.writeMasEntitlements).toHaveBeenCalledTimes(1);
+                const [{source, destination, teamId, appId}] = entitlements.writeMasEntitlements.mock.calls[0];
+                expect(source.replace(/\\/g, '/')).toMatch(/\/resources\/mac\/entitlements\.mas\.plist$/);
+                expect(destination.replace(/\\/g, '/')).toMatch(/\/release\/brand\/entitlements\.mas\.plist$/);
+                expect(teamId).toBe(brand.distribution.apple.teamId);
+                expect(appId).toBe(brand.appId);
+                expect(calls).toEqual(['guard', 'entitlements', 'upstream']);
+            });
+
+            it.each(['darwin', 'win32', 'linux'])('should not make store entitlements for a %s build', async (electronPlatformName) => {
+                const {beforePack, entitlements} = loadHook();
+
+                await beforePack({...context, electronPlatformName});
+
+                expect(entitlements.writeMasEntitlements).not.toHaveBeenCalled();
+            });
+
+            it('should not run the upstream hook when a signing value is missing', async () => {
+                const {beforePack, guard, upstream} = loadHook();
+                guard.assertSigningValues.mockImplementation(() => {
+                    throw new Error('AZURE_CLIENT_SECRET is missing');
+                });
+
+                await expect(beforePack(context)).rejects.toThrow('AZURE_CLIENT_SECRET is missing');
+                expect(upstream).not.toHaveBeenCalled();
+            });
         });
     });
 

@@ -2,8 +2,9 @@
 // See LICENSE.txt for license information.
 
 // The Help menu as it comes out with the addresses of the brand definition
-// (FR-017, FR-018): no Academy item, no update item, and the remaining links
-// go to the brand addresses unless the server gives its own.
+// (FR-017, FR-018): no Academy item, and the remaining links go to the brand
+// addresses unless the server gives its own. Update checks are on since the
+// app reads them from the OKR Best release address (003, FR-013).
 
 import {shell} from 'electron';
 
@@ -94,8 +95,8 @@ describe('help menu with the brand addresses', () => {
         expect(labels().filter((label) => label!.includes('Academy'))).toEqual([]);
     });
 
-    it('should not offer to check for updates', () => {
-        expect(labels()).not.toContain('Check for Updates');
+    it('should offer to check for updates', () => {
+        expect(labels()).toContain('Check for Updates');
     });
 
     it('should open the brand address for the user guide', () => {

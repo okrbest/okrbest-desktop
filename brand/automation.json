@@ -1,0 +1,1216 @@
+{
+    "workflows": [
+        {
+            "file": "release.yaml",
+            "name": "release",
+            "owner": "upstream",
+            "state": "adapted",
+            "purpose": "Builds the three operating systems from a version tag, signs them, uploads them and creates the draft release.",
+            "dependedOn": [
+                "signing accounts",
+                "release storage",
+                "notification channel, sender name and icon",
+                "addresses in the release notes",
+                "bot token"
+            ],
+            "replacement": "The Azure and Apple accounts of OKR Best, the OKR Best release storage, a webhook of the O'talk server, the fork-owned release notes generators and the token of the run.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET",
+                "secrets MM_DESKTOP_MAC_INSTALLER_CSC_LINK, _CSC_KEY_PASSWORD, _DMG_PROFILE",
+                "secrets MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID, _API_ISSUER_ID, _API_KEY",
+                "secrets MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME, MM_DESKTOP_RELEASE_BUCKET",
+                "secret MM_DESKTOP_RELEASE_WEBHOOK_URL",
+                "brand values distribution.windows.signing.* and distribution.apple.teamId",
+                "tag ruleset v*"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": true
+        },
+        {
+            "file": "release-mas.yaml",
+            "name": "release-mas",
+            "owner": "upstream",
+            "state": "adapted",
+            "purpose": "Uploads the Mac App Store build from release candidate and store review tags.",
+            "dependedOn": [
+                "store signing and the Apple account"
+            ],
+            "replacement": "The OKR Best team and its App Store Connect app.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_MAC_APP_STORE_CSC_LINK, _CSC_KEY_PASSWORD, _MAS_PROFILE",
+                "secrets MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID, _API_ISSUER_ID, _API_KEY",
+                "brand values distribution.apple.teamId and urls.macAppStoreUpdate"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": true
+        },
+        {
+            "file": "update-latest-version.yml",
+            "name": "Update Latest Version",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Uploads the file that tells installed apps which version is the latest.",
+            "dependedOn": [
+                "release storage"
+            ],
+            "replacement": "The OKR Best release storage. Only the values change.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME, MM_DESKTOP_RELEASE_BUCKET"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "run-release-script.yml",
+            "name": "Run Release Script",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Runs the release script and pushes the release branch and the tag.",
+            "dependedOn": [
+                "bot token and commit author"
+            ],
+            "replacement": "A token of OKR Best and repository variables. Only the values change.",
+            "prerequisites": [
+                "secret MATTERMOST_BUILD_GH_TOKEN",
+                "variables UNIFIED_CI_USERNAME, UNIFIED_CI_EMAIL",
+                "Without them the script is run locally."
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "otalk-release-preflight.yml",
+            "name": "otalk-release-preflight",
+            "owner": "fork",
+            "state": "active",
+            "purpose": "Checks a release before anything is built: the tag, the release branch, the secrets, the signing values and whether the version was already published.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "nightly-builds.yaml",
+            "name": "nightly-builds",
+            "owner": "upstream",
+            "state": "adapted",
+            "purpose": "Creates the nightly version tag every day and calls the two nightly workflows.",
+            "dependedOn": [
+                "address of the tag author"
+            ],
+            "replacement": "The name and address of the GitHub Actions bot.",
+            "prerequisites": [
+                "the prerequisites of nightly-main.yml and nightly-rainforest.yml",
+                "Disabled on GitHub until one manual run has been checked."
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": true
+        },
+        {
+            "file": "nightly-main.yml",
+            "name": "nightly-main",
+            "owner": "upstream",
+            "state": "adapted",
+            "purpose": "Uploads the signed nightly to the release storage, updates nightly.txt and uploads the store build for test distribution.",
+            "dependedOn": [
+                "signing accounts",
+                "release storage",
+                "notification channel",
+                "addresses of the links"
+            ],
+            "replacement": "The same values as release.yaml, the nightly webhook and the OKR Best release address.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET",
+                "secrets MM_DESKTOP_MAC_INSTALLER_CSC_LINK, _CSC_KEY_PASSWORD, _DMG_PROFILE",
+                "secrets MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID, _API_ISSUER_ID, _API_KEY",
+                "secrets MM_DESKTOP_MAC_APP_STORE_CSC_LINK, _CSC_KEY_PASSWORD, _MAS_PROFILE",
+                "secrets MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME, MM_DESKTOP_RELEASE_BUCKET",
+                "secret MM_DESKTOP_NIGHTLY_WEBHOOK_URL",
+                "brand values distribution.windows.signing.* and distribution.apple.teamId"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": true
+        },
+        {
+            "file": "nightly-rainforest.yml",
+            "name": "nightly-rainforest",
+            "owner": "upstream",
+            "state": "adapted",
+            "purpose": "Uploads the same build to the daily builds storage.",
+            "dependedOn": [
+                "name and keys of the daily builds storage"
+            ],
+            "replacement": "The OKR Best daily builds storage.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET",
+                "secrets MM_DESKTOP_MAC_INSTALLER_CSC_LINK, _CSC_KEY_PASSWORD, _DMG_PROFILE",
+                "secrets MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID, _API_ISSUER_ID, _API_KEY",
+                "secrets MM_DESKTOP_DAILY_AWS_ACCESS_KEY_ID, MM_DESKTOP_DAILY_AWS_SECRET_ACCESS_KEY",
+                "variable OTALK_DAILY_BUILDS_BUCKET",
+                "brand values distribution.windows.signing.* and distribution.apple.teamId"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": true
+        },
+        {
+            "file": "e2e-pr-trigger.yml",
+            "name": "E2E PR Trigger",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Adds the E2E/Run label to pull requests from branches of this repository and handles their status.",
+            "dependedOn": [
+                "the bot starts the tests when it sees the label"
+            ],
+            "replacement": "Bot",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-functional.yml",
+            "name": "Electron Playwright Tests",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Is called by the bot, runs the tests in shards, collects the results and sets statuses and notifications.",
+            "dependedOn": [
+                "bot",
+                "address of the report service",
+                "AI triage",
+                "notification channels"
+            ],
+            "replacement": "Bot, Report service, the key of OKR Best and webhooks of the O'talk server.",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-functional-template.yml",
+            "name": "E2E Functional Tests Template",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Runs the end-to-end tests on one operating system and uploads the results.",
+            "dependedOn": [
+                "the Mattermost upload action, which carries the address of the report server"
+            ],
+            "replacement": "The upload action of the OKR Best fork of the report service.",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-policy.yml",
+            "name": "E2E policy tests",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Runs the policy tests and uploads the results.",
+            "dependedOn": [
+                "the Mattermost upload action, which carries the address of the report server"
+            ],
+            "replacement": "The upload action of the OKR Best fork of the report service.",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-install.yml",
+            "name": "E2E install dependencies",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Installs the dependencies of the end-to-end tests.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-post-os-status.yml",
+            "name": "E2E post OS commit status",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Sets the commit status of each operating system from the report of the report service.",
+            "dependedOn": [
+                "report service (the address is in e2e/utils/tsio-report-status.js)"
+            ],
+            "replacement": "Report service",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-label-cleanup.yml",
+            "name": "E2E Label Cleanup",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Removes the label when a run has finished.",
+            "dependedOn": [
+                "runs of e2e-functional.yml"
+            ],
+            "replacement": "",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "e2e-tests-rerun.yml",
+            "name": "E2E re-run on infrastructure failure",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Runs the failed part again when the triage says so.",
+            "dependedOn": [
+                "runs of e2e-functional.yml"
+            ],
+            "replacement": "",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "cmt-provisioner.yml",
+            "name": "CMT Provisioner",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Signals the bot on release candidate tags.",
+            "dependedOn": [
+                "the bot creates one server per server version"
+            ],
+            "replacement": "Bot",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "compatibility-matrix-testing.yml",
+            "name": "Compatibility Matrix Testing",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Runs the end-to-end tests against each server version.",
+            "dependedOn": [
+                "bot",
+                "report service",
+                "commit statuses of mattermost/desktop",
+                "notification channel"
+            ],
+            "replacement": "Bot, Report service, the commit statuses of this repository and a webhook of the O'talk server.",
+            "prerequisites": [
+                "brand value distribution.e2e.reportsUrl",
+                "the upload action of the OKR Best fork of the report service, and its commit",
+                "external services: report service, server provisioning, bot",
+                "repository webhook to the bot; labels E2E/Run, E2E/Override, E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME, MM_DESKTOP_E2E_USER_CREDENTIALS, ANTHROPIC_API_KEY, MM_DESKTOP_E2E_WEBHOOK_URL, MM_E2E_MASTER_HEALTH_WEBHOOK_URL, MM_E2E_RELEASE_WEBHOOK_URL"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "ci.yaml",
+            "name": "ci",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Builds and checks the three operating systems on pull requests.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "workflow-check.yml",
+            "name": "Workflow wiring",
+            "owner": "fork",
+            "state": "active",
+            "purpose": "Checks the wiring of the spec workflow.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "i18n.yml",
+            "name": "i18n",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Checks the translation files with a public reusable workflow of Mattermost.",
+            "dependedOn": [
+                "public code"
+            ],
+            "replacement": "Used as it is.",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "codeql-analysis.yml",
+            "name": "CodeQL",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Analyses the code for security problems.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "scorecards-analysis.yml",
+            "name": "Scorecards supply-chain security",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Analyses the supply chain security of the repository.",
+            "dependedOn": [],
+            "replacement": "",
+            "prerequisites": [],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "build-for-pr.yml",
+            "name": "build-for-pr",
+            "owner": "upstream",
+            "state": "active",
+            "purpose": "Builds signed test packages for a pull request that carries the label.",
+            "dependedOn": [
+                "signing accounts"
+            ],
+            "replacement": "The signing values of OKR Best. Only the values change.",
+            "prerequisites": [
+                "secrets MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID, _CLIENT_ID, _CLIENT_SECRET",
+                "secrets MM_DESKTOP_MAC_INSTALLER_CSC_LINK, _CSC_KEY_PASSWORD, _DMG_PROFILE",
+                "secrets MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID, _API_ISSUER_ID, _API_KEY",
+                "label Build Apps for PR",
+                "The values are not passed to pull requests from outside the repository."
+            ],
+            "enabledOnGitHub": true,
+            "requiresSigning": false
+        },
+        {
+            "file": "pr-test-analysis.yml",
+            "name": "PR Test Analysis",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Has an AI analyse whether a pull request is tested enough and leaves a comment and a commit status.",
+            "dependedOn": [
+                "the run condition and the target are mattermost/desktop",
+                "the key of Mattermost"
+            ],
+            "replacement": "This repository (github.repository) and the key of OKR Best.",
+            "prerequisites": [
+                "the Claude GitHub app installed on this repository",
+                "secret ANTHROPIC_API_KEY"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "pr-test-analysis-override.yml",
+            "name": "PR Test Analysis Override",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Overrides a failed analysis by a comment command.",
+            "dependedOn": [
+                "the run condition and the target are mattermost/desktop",
+                "the token of Mattermost"
+            ],
+            "replacement": "This repository and a token of OKR Best.",
+            "prerequisites": [
+                "secret GH_TOKEN"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "docs-impact-review.yml",
+            "name": "Documentation Impact Review",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "adapted",
+            "purpose": "Has an AI review what a pull request means for the documentation and leaves a comment and a label.",
+            "dependedOn": [
+                "checks out mattermost/docs",
+                "the prompt describes the structure of that documentation",
+                "the key of Mattermost"
+            ],
+            "replacement": "The O'talk documentation repository and the key of OKR Best.",
+            "prerequisites": [
+                "brand value distribution.docs.repository",
+                "the Claude GitHub app installed on this repository",
+                "secret ANTHROPIC_API_KEY",
+                "label Docs/Needed"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        },
+        {
+            "file": "snyk-sbom.yml",
+            "name": "Snyk - Software Bill of Materials (SBOM)",
+            "owner": "upstream",
+            "state": "waiting",
+            "stateWhenReady": "active",
+            "purpose": "Attaches a software bill of materials to a release when it is published.",
+            "dependedOn": [
+                "the Snyk contract of Mattermost"
+            ],
+            "replacement": "The Snyk contract of OKR Best.",
+            "prerequisites": [
+                "secret SNYK_TOKEN"
+            ],
+            "enabledOnGitHub": false,
+            "requiresSigning": false
+        }
+    ],
+    "scripts": [
+        {
+            "file": "scripts/release.sh",
+            "state": "adapted",
+            "allowedLiterals": [
+                {
+                    "literal": "Can't find a mattermost remote",
+                    "reason": "A message the script prints when no remote matches. It names no address."
+                }
+            ]
+        },
+        {
+            "file": "scripts/generate_latest_version.sh",
+            "state": "active"
+        },
+        {
+            "file": "scripts/cp_artifacts.sh",
+            "state": "active"
+        },
+        {
+            "file": "scripts/generate_release_markdown.sh",
+            "state": "replaced",
+            "replacement": "brand/src/ci/releaseNotes.js"
+        },
+        {
+            "file": "scripts/generate_release_post.sh",
+            "state": "replaced",
+            "replacement": "brand/src/ci/releasePost.js"
+        },
+        {
+            "file": "e2e/utils/tsio-report-status.js",
+            "state": "waiting",
+            "stateWhenReady": "adapted"
+        },
+        {
+            "file": "e2e/utils/cmt-channel-notify.js",
+            "state": "adapted"
+        },
+        {
+            "file": "e2e/utils/cmt-triage-verdict.js",
+            "state": "adapted"
+        },
+        {
+            "file": ".github/actions/e2e-triage/action.yml",
+            "state": "waiting",
+            "stateWhenReady": "adapted"
+        },
+        {
+            "file": "scripts/ci-retry-network.sh",
+            "state": "active"
+        },
+        {
+            "file": "fastlane/Fastfile",
+            "state": "active"
+        },
+        {
+            "file": "brand/src/ci/preflight.js",
+            "state": "active"
+        },
+        {
+            "file": "brand/src/ci/releaseNotes.js",
+            "state": "active"
+        },
+        {
+            "file": "brand/src/ci/releasePost.js",
+            "state": "active"
+        }
+    ],
+    "secrets": [
+        {
+            "name": "MM_DESKTOP_MSI_INSTALLER_AZURE_TENANT_ID",
+            "scope": "repository",
+            "purpose": "The tenant of the Azure signing service.",
+            "source": "Azure portal (Microsoft Entra ID)",
+            "format": "One line of text.",
+            "rotation": "Does not change.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_ID",
+            "scope": "repository",
+            "purpose": "The app registration that may sign.",
+            "source": "Azure portal (app registration)",
+            "format": "One line of text.",
+            "rotation": "Does not change.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MSI_INSTALLER_AZURE_CLIENT_SECRET",
+            "scope": "repository",
+            "purpose": "The client secret of that app registration.",
+            "source": "Azure portal (app registration)",
+            "format": "One line of text.",
+            "rotation": "The expiry chosen when it is created (two years at most).",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_INSTALLER_CSC_LINK",
+            "scope": "repository",
+            "purpose": "The Developer ID Application certificate.",
+            "source": "Apple developer site, Keychain",
+            "format": "The .p12 file, base64 encoded into one line.",
+            "rotation": "The expiry of the certificate (five years).",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_INSTALLER_CSC_KEY_PASSWORD",
+            "scope": "repository",
+            "purpose": "The password of that .p12 file.",
+            "source": "Chosen on export.",
+            "format": "One line of text.",
+            "rotation": "With the certificate.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_INSTALLER_DMG_PROFILE",
+            "scope": "repository",
+            "purpose": "The provisioning profile for direct distribution (Developer ID).",
+            "source": "Apple developer site",
+            "format": "The file, base64 encoded into one line.",
+            "rotation": "The expiry of the profile.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY_ID",
+            "scope": "repository",
+            "purpose": "The id of the App Store Connect API key.",
+            "source": "App Store Connect",
+            "format": "One line of text.",
+            "rotation": "When the key is replaced.",
+            "requiredBy": [
+                "release",
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_MACOS_API_ISSUER_ID",
+            "scope": "repository",
+            "purpose": "The issuer id of that key.",
+            "source": "App Store Connect",
+            "format": "One line of text.",
+            "rotation": "Does not change.",
+            "requiredBy": [
+                "release",
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_MACOS_API_KEY",
+            "scope": "repository",
+            "purpose": "The content of that key (.p8).",
+            "source": "App Store Connect (can be downloaded once)",
+            "format": "Checked on the first run (research R6).",
+            "rotation": "When the key is replaced.",
+            "requiredBy": [
+                "release",
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_CSC_LINK",
+            "scope": "repository",
+            "purpose": "The store certificates (one for the app, one for the installer).",
+            "source": "Apple developer site, Keychain",
+            "format": "The .p12 file, base64 encoded into one line.",
+            "rotation": "The expiry of the certificates (one year).",
+            "requiredBy": [
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_CSC_KEY_PASSWORD",
+            "scope": "repository",
+            "purpose": "The password of that .p12 file.",
+            "source": "Chosen on export.",
+            "format": "One line of text.",
+            "rotation": "With the certificates.",
+            "requiredBy": [
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_MAC_APP_STORE_MAS_PROFILE",
+            "scope": "repository",
+            "purpose": "The provisioning profile for the store.",
+            "source": "Apple developer site",
+            "format": "The file, base64 encoded into one line.",
+            "rotation": "The expiry of the profile (one year).",
+            "requiredBy": [
+                "mas",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_RELEASE_AWS_ROLE_TO_ASSUME",
+            "scope": "repository",
+            "purpose": "The role that writes to the release storage.",
+            "source": "AWS IAM",
+            "format": "The ARN of the role.",
+            "rotation": "Does not change.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_RELEASE_BUCKET",
+            "scope": "repository",
+            "purpose": "Where the release files go.",
+            "source": "AWS S3",
+            "format": "<bucket name>/desktop/ with the trailing slash.",
+            "rotation": "Does not change.",
+            "requiredBy": [
+                "release",
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_DAILY_AWS_ACCESS_KEY_ID",
+            "scope": "repository",
+            "purpose": "The key that writes to the daily builds storage.",
+            "source": "AWS IAM (a user that may write to that bucket only)",
+            "format": "One line of text.",
+            "rotation": "The key rotation of the company.",
+            "requiredBy": [
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_DAILY_AWS_SECRET_ACCESS_KEY",
+            "scope": "repository",
+            "purpose": "The secret of that key.",
+            "source": "AWS IAM",
+            "format": "One line of text.",
+            "rotation": "The key rotation of the company.",
+            "requiredBy": [
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_RELEASE_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "The incoming webhook of the channel that hears when a release starts and ends.",
+            "source": "O'talk server",
+            "format": "One address.",
+            "rotation": "When the webhook is created again.",
+            "requiredBy": [
+                "release"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_NIGHTLY_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "The incoming webhook of the channel that gets the nightly links.",
+            "source": "O'talk server",
+            "format": "One address.",
+            "rotation": "When the webhook is created again.",
+            "requiredBy": [
+                "nightly"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_E2E_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "The incoming webhook of the channel that gets the end-to-end results of pull requests.",
+            "source": "O'talk server",
+            "format": "One address.",
+            "rotation": "When the webhook is created again.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "MM_E2E_MASTER_HEALTH_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "The incoming webhook of the channel that gets the end-to-end results of master.",
+            "source": "O'talk server",
+            "format": "One address.",
+            "rotation": "When the webhook is created again.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "MM_E2E_RELEASE_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "The incoming webhook of the channel that gets the compatibility matrix results.",
+            "source": "O'talk server",
+            "format": "One address.",
+            "rotation": "When the webhook is created again.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_E2E_USER_NAME",
+            "scope": "repository",
+            "purpose": "The administrator account of the test servers. The same value as E2EUsername in the settings of the bot.",
+            "source": "Chosen by the maintainer.",
+            "format": "One line of text.",
+            "rotation": "When the account changes, together with the settings of the bot.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_E2E_USER_CREDENTIALS",
+            "scope": "repository",
+            "purpose": "The password of that account. The same value as E2EPassword in the settings of the bot.",
+            "source": "Chosen by the maintainer.",
+            "format": "One line of text.",
+            "rotation": "The password rotation of the company, together with the settings of the bot.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "ANTHROPIC_API_KEY",
+            "scope": "repository",
+            "purpose": "The key of the three automations that use an AI: test analysis of pull requests, documentation review and triage of end-to-end failures.",
+            "source": "Anthropic Console",
+            "format": "One line of text.",
+            "rotation": "The key rotation of the company.",
+            "requiredBy": [
+                "aux",
+                "e2e"
+            ]
+        },
+        {
+            "name": "GH_TOKEN",
+            "scope": "repository",
+            "purpose": "The token of the comment command that overrides the test analysis.",
+            "source": "GitHub (fine-grained personal access token, this repository only)",
+            "format": "One line of text.",
+            "rotation": "The expiry chosen when it is created.",
+            "requiredBy": [
+                "aux"
+            ]
+        },
+        {
+            "name": "SNYK_TOKEN",
+            "scope": "repository",
+            "purpose": "The Snyk token that builds the software bill of materials.",
+            "source": "Snyk",
+            "format": "One line of text.",
+            "rotation": "When the Snyk token is replaced.",
+            "requiredBy": [
+                "aux"
+            ]
+        },
+        {
+            "name": "MATTERMOST_BUILD_GH_TOKEN",
+            "scope": "repository",
+            "purpose": "The token that lets a tag pushed by the release script start the release.",
+            "source": "GitHub (fine-grained personal access token, Contents write on this repository only)",
+            "format": "One line of text.",
+            "rotation": "The expiry chosen when it is created.",
+            "requiredBy": [
+                "release-script",
+                "optional"
+            ]
+        },
+        {
+            "name": "MM_DESKTOP_BUILD_SENTRYDSN",
+            "scope": "repository",
+            "purpose": "Not registered: error reporting is out of scope. Without a value no reporting address is built into the app.",
+            "source": "",
+            "format": "",
+            "rotation": "",
+            "requiredBy": [
+                "unregistered"
+            ]
+        },
+        {
+            "name": "WEBHOOK_URL_TEST_PR_ANALYSIS_HUB",
+            "scope": "repository",
+            "purpose": "Not registered: the channel notification of the test analysis carries an icon from mattermost.com that is fixed inside the Mattermost reusable workflow. Without a value the notification is skipped.",
+            "source": "",
+            "format": "",
+            "rotation": "",
+            "requiredBy": [
+                "unregistered"
+            ]
+        },
+        {
+            "name": "CURSOR_DESKTOP_CMT_AUTOFIX_WEBHOOK_URL",
+            "scope": "repository",
+            "purpose": "Not registered: hands compatibility matrix failures to an external auto-fix service. Without a value they are written to the run summary only.",
+            "source": "",
+            "format": "",
+            "rotation": "",
+            "requiredBy": [
+                "unregistered"
+            ]
+        },
+        {
+            "name": "CURSOR_DESKTOP_CMT_AUTOFIX_WEBHOOK_KEY",
+            "scope": "repository",
+            "purpose": "Not registered: the key of the same external auto-fix service.",
+            "source": "",
+            "format": "",
+            "rotation": "",
+            "requiredBy": [
+                "unregistered"
+            ]
+        }
+    ],
+    "variables": [
+        {
+            "name": "OTALK_DAILY_BUILDS_BUCKET",
+            "purpose": "The bucket name of the daily builds storage.",
+            "example": "A bucket name on one line.",
+            "requiredBy": [
+                "nightly"
+            ]
+        },
+        {
+            "name": "UNIFIED_CI_USERNAME",
+            "purpose": "The author name of the version commit the release script creates.",
+            "example": "A name.",
+            "requiredBy": [
+                "release-script",
+                "optional"
+            ]
+        },
+        {
+            "name": "UNIFIED_CI_EMAIL",
+            "purpose": "The author address of the version commit the release script creates.",
+            "example": "An address.",
+            "requiredBy": [
+                "release-script",
+                "optional"
+            ]
+        },
+        {
+            "name": "PR_TEST_ANALYSIS_DRY_RUN",
+            "purpose": "When true, the test analysis always sets a successful commit status and writes its result to the run summary only.",
+            "example": "true",
+            "requiredBy": [
+                "aux",
+                "optional"
+            ]
+        },
+        {
+            "name": "CLAUDE_MODEL",
+            "purpose": "The model the test analysis uses. Without it the default of the workflow applies.",
+            "example": "A model name.",
+            "requiredBy": [
+                "aux",
+                "optional"
+            ]
+        },
+        {
+            "name": "E2E_TRIAGE_MODE",
+            "purpose": "Whether the triage of end-to-end failures changes commit statuses. Without it the mode is enforce.",
+            "example": "report-only",
+            "requiredBy": [
+                "e2e",
+                "optional"
+            ]
+        }
+    ],
+    "protections": [
+        {
+            "name": "Write access",
+            "expected": "Only people who can be trusted with the signing credentials. Everyone else has the Read or Triage role.",
+            "level": "required"
+        },
+        {
+            "name": "Tag ruleset v*",
+            "expected": "Restrict creations, Restrict updates, Restrict deletions and Block force pushes. Only Repository admin is on the bypass list.",
+            "level": "required"
+        },
+        {
+            "name": "Branch ruleset master and release-*",
+            "expected": "Restrict deletions and Block force pushes. master also requires linear history.",
+            "level": "required"
+        },
+        {
+            "name": "Approval of workflow runs from fork pull requests",
+            "expected": "Require approval for all external contributors.",
+            "level": "required"
+        },
+        {
+            "name": "Role of the release storage (AWS)",
+            "expected": "The trust policy limits sub to the master branch and to v* tags of this repository. aud is sts.amazonaws.com.",
+            "level": "required"
+        },
+        {
+            "name": "Default workflow permissions",
+            "expected": "Read repository contents and packages permissions.",
+            "level": "required"
+        },
+        {
+            "name": "Runners",
+            "expected": "GitHub-hosted runners only. No self-hosted runner is attached to the repository.",
+            "level": "required"
+        },
+        {
+            "name": "Token and server of the bot",
+            "expected": "The token of the bot is limited to this repository, and the people who administer its server are within the scope of write access.",
+            "level": "required"
+        },
+        {
+            "name": "Upload policy of the report service",
+            "expected": "Only the OIDC token of this repository is accepted, and the repository check is enforced.",
+            "level": "required"
+        },
+        {
+            "name": "Direct pushes to master",
+            "expected": "Require a pull request before merging is on for master, or only repository admins may push to it. A run on master can take the role of the release storage.",
+            "level": "recommended"
+        },
+        {
+            "name": "Push protection",
+            "expected": "Secret Protection and Push protection are on for the repository.",
+            "level": "recommended"
+        },
+        {
+            "name": "Pull requests by GitHub Actions",
+            "expected": "Allow GitHub Actions to create and approve pull requests is off.",
+            "level": "recommended"
+        },
+        {
+            "name": "Pinned actions",
+            "expected": "Require actions to be pinned to a full-length commit SHA is on.",
+            "level": "recommended"
+        },
+        {
+            "name": "Required status checks for the end-to-end tests",
+            "expected": "Once the end-to-end tests are stable, e2e/linux, e2e/macos and e2e/windows are required on master.",
+            "level": "recommended"
+        }
+    ],
+    "labels": [
+        {
+            "name": "E2E/Run",
+            "purpose": "Added by e2e-pr-trigger.yml. The bot starts the end-to-end tests when it sees it.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "E2E/Override",
+            "purpose": "Sets the end-to-end statuses to passed. Used when the test infrastructure is down.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "E2E/Reset-Servers",
+            "purpose": "The bot deletes the test servers of the pull request when it sees it.",
+            "requiredBy": [
+                "e2e"
+            ]
+        },
+        {
+            "name": "Docs/Needed",
+            "purpose": "Added by the documentation review to pull requests that need a documentation change.",
+            "requiredBy": [
+                "aux"
+            ]
+        },
+        {
+            "name": "Build Apps for PR",
+            "purpose": "Starts the signed test build of a pull request.",
+            "requiredBy": [
+                "optional"
+            ]
+        }
+    ],
+    "externalServices": [
+        {
+            "name": "Report service",
+            "purpose": "Receives the test results, builds the report and is read by the status jobs.",
+            "source": "mattermost/mattermost-test-system-io",
+            "forkRequired": "Yes. The upload action carries the address of the report server and takes no other address.",
+            "connectedBy": [
+                "brand value distribution.e2e.reportsUrl",
+                "uses: of the upload action in e2e-functional-template.yml and e2e-policy.yml"
+            ]
+        },
+        {
+            "name": "Server provisioning",
+            "purpose": "Creates and deletes the test servers on request.",
+            "source": "mattermost/mattermost-cloud and the Mattermost Operator",
+            "forkRequired": "No. The storage and database types the bot asks for have to be in place.",
+            "connectedBy": [
+                "Nothing in this repository. Only the bot calls it."
+            ]
+        },
+        {
+            "name": "Bot",
+            "purpose": "Watches labels, pushes and release candidate tags, asks for servers and calls the workflows.",
+            "source": "mattermost/matterwick",
+            "forkRequired": "Yes. It does not set the server image, so the fork sets the image of the O'talk server.",
+            "connectedBy": [
+                "repository webhook",
+                "token of the bot",
+                "labels E2E/Run and E2E/Reset-Servers",
+                "secrets MM_DESKTOP_E2E_USER_NAME and MM_DESKTOP_E2E_USER_CREDENTIALS (the same values as in the settings of the bot)"
+            ]
+        }
+    ],
+    "allowedActions": [
+        {
+            "path": "mattermost/action-mattermost-notify",
+            "note": "Does not reach a Mattermost server. Posts to the webhook address it is given."
+        },
+        {
+            "path": "mattermost/mattermost/.github/workflows/i18n-project-check.yml",
+            "note": "Does not reach a Mattermost server."
+        },
+        {
+            "path": "mattermost/actions/delivery/update-commit-status",
+            "note": "Does not reach a Mattermost server. Writes the commit status of the repository it is given."
+        },
+        {
+            "path": "mattermost/actions-workflows/.github/workflows/snyk-sbom.yml",
+            "note": "Does not reach a Mattermost server. Reaches Snyk and the releases of this repository."
+        },
+        {
+            "path": "mattermost/mattermost-test-automation-toolkit/actions/e2e-test-triage",
+            "note": "Reads the Mattermost report server when tsio-base-url is empty, so that input is always passed."
+        },
+        {
+            "path": "mattermost/mattermost-test-automation-toolkit/actions/e2e-test-rerun",
+            "note": "Does not reach a Mattermost server."
+        },
+        {
+            "path": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis.yml",
+            "note": "Does not reach a Mattermost server. The notification webhook is not registered."
+        },
+        {
+            "path": "mattermost/mattermost-test-automation-toolkit/.github/workflows/pr-test-analysis-override.yml",
+            "note": "Does not reach a Mattermost server. The notification webhook is not registered."
+        }
+    ],
+    "forbiddenPatterns": [
+        {
+            "pattern": "mattermost[a-z0-9-]*\\.(com|cloud|io|org|net|dev)\\b",
+            "description": "A Mattermost server (releases.mattermost.com, test-io.test.mattermost.com, *.mattermost.cloud and so on) or mail address."
+        },
+        {
+            "pattern": "uses:\\s*mattermost/mattermost-test-system-io",
+            "description": "The action that uploads results to the Mattermost report server."
+        },
+        {
+            "pattern": "mattermost-desktop-daily-builds",
+            "description": "The Mattermost daily builds storage."
+        },
+        {
+            "pattern": "MattermostRelease",
+            "description": "The Mattermost notification name."
+        },
+        {
+            "pattern": "mattermost/(desktop|docs)(?![\\w-])",
+            "description": "A Mattermost repository that is written to or checked out."
+        },
+        {
+            "pattern": "mattermost\\.atlassian\\.net",
+            "description": "The Mattermost issue tracker."
+        }
+    ]
+}

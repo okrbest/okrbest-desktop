@@ -7,7 +7,14 @@
 // electron-builder loads the .ts configuration through jiti, which is why this
 // module is CommonJS.
 
+const path = require('path');
+
+const {writeMasEntitlements} = require('./masEntitlements');
+const {assertSigningValues} = require('./signingGuard');
+
 const brand = require('../../brand.json');
+
+const REPOSITORY_ROOT = path.resolve(__dirname, '../../..');
 
 // The product is packaged under the file name: the executable, the install
 // folder and the user data folder are all made from `productName`, and the
@@ -206,6 +213,97 @@ function protocols() {
     };
 }
 
+// Windows code signing with the Azure signing service. The account, the
+// certificate profile, the service address and the publisher name are public
+// values of the brand definition; the credentials reach the build through the
+// environment. electron-builder.ts adds the signing options only when
+// AZURE_CLIENT_ID is set, and it carries the upstream account: every value that
+// names who signs is replaced here, whatever the upstream file says.
+const AZURE_SIGNING_FIELDS = [
+    ['codeSigningAccountName', 'accountName'],
+    ['certificateProfileName', 'certificateProfileName'],
+    ['endpoint', 'endpoint'],
+    ['publisherName', 'publisherName'],
+];
+
+function azureSignOptions(upstreamOptions) {
+    if (!process.env.AZURE_CLIENT_ID) {
+        // No signing environment: a developer machine or the pull request checks. The package is not signed.
+        return null;
+    }
+
+    const values = brand.distribution.windows.signing;
+    const empty = AZURE_SIGNING_FIELDS.filter(([, name]) => !values[name]).map(([, name]) => `distribution.windows.signing.${name}`);
+    if (empty.length > 0) {
+        throw new Error(`AZURE_CLIENT_ID is set, but these values of brand/brand.json are empty: ${empty.join(', ')}`);
+    }
+
+    return {
+        ...upstreamOptions,
+        ...Object.fromEntries(AZURE_SIGNING_FIELDS.map(([option, name]) => [option, values[name]])),
+    };
+}
+
+// The Mac App Store build is signed with a copy of the upstream entitlements in
+// which the team and the app identifier are the ones of the brand. The copy is
+// written by the beforePack hook below. It goes to the output directory: dist/
+// is packed into the app as a whole.
+const MAS_ENTITLEMENTS = 'release/brand/entitlements.mas.plist';
+
+function signing(config) {
+    return {
+        win: {
+            ...config.win,
+            azureSignOptions: azureSignOptions(config.win?.azureSignOptions),
+        },
+        mas: {
+            ...config.mas,
+            entitlements: MAS_ENTITLEMENTS,
+        },
+    };
+}
+
+// The hook electron-builder runs before it packages a target. The signing guard
+// runs first and the upstream hook after it, so a workflow that has to sign
+// stops before anything is packaged when a signing value is missing.
+function runHook(hook, context) {
+    if (!hook) {
+        return undefined;
+    }
+    if (typeof hook === 'function') {
+        return hook(context);
+    }
+
+    // electron-builder takes the hook as a path from the project directory.
+    // eslint-disable-next-line global-require
+    const loaded = require(path.resolve(REPOSITORY_ROOT, hook));
+    return (loaded.default || loaded)(context);
+}
+
+// `hooks` is applied before `signing`, so `config` still carries the upstream
+// hook and the upstream entitlements file.
+function hooks(config) {
+    const upstreamBeforePack = config.beforePack;
+    const upstreamMasEntitlements = config.mas?.entitlements;
+
+    return {
+        beforePack: async (context) => {
+            assertSigningValues(context);
+
+            if (context.electronPlatformName === 'mas' && upstreamMasEntitlements) {
+                writeMasEntitlements({
+                    source: path.resolve(REPOSITORY_ROOT, upstreamMasEntitlements),
+                    destination: path.resolve(REPOSITORY_ROOT, MAS_ENTITLEMENTS),
+                    teamId: brand.distribution.apple.teamId,
+                    appId: brand.appId,
+                });
+            }
+
+            await runHook(upstreamBeforePack, context);
+        },
+    };
+}
+
 /**
  * @param {object} config the configuration built by electron-builder.ts
  * @param {object} pkg the contents of package.json
@@ -213,7 +311,7 @@ function protocols() {
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function applyBrand(config, pkg) {
-    return [names, assets, identifiers, protocols, usageDescriptions, policyTemplates, changeNotice].reduce((branded, section) => ({...branded, ...section(branded)}), {...config});
+    return [names, assets, identifiers, protocols, usageDescriptions, policyTemplates, changeNotice, hooks, signing].reduce((branded, section) => ({...branded, ...section(branded)}), {...config});
 }
 
 module.exports = {applyBrand};

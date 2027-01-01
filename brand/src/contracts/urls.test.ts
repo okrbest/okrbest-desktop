@@ -52,14 +52,18 @@ describe('addresses', () => {
 
         it('should keep update notifications as the brand definition says', () => {
             expect(buildConfig.enableUpdateNotifications).toBe(brand.features.updateNotifications);
-            expect(buildConfig.enableUpdateNotifications).toBe(false);
+            expect(buildConfig.enableUpdateNotifications).toBe(true);
         });
 
-        it('should have no update feed and no store pages', () => {
+        it('should read update information from the release address of the brand definition', () => {
             expect(buildConfig.updateNotificationURL).toBe(urls.updateFeed);
+            expect(buildConfig.updateNotificationURL).toBe('https://releases.okrbest.com/desktop');
+        });
+
+        it('should take the Mac App Store page from the brand definition and have no Windows store page', () => {
             expect(buildConfig.macAppStoreUpdateURL).toBe(urls.macAppStoreUpdate);
             expect(buildConfig.windowsStoreUpdateURL).toBe(urls.windowsStoreUpdate);
-            expect([buildConfig.updateNotificationURL, buildConfig.macAppStoreUpdateURL, buildConfig.windowsStoreUpdateURL]).toEqual(['', '', '']);
+            expect(buildConfig.windowsStoreUpdateURL).toBe('');
         });
 
         it('should use the brand addresses for the Linux update pages', () => {

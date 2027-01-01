@@ -37,15 +37,38 @@
         "upgrade": "https://okr.best",
         "changelog": "https://okr.best",
         "linuxUpdate": "https://okr.best",
-        "linuxRelease": "https://okr.best",
+        "linuxRelease": "https://github.com/okrbest/okrbest-desktop/releases/tag",
         "onlineCheck": "https://team.okrbest.com/api/v4/system/ping",
         "academy": "",
-        "updateFeed": "",
+        "updateFeed": "https://releases.okrbest.com/desktop",
         "macAppStoreUpdate": "",
         "windowsStoreUpdate": ""
     },
     "features": {
-        "updateNotifications": false
+        "updateNotifications": true
+    },
+    "distribution": {
+        "windows": {
+            "signing": {
+                "accountName": "",
+                "certificateProfileName": "",
+                "endpoint": "",
+                "publisherName": ""
+            }
+        },
+        "apple": {
+            "teamId": ""
+        },
+        "notifications": {
+            "username": "OtalkRelease",
+            "iconUrl": "https://raw.githubusercontent.com/okrbest/okrbest-desktop/master/brand/assets/linux/app_icon.png"
+        },
+        "e2e": {
+            "reportsUrl": ""
+        },
+        "docs": {
+            "repository": ""
+        }
     },
     "server": {
         "defaultSiteNames": [
