@@ -74,7 +74,7 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 - [X] T003 quickstart.md 1절의 명령 아홉 개를 시작 커밋에서 실행해서 기준선을 `specs/003-otalk-distribution/verification.md`에 적는다
   - 선행: T002
   - 확인: 명령마다 종료 코드, Jest의 묶음 수와 테스트 수를 적는다. `master`(`bfa39833`)의 값은 116개 묶음, 2550개 테스트다
-- [ ] T004 대기인 워크플로 열두 개를 GitHub에서 끈다: `.github/workflows/`의 `nightly-builds.yaml`, `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-functional-template.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml`, `pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`, `snyk-sbom.yml`
+- [X] T004 대기인 워크플로 열두 개를 GitHub에서 끈다: `.github/workflows/`의 `nightly-builds.yaml`, `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-functional-template.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml`, `pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`, `snyk-sbom.yml`
   - 담당: 담당자. 담당자가 승인하면 에이전트가 `gh workflow disable <파일>`로 대신 실행한다(준비 안내 1절)
   - 이유: 이 브랜치의 push와 PR(T025, T052)보다 먼저 꺼야 한다. T038이 `pr-test-analysis.yml`의 실행 조건을 이 저장소로 바꾸면 PR마다 실행이 시작되고, `e2e-pr-trigger.yml`은 PR에 라벨을 붙이고 오지 않는 실행을 기다린다
   - 확인: `gh workflow list --all`에서 열두 개가 꺼진 상태다. 결과를 `specs/003-otalk-distribution/verification.md`에 적는다

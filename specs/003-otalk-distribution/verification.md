@@ -21,7 +21,7 @@
 | 실행 스킬 | `executing-plans`. 과제를 이 세션에서 순차로 실행한다. 서브에이전트에 과제를 나눠 맡기지 않았다 |
 | 순차 실행을 고른 이유 | 담당자가 위임을 따로 요청하지 않았고, 과제 다수가 `brand/automation.json`과 기록 네 곳을 차례로 고친다 |
 | 보조 스크립트 | `executing-plans`의 `task-start`, `task-done`은 `### Task N:` 형식을 전제하므로 쓰지 않았다. 완료 상태는 tasks.md, 증거와 결정은 이 파일에 적는다 |
-| 커밋 | 과제별 커밋을 만들지 않았다. 커밋은 담당자의 요청에 따른다(tasks.md의 T001) |
+| 커밋 | 과제별 커밋을 만들지 않았다. A부의 구현과 리뷰 반영이 끝난 뒤 담당자의 요청으로 세 커밋으로 나눠 커밋했다: `8bf4b2ee`(포크 소유의 파일), `778d2071`(원본 파일의 연결 지점과 기록), `56b2f24a`(문서와 검증 기록). 검사는 마지막 커밋에서 통과한다 |
 
 ## 기준선
 
@@ -188,10 +188,8 @@ research.md에 "확인 필요"로 적은 것과 확인한 결과다.
 
 | 항목 | 이유 | 확인할 과제 |
 |---|---|---|
-| 대기인 워크플로 12개를 GitHub에서 끄는 일 | GitHub 설정의 변경이어서 담당자의 승인이 필요하다 | T004 |
 | GitHub가 고친 워크플로 파일을 읽는지 | push와 PR을 하지 않았다. 로컬에서는 YAML 문법만 확인했다 | T025, T052 |
 | 세 운영체제의 PR 검사가 비밀 값 없이 통과하는지 | PR이 필요하다 | T052 |
-| Linux arm64의 패키징 | 교차 컴파일러가 없다 | T052의 CI, T069 |
 | Windows와 macOS에서의 서명 절과 감싼 `beforePack` | 이 환경은 Linux다 | T052의 CI(서명 없는 빌드), T069(서명) |
 | 사전 점검 워크플로의 실제 실행(재사용 워크플로의 호출, 권한, `aws s3 ls`의 종료 코드) | 태그의 실행이 필요하다 | T069 |
 | 저장소 설정 점검의 실제 실행 | 결정 기록의 T042 | T068 |
@@ -285,4 +283,37 @@ research.md에 "확인 필요"로 적은 것과 확인한 결과다.
 
 A부에서 남은 과제는 담당자의 승인이 필요한 세 개다: T004(워크플로 12개를 끄는 일), T025(작업 브랜치의 push와 초안 PR), T052(PR과 반영). 새로 더할 과제는 없다.
 구현과 검증에서 달라진 설계는 모두 해당 문서에 반영했다(명세의 Edge Cases 두 항목, research R3·R6·R8·R9·R11·R13·R14, 데이터 모델의 자동화 목록, 계약 문서 두 개, 준비 안내 두 개).
+
+### T004: 대기인 워크플로를 끈 결과 (2027-01-02)
+
+담당자의 승인을 받아 `gh workflow disable <파일> -R okrbest/okrbest-desktop`으로 열두 개를 껐다. 작업 브랜치를 올리기 전에 했다.
+
+`nightly-builds.yaml`, `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-functional-template.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml`,
+`pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`, `snyk-sbom.yml`
+
+끈 뒤 `gh workflow list --all`의 상태를 `brand/automation.json`의 `enabledOnGitHub`와 대조했다. 목록의 28개 가운데 27개가 기대한 상태와 같고, 꺼진 것은 열두 개다.
+나머지 하나(`otalk-release-preflight.yml`)는 이 기능이 새로 만든 파일이어서 `master`에 반영되기 전에는 GitHub의 목록에 없다.
+
+### T025, T052: 작업 브랜치의 push와 PR (2027-01-02)
+
+담당자의 승인을 받아 `003-otalk-distribution-impl`을 origin에 올리고 `master`로 가는 PR 40을 열었다. T025의 초안 PR은 따로 열지 않고 이 PR로 같은 확인을 했다.
+
+첫 실행(커밋 `56b2f24a`)의 결과:
+
+| 확인한 것 | 결과 |
+|---|---|
+| 시작한 워크플로 | `ci`, `CodeQL`, `Workflow wiring` 세 개. 꺼 둔 워크플로(종단 테스트의 라벨 붙이기, PR의 테스트 분석, 문서 영향 검토)는 시작하지 않았다(FR-031) |
+| 워크플로 파일 | "workflow file issue"로 실패한 실행이 없다. 사전 점검을 호출하는 부분은 태그의 실행에서만 평가되므로 T069에서 확인한다 |
+| `build-linux` | 통과(10분 17초). Linux arm64의 패키징이 여기에 들어 있다 |
+| `build-mac-no-dmg` | 통과(6분 8초). 서명 값 없이 감싼 `beforePack`이 macOS에서 동작한다 |
+| `build-win-no-installer` | **실패**. 테스트 단계에서 1건 실패(2796건 통과, 17건 건너뜀) |
+| `report-test-results` | **실패**. Windows의 테스트 단계가 실패해서 결과 파일이 올라가지 않은 결과다 |
+| `Analyze (javascript)`, `CodeQL`, `Workflow wiring` | 통과 |
+
+Windows의 실패는 `systematic-debugging`의 순서로 다뤘다.
+
+- 증상: `brand/src/ci/preflight.test.js`의 "should run the check of this directory and be started by a call only" 한 건이 Windows에서만 실패했다.
+- 원인: 검사의 정규식이 줄바꿈을 `\n`으로 고정해 두었다. 저장소에 `.gitattributes`가 없어서 Windows의 러너는 워크플로 파일을 CRLF로 받는다. 같은 파일을 CRLF로 바꾼 글자에 정규식을 적용해서 로컬에서 재현했다(LF는 맞고 CRLF는 맞지 않는다).
+- 제품 코드의 문제가 아니다. 같은 파일을 읽는 다른 검사와 자동화 점검은 Windows에서 통과했다.
+- 고친 것: 그 묶음의 검사 세 개를 LF와 CRLF 두 가지로 모두 돌리게 하고(CRLF 쪽이 실패하는 것을 먼저 확인했다) 정규식이 두 줄바꿈을 모두 받게 했다. 로컬의 `npm run check`는 종료 코드 0, 125개 묶음 2817건이다.
 
