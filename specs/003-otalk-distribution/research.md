@@ -91,6 +91,7 @@
 | `.github/actions/e2e-triage/action.yml` | 실패를 분류하는 공개 액션을 부른다. 그 액션은 `tsio-base-url` 입력이 비어 있으면 Mattermost의 서버에서 보고서를 읽는다. 지금은 그 입력을 넘기지 않는다 |
 | `compatibility-matrix-testing.yml` 136행 | 커밋 상태를 쓸 저장소가 `mattermost/desktop`으로 적혀 있다 |
 | `e2e/utils/cmt-channel-notify.js` 964행 | 채널 알림의 아이콘이 `mattermost.com`의 주소다 |
+| `e2e/utils/cmt-channel-notify.js` 342·381·655행, `e2e/utils/cmt-triage-verdict.js` 726행 | 보고서에 저장소 이름이 없을 때 쓰는 기본값이 `mattermost/desktop`이다. 알림의 링크와 분류 결과에 들어간다. 계획에서는 놓쳤고 구현에서 찾았다 |
 
 `e2e-pr-trigger.yml`, `e2e-post-os-status.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `e2e-install.yml`에는 Mattermost의 값이 없다.
 
@@ -183,9 +184,15 @@
 
 `release.yaml`과 `release-mas.yaml`은 맨 앞에 이 워크플로를 호출하는 작업을 두고, 첫 작업이 그 작업을 기다리게 한다. 호출하는 작업에는 `id-token: write`와 `contents: read`를 준다.
 
-**Rationale**: 준비물이 빠졌을 때 무엇이 없는지 알리는 일(FR-024), 같은 버전을 다시 올리지 않는 일, 원본과 이름이 같은 태그나 버전이 맞지 않는 태그를 멈추는 일(명세의 Edge Cases)을 한 곳에서 한다.
-승인 단계가 없으므로 이 점검이 잘못 올린 태그를 멈추는 유일한 자동 장치다. 빌드를 시작하기 전에 멈추므로 절반만 올라간 릴리스가 생기지 않는다(FR-008).
+**Rationale**: 준비물이 빠졌을 때 무엇이 없는지 알리는 일(FR-024), 같은 버전을 다시 올리지 않는 일, 버전이 맞지 않는 태그나 릴리스 브랜치 밖의 커밋에 올린 태그를 멈추는 일(명세의 Edge Cases)을 한 곳에서 한다.
+승인 단계가 없으므로 이 점검이 잘못 올린 태그를 멈추는 자동 장치다. 빌드를 시작하기 전에 멈추므로 절반만 올라간 릴리스가 생기지 않는다(FR-008).
 로직이 포크 소유 파일에 있어서 원본의 워크플로에는 호출 블록과 `needs:` 한 줄만 들어간다.
+
+**한계(구현 뒤의 리뷰에서 확인했다)**: GitHub는 태그가 가리키는 커밋에 있는 워크플로 파일을 실행한다. 그래서 이 점검은 이 기능이 반영된 뒤의 커밋에 올린 태그에만 동작한다.
+원본의 태그나 이 기능보다 앞선 커밋에 올린 태그는 사전 점검이 없는 그 커밋의 `release.yaml`을 실행하고, 비밀 값의 이름이 원본과 같아서(R1) OKR Best의 값이 그대로 전달된다.
+원본의 커밋에서는 패키징 설정이 Mattermost의 서명 계정을 가리켜서 Windows의 서명이 실패하고 올리기까지 가지 않지만, 이것은 우연히 그런 것이고 macOS의 빌드는 OKR Best의 인증서로 서명된다.
+이 경우를 막는 것은 `v*` 태그의 규칙(R2)과 원본의 태그를 origin에 올리지 않는 절차(R8)다. 커밋과 관계없이 막으려면 올리는 부분을 포크 소유의 워크플로로 옮기고 역할의 조건을 그 워크플로로 좁혀야 한다. 담당자가 정할 일이다.
+`release.yaml`의 작업이 모두 사전 점검을 기다리는지는 자동화 점검이 확인한다. 원본 동기화에서 `needs:` 한 줄이 빠지면 점검이 실패한다.
 
 **Alternatives considered**:
 
@@ -239,11 +246,13 @@
 
 ### R6. 스토어용 권한 파일은 빌드할 때 원본의 파일에서 만든다
 
-**Decision**: `resources/mac/entitlements.mas.plist`는 고치지 않는다. 스토어용 빌드를 시작할 때 감싼 `beforePack`이 그 파일을 읽어서 원본의 팀 식별자와 앱 식별자를 브랜드 값으로 바꾼 파일을 `dist/brand/entitlements.mas.plist`에 쓰고,
+**Decision**: `resources/mac/entitlements.mas.plist`는 고치지 않는다. 스토어용 빌드를 시작할 때 감싼 `beforePack`이 그 파일을 읽어서 원본의 팀 식별자와 앱 식별자를 브랜드 값으로 바꾼 파일을 `release/brand/entitlements.mas.plist`에 쓰고,
 서명 절이 `mas.entitlements`를 그 경로로 돌린다. 바꾸는 항목은 `com.apple.security.application-groups`, `com.apple.application-identifier`, `com.apple.developer.team-identifier` 세 개다.
 바꾼 결과에 원본의 팀 식별자나 `Mattermost`가 남아 있으면 실패한다.
 스토어의 O'talk 페이지 주소(`urls.macAppStoreUpdate`)는 App Store Connect에 앱을 등록하면 나오는 번호로 채운다. 이 값과 팀 식별자가 비어 있으면 스토어용 빌드는 R5에 따라 실패한다.
 `fastlane/Fastfile`과 `release-mas.yaml`의 절차는 그대로 쓴다.
+
+권한 파일을 쓰는 자리는 산출 디렉터리(`release/`)다. `dist/`는 통째로 앱 안에 들어가므로 거기에 쓰면 이 파일이 앱에 실린다.
 
 **Rationale**: 단계 1에서 `resources/`의 원본 파일을 고치지 않기로 했다. 복사본을 커밋하면 원본이 권한 항목을 더하거나 뺄 때 복사본이 낡는다.
 빌드할 때 만들면 원본의 변경을 그대로 이어받고, 포크는 바꾸는 규칙 하나만 가진다. 바꾸는 함수는 순수 함수여서 단위 테스트로 FR-017(원본의 팀 식별자가 남지 않는다)을 확인할 수 있다.
@@ -290,7 +299,9 @@
 
 - O'talk의 `v*` 태그만 origin에 올린다. 원본의 태그는 origin에 올리지 않는다.
 - 유지보수자의 로컬 저장소는 원본의 태그를 받지 않게 설정한다(`git config remote.upstream.tagOpt --no-tags`). 유지보수자용 문서에 적는다.
-- 원본의 태그가 실수로 올라오면 사전 점검에서 멈춘다(R3: 태그의 커밋이 릴리스 브랜치에 없다).
+- 원본의 태그가 origin에 올라오면 사전 점검으로는 멈추지 못한다(R3의 한계). 그래서 올라오지 않게 한다.
+  원본의 릴리스 스크립트는 `git push --follow-tags`를 안내하는데, 이 명령은 올리는 커밋에서 닿을 수 있는 주석 태그를 모두 올린다. 원본을 받아 온 로컬 저장소에는 원본의 태그가 남아 있으므로,
+  로컬에서 태그를 올릴 때는 이미 받아 둔 원본의 태그를 먼저 지우고 브랜치와 태그를 이름으로 지정해서 올린다. 절차는 유지보수자용 문서에 적는다.
 - 태그를 만드는 권장 경로는 `run-release-script.yml`이다. GitHub에서 돌기 때문에 로컬의 태그와 부딪치지 않는다.
 
 `scripts/release.sh`는 한 줄을 고친다. 스크립트가 Mattermost의 원격을 찾는 패턴을 OKR Best의 것으로 바꿔서, 안내하는 push 명령이 origin을 가리키게 한다.
@@ -316,7 +327,9 @@ OKR Best의 토큰(이 저장소의 Contents 쓰기 권한만 가진 세분화�
 원본의 `scripts/generate_release_markdown.sh`와 `scripts/generate_release_post.sh`는 고치지 않고, 자동화 목록에 "대체됨"으로 적는다.
 
 - 안내문: 기준 주소와 패키지 이름을 브랜드 정의에서 읽는다. 실제로 만들어진 파일의 목록에서 링크를 만들고, 체크섬은 내려받지 않고 올릴 파일에서 계산한다. 변경 기록의 주소는 `urls.changelog`다.
-- 알림 글: 이전 태그가 없어도 실패하지 않는다. PR 링크는 이 저장소를 가리키고, Mattermost의 Jira 링크는 만들지 않는다.
+- 알림 글: 이전 태그가 없어도 실패하지 않는다. 릴리스 페이지의 링크는 이 저장소를 가리킨다. 커밋 제목의 PR 번호와 티켓 번호는 링크로 만들지 않고 글자로 둔다.
+  제목의 `(#번호)`는 거의 모두 원본의 PR 번호여서, 이 저장소로 링크하면 다른 PR이 열리고 원본으로 링크하면 FR-010을 어긴다.
+  변경 목록은 이전 태그부터의 커밋 제목 전체에서 만들고 40건에서 자른다. 글이 서버의 길이 제한을 넘으면 릴리스의 마지막 작업이 실패하기 때문이다.
 
 **Rationale**: 원본의 안내문 스크립트는 주소와 파일 이름 스물다섯 줄이 글자로 적혀 있어서 제자리에서 고치면 거의 전체가 바뀐다.
 원본의 알림 스크립트는 이전 버전의 태그가 없으면 실패하는데, O'talk의 첫 릴리스에는 이전 태그가 없다. Node.js 스크립트로 두면 Jest로 테스트할 수 있다(FR-010).
@@ -345,15 +358,17 @@ OKR Best의 토큰(이 저장소의 Contents 쓰기 권한만 가진 세분화�
 
 | 파일 | 고치는 것 |
 |---|---|
-| `nightly-builds.yaml` | 맨 위에 `permissions`(`contents: write`, `id-token: write`)를 더한다. 태그 작성자를 바꾼다(R10) |
-| `nightly-main.yml` | 링크 세 줄을 바꾼다(R10) |
-| `nightly-rainforest.yml` | 시험용 저장소의 이름을 저장소 변수 `OTALK_DAILY_BUILDS_BUCKET`으로 바꾸고 `--acl public-read`를 뺀다 |
+| `nightly-builds.yaml` | 맨 위의 권한을 읽기로 두고, 태그를 올리는 작업에 `contents: write`를, `nightly-main.yml`을 호출하는 작업에 `id-token: write`를 준다. 태그 작성자를 바꾼다(R10) |
+| `nightly-main.yml` | 링크 세 줄을 바꾼다(R10). 맨 위의 권한을 읽기로 둔다 |
+| `nightly-rainforest.yml` | 시험용 저장소의 이름을 저장소 변수 `OTALK_DAILY_BUILDS_BUCKET`으로 바꾸고 `--acl public-read`를 뺀다. 파일의 이름을 바꾸는 두 줄의 패턴을 O'talk의 패키지 이름에 맞춘다 |
 
 준비물이 등록되기 전에는 GitHub에서 `nightly-builds.yaml`을 꺼 둔다. 준비물을 등록하고 손으로 한 번 실행해서 확인한 뒤에 켠다.
 켜진 상태에서 서명 값이 빠지면 R5에 따라 빌드가 실패하고 없는 항목을 알린다.
 
 **Rationale**: 원본의 나이틀리는 개발 중인 판을 서명해서 배포 저장소의 나이틀리 폴더에 올리고 `nightly.txt`를 갱신하며, 스토어용 빌드를 시험 배포로 올리고, 같은 빌드를 시험용 저장소에도 올린다.
 OKR Best의 값으로 바꾸면 그대로 동작한다(FR-028). 권한을 파일에 명시하면 저장소의 기본 권한이 읽기여도 호출되는 워크플로가 필요한 권한을 받는다. 첫 실행에서 확인한다.
+권한은 작업 단위로 준다. 맨 위에 쓰기 권한을 두면 의존 패키지의 코드가 도는 빌드 작업까지 배포 저장소의 역할을 받을 수 있는 토큰을 갖는다(구현 뒤의 리뷰에서 고쳤다).
+시험용 파일의 이름을 바꾸는 패턴은 계획에서 놓쳤다. 원본의 패턴은 `mattermost`로 시작하는 파일만 바꾸므로 그대로 두면 아무 파일도 바뀌지 않는다.
 `--acl public-read`는 새로 만든 버킷의 기본 설정(ACL 비활성)에서 실패한다. 시험용 빌드를 누구에게 공개할지는 버킷의 정책으로 담당자가 정하는 것이 맞다.
 
 **Alternatives considered**:
@@ -397,7 +412,8 @@ OKR Best가 운영하는 것은 세 가지이고, 모두 저장소 밖에 있다
 | `.github/workflows/e2e-functional.yml` | 알림의 링크에 쓰는 주소 한 줄 |
 | `.github/actions/e2e-triage/action.yml` | 분류 액션에 `tsio-base-url`을 넘기는 한 줄 |
 | `.github/workflows/compatibility-matrix-testing.yml` | 커밋 상태를 쓸 저장소를 `${{ github.repository }}`로 바꾸는 한 줄 |
-| `e2e/utils/cmt-channel-notify.js` | 알림의 아이콘 한 줄(FR-030) |
+| `e2e/utils/cmt-channel-notify.js` | 알림의 아이콘 한 줄(FR-030), 기본 저장소 이름 세 곳 |
+| `e2e/utils/cmt-triage-verdict.js` | 기본 저장소 이름 한 곳 |
 
 - 결과 수집 서비스의 주소는 브랜드 정의(`distribution.e2e.reportsUrl`)에 두고, 위의 세 곳에 적힌 주소가 그 값과 같은지 자동화 점검이 확인한다. 알림의 아이콘도 같은 방식으로 확인한다.
 - OIDC의 대상 이름(`mattermost-test-system-io`)은 바꾸지 않는다. 이름일 뿐이고, OKR Best의 서버가 같은 이름을 받게 설정하면 이 저장소의 파일을 더 고칠 필요가 없다.
@@ -459,6 +475,7 @@ OKR Best가 운영하는 것은 세 가지이고, 모두 저장소 밖에 있다
 | `i18n.yml`, `codeql-analysis.yml`, `scorecards-analysis.yml`, `ci.yaml`, `workflow-check.yml` | 비밀 값 없이 동작한다 | 없음 | 없음 |
 
 - 저장소 이름은 글자로 적지 않고 `github.repository`로 쓴다. 저장소의 이름이 바뀌어도 고칠 필요가 없다.
+  `pr-test-analysis-override.yml`에서 `mattermost/desktop`에서만 돌게 하던 조건은 포크가 아닌 저장소에서만 도는 조건(`github.event.repository.fork == false`)으로 바꾼다.
 - 문서 저장소의 이름은 브랜드 정의(`distribution.docs.repository`)에 두고, 워크플로에 적힌 이름이 그 값과 같은지 자동화 점검이 확인한다.
 - PR의 테스트 분석이 보내는 채널 알림은 쓰지 않는다. 비밀 값 `WEBHOOK_URL_TEST_PR_ANALYSIS_HUB`를 등록하지 않으면 알림을 건너뛴다.
   알림의 아이콘이 Mattermost의 재사용 워크플로 안에 `mattermost.com`의 주소로 고정되어 있어서 FR-030과 맞지 않는다. 결과는 PR의 댓글과 커밋 상태로 본다.
@@ -493,12 +510,16 @@ OKR Best가 운영하는 것은 세 가지이고, 모두 저장소 밖에 있다
    - 결과 수집 서비스의 주소와 알림의 아이콘, 문서 저장소의 이름이 적힌 줄이 브랜드 정의의 값과 같다(R12, R13).
    - `mattermost/mattermost-test-system-io`의 액션을 쓰는 줄이 없다. 그 액션은 결과를 Mattermost의 서버로 올린다.
    - "서명 필요"로 표시한 이름이 워크플로 파일의 `name:`과 같다.
+   - 동작하는 워크플로와 `.github/actions/`의 액션이 실행하는 스크립트가 모두 목록에 있다. 목록에 있는 스크립트는 같은 규칙으로 읽는다.
+   - 금지한 값의 목록에 없더라도, 주석이 아닌 줄에 소문자 `mattermost`가 있으면 사람이 보고 고치거나 이유와 함께 허용한다.
+   - 동작하는 워크플로가 `pull_request_target`으로 시작하지 않는다.
+   - `release.yaml`과 `release-mas.yaml`의 모든 작업이 사전 점검을 기다린다.
 2. **저장소 설정의 점검**(`brand/src/ci/checkRepoSettings.js`, 손으로 실행): `gh`로 GitHub의 설정을 읽어 목록의 기대 상태와 비교한다.
    비밀 값의 이름, 저장소 변수, 라벨, 태그와 브랜치의 규칙, 외부 PR의 승인 설정, 워크플로의 켜짐과 꺼짐, 워크플로 기본 권한, 쓰기 권한자의 수, 자체 러너의 유무, 봇으로 가는 웹훅의 유무를 본다. 값은 읽지 않는다. 준비물 점검표로 쓴다.
 
-연결 지점의 기록은 단계 1과 같은 네 곳에 한다(FR-026). 이 기능이 고치는 원본 파일은 열여섯 개다.
+연결 지점의 기록은 단계 1과 같은 네 곳에 한다(FR-026). 이 기능이 고치는 원본 파일은 열일곱 개다.
 릴리스와 나이틀리의 워크플로 다섯 개(`release.yaml`, `release-mas.yaml`, `nightly-builds.yaml`, `nightly-main.yml`, `nightly-rainforest.yml`)와 `scripts/release.sh`,
-종단 테스트의 일곱 개(R12의 표), 보조 자동화의 워크플로 세 개(`pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`)다.
+종단 테스트의 여덟 개(R12의 표), 보조 자동화의 워크플로 세 개(`pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`)다.
 
 **Rationale**: 원본을 받으면 자동화 파일이 자주 바뀐다. Mattermost의 주소가 다시 들어오거나 새 워크플로가 생기면 사람이 알아채기 어렵다. 점검이 품질 게이트 안에 있으면 동기화 브랜치에서 바로 드러난다(FR-020, FR-026, SC-011).
 저장소 설정은 저장소 밖에 있어서 게이트에 넣을 수 없다. 대신 한 명령으로 준비 상태를 볼 수 있게 한다(FR-024, FR-031).

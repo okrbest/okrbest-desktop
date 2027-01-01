@@ -63,7 +63,8 @@
 - 저장소의 웹훅(봇으로 가는 것), 라벨 `E2E/Run`·`E2E/Override`·`E2E/Reset-Servers`
 - 비밀 값: `MM_DESKTOP_E2E_USER_NAME`, `MM_DESKTOP_E2E_USER_CREDENTIALS`, `ANTHROPIC_API_KEY`, `MM_DESKTOP_E2E_WEBHOOK_URL`, `MM_E2E_MASTER_HEALTH_WEBHOOK_URL`, `MM_E2E_RELEASE_WEBHOOK_URL`
 
-호출로만 시작하는 네 개(`e2e-functional-template.yml`, `e2e-policy.yml`, `e2e-install.yml`, `e2e-post-os-status.yml`)는 GitHub에서 끌 필요가 없다. 나머지 여섯 개는 준비가 끝날 때까지 꺼 둔다.
+호출로만 시작하는 세 개(`e2e-policy.yml`, `e2e-install.yml`, `e2e-post-os-status.yml`)는 GitHub에서 끌 필요가 없다. 나머지 일곱 개는 준비가 끝날 때까지 꺼 둔다.
+`e2e-functional-template.yml`은 호출로도 시작하지만 손으로도 실행할 수 있어서 꺼 두는 쪽에 든다. 대기 중에 손으로 실행하면 결과를 Mattermost의 서버로 올리려 한다.
 
 ### PR의 검사와 보조 자동화
 
@@ -92,24 +93,29 @@
 | `scripts/generate_release_markdown.sh` | 대체됨 | `brand/src/ci/releaseNotes.js`(R9) |
 | `scripts/generate_release_post.sh` | 대체됨 | `brand/src/ci/releasePost.js`(R9) |
 | `e2e/utils/tsio-report-status.js` | 대기(준비된 뒤 고쳐서 동작) | 결과 수집 서비스의 주소 한 줄(R12) |
-| `e2e/utils/cmt-channel-notify.js` | 고쳐서 동작 | 알림의 아이콘 한 줄(R12, FR-030) |
+| `e2e/utils/cmt-channel-notify.js` | 고쳐서 동작 | 알림의 아이콘 한 줄과 기본 저장소 이름 세 곳(R12, FR-030) |
+| `e2e/utils/cmt-triage-verdict.js` | 고쳐서 동작 | 기본 저장소 이름 한 곳(R12) |
+| `scripts/ci-retry-network.sh`, `fastlane/Fastfile` | 동작 | 동작하는 워크플로가 실행한다. 점검이 읽게 하려고 목록에 둔다 |
+| `brand/src/ci/preflight.js`, `brand/src/ci/releaseNotes.js`, `brand/src/ci/releasePost.js` | 동작 | 포크 소유. 워크플로가 실행한다 |
+| `.github/actions/e2e-triage/action.yml` | 대기(준비된 뒤 고쳐서 동작) | 분류 액션에 결과 수집 서비스의 주소를 넘기는 한 줄(R12). 저장소 안의 액션이며 자동화 목록의 `scripts[]`에 함께 둔다 |
 
 ## 원본 파일에 넣는 변경
 
-모두 연결 지점으로 기록한다(FR-026). 줄 수는 계획 시점의 어림이다. 열여섯 개다.
+모두 연결 지점으로 기록한다(FR-026). 줄 수는 계획 시점의 어림이다. 열일곱 개다.
 
 | 파일 | 변경 | 필요한 값 |
 |---|---|---|
 | `.github/workflows/release.yaml` | 사전 점검을 호출하는 작업을 맨 앞에 더한다. 첫 작업이 그 작업을 기다리게 한다. 보낸 이 이름과 아이콘 네 줄을 바꾼다. 초안 릴리스 작업의 토큰을 기본 토큰으로 바꾸고 쓰기 권한을 준다. 안내문과 알림 글의 스크립트 호출 두 줄을 바꾼다 | 없음 |
 | `.github/workflows/release-mas.yaml` | 사전 점검을 호출하는 작업을 더하고, 빌드 작업이 그것을 기다리게 한다 | 없음 |
-| `.github/workflows/nightly-builds.yaml` | 맨 위의 `permissions` 세 줄, 태그 작성자 두 줄 | 없음 |
-| `.github/workflows/nightly-main.yml` | 링크의 주소 세 줄 | 없음 |
-| `.github/workflows/nightly-rainforest.yml` | 시험용 저장소의 줄 하나 | 없음 |
+| `.github/workflows/nightly-builds.yaml` | 맨 위의 `permissions`(읽기)와 작업 두 개의 `permissions`, 태그 작성자 두 줄 | 없음 |
+| `.github/workflows/nightly-main.yml` | 링크의 주소 세 줄, 맨 위의 `permissions`(읽기) | 없음 |
+| `.github/workflows/nightly-rainforest.yml` | 시험용 저장소의 줄 하나, 파일의 이름을 바꾸는 패턴 두 줄 | 없음 |
 | `scripts/release.sh` | 원격을 찾는 패턴 한 줄 | 없음 |
 | `.github/workflows/pr-test-analysis.yml` | 실행 조건과 대상 저장소 두 줄을 `github.repository`로 바꾼다 | 없음 |
-| `.github/workflows/pr-test-analysis-override.yml` | 위와 같은 두 줄 | 없음 |
+| `.github/workflows/pr-test-analysis-override.yml` | 실행 조건을 포크가 아닌 저장소에서만 도는 조건으로, 대상 저장소를 `github.repository`로 바꾼다 | 없음 |
 | `.github/workflows/compatibility-matrix-testing.yml` | 커밋 상태를 쓸 저장소 한 줄을 `${{ github.repository }}`로 바꾼다 | 없음 |
-| `e2e/utils/cmt-channel-notify.js` | 알림의 아이콘 한 줄을 브랜드 정의의 아이콘 주소로 바꾼다 | 없음 |
+| `e2e/utils/cmt-channel-notify.js` | 알림의 아이콘 한 줄을 브랜드 정의의 아이콘 주소로 바꾼다. 보고서에 저장소 이름이 없을 때 쓰는 기본값 세 곳을 이 저장소로 바꾼다 | 없음 |
+| `e2e/utils/cmt-triage-verdict.js` | 같은 기본값 한 곳을 이 저장소로 바꾼다 | 없음 |
 | `.github/workflows/e2e-functional-template.yml` | 올리기 액션의 `uses:` 한 줄 | 복제한 액션의 저장소와 커밋 |
 | `.github/workflows/e2e-policy.yml` | 올리기 액션의 `uses:` 한 줄 | 위와 같다 |
 | `.github/workflows/e2e-functional.yml` | `TSIO_BASE_URL` 한 줄 | 결과 수집 서비스의 주소 |
@@ -135,7 +141,7 @@
 | OKR Best가 복제한 결과 수집 서비스 저장소의 올리기 액션 | `e2e-functional-template.yml`, `e2e-policy.yml` | 닿지 않는다. OKR Best의 결과 수집 서비스로 올린다 |
 
 `mattermost/mattermost-test-system-io`의 액션은 허용하지 않는다. 주소가 액션 안에 고정되어 있어서 결과가 Mattermost의 서버로 간다.
-대기인 워크플로가 쓰는 것은 그 워크플로를 켤 때 `brand/automation.json`의 허용 목록에 더한다.
+위의 표에서 Mattermost의 것은 처음부터 `brand/automation.json`의 허용 목록에 둔다. OKR Best의 복제본은 담당자가 저장소와 커밋을 알려 준 뒤에 더한다.
 
 ## 금지하는 값
 
@@ -143,11 +149,10 @@
 
 | 패턴 | 이유 |
 |---|---|
-| `mattermost.com`으로 끝나는 호스트(`releases.`, `test-io.test.`, `docs.` 등) | Mattermost의 서버다 |
+| `mattermost`가 든 호스트(`releases.mattermost.com`, `test-io.test.mattermost.com`, `*.mattermost.cloud` 등)와 메일 주소 | Mattermost의 서버다 |
 | `uses: mattermost/mattermost-test-system-io` | 결과를 Mattermost의 서버로 올리는 액션이다 |
 | `mattermost-desktop-daily-builds` | Mattermost의 시험용 저장소다 |
 | `MattermostRelease` | Mattermost의 알림 이름이다(FR-030) |
-| `@mattermost.com` | Mattermost의 메일 주소다 |
 | 대상으로 쓰인 `mattermost/desktop`, `mattermost/docs` | Mattermost의 저장소에 쓰거나 그것을 받아 온다 |
 | `mattermost.atlassian.net` | Mattermost의 이슈 관리 주소다 |
 
@@ -169,6 +174,12 @@
 9. 종단 테스트의 워크플로가 동작이나 고쳐서 동작이면, 결과 수집 서비스의 주소가 적힌 세 곳(`e2e-functional.yml`, `e2e/utils/tsio-report-status.js`, `.github/actions/e2e-triage/action.yml`)이 브랜드 정의의 `distribution.e2e.reportsUrl`과 같고 그 값이 비어 있지 않다.
 10. `docs-impact-review.yml`이 고쳐서 동작이면, 받아 오는 저장소가 브랜드 정의의 `distribution.docs.repository`와 같고 그 값이 비어 있지 않다.
 11. 종단 테스트의 워크플로 열 개가 같은 쪽(모두 대기이거나 모두 대기가 아니다)에 있다.
+12. 동작과 고쳐서 동작인 워크플로, `.github/actions/`의 액션이 실행하는 스크립트(`scripts/`, `e2e/utils/`, `e2e/helpers/`, `brand/src/ci/`, fastlane)가 목록의 `scripts[]`에 있다. 목록에 있는 스크립트는 3번과 13번으로 읽는다. 목록에 없는 액션은 고치지 않은 원본의 것으로 보고 같은 규칙으로 읽는다.
+13. 금지하는 값의 목록에 없더라도, 동작하는 파일의 주석이 아닌 줄에 소문자 `mattermost`가 있으면 지목한다(`uses:`의 값은 4번이 본다). 값을 바꾸거나 `allowedLiterals`에 이유와 함께 적는다.
+14. 동작과 고쳐서 동작인 워크플로가 `pull_request_target`으로 시작하지 않는다.
+15. `release.yaml`과 `release-mas.yaml`에 사전 점검을 호출하는 작업이 있고, 나머지 작업이 모두 `needs:`로 그 작업에 닿는다.
+
+4번은 소유자의 대소문자를 구분하지 않고, 5번은 `secrets['이름']` 모양도 읽는다.
 
 저장소 설정의 점검(`brand/src/ci/checkRepoSettings.js`)은 [repository-settings.md](repository-settings.md)의 기대 상태와 GitHub의 실제 설정을 비교한다.
 봇과 프로비저너, 결과 수집 서비스의 상태는 저장소 밖에 있어서 이 점검의 대상이 아니다. 그 확인은 [검증 절차](../quickstart.md)의 실행으로 한다.

@@ -67,18 +67,18 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 **Purpose**: 격리 환경과 기준선을 준비하고, 작업 중에 자동화가 잘못 실행되지 않게 한다
 
-- [ ] T001 명세 산출물이 `003-otalk-distribution`에 커밋되어 있는지 확인하고(`3d076d55`와 `specs/003-otalk-distribution/tasks.md`를 담은 커밋), `using-git-worktrees`로 격리 환경을 준비하거나 기존 작업 공간을 확인한 뒤 `npm ci`를 실행한다
+- [X] T001 명세 산출물이 `003-otalk-distribution`에 커밋되어 있는지 확인하고(`3d076d55`와 `specs/003-otalk-distribution/tasks.md`를 담은 커밋), `using-git-worktrees`로 격리 환경을 준비하거나 기존 작업 공간을 확인한 뒤 `npm ci`를 실행한다
   - 확인: `git status --short`가 비어 있다. 커밋은 담당자의 요청에 따른다. worktree가 `.worktrees/` 아래에 있는 동안에는 검사를 worktree 안에서 실행한다(plan.md의 "프로젝트 검토")
-- [ ] T002 `specs/003-otalk-distribution/verification.md`의 뼈대를 만든다: 요청 분류, 기준선, 과제별 실패·통과 증거의 표, 준비물 묶음(준비 A~J)의 상태 표, SC-001~SC-011의 표, research.md의 "확인 필요" 항목과 확인 결과의 표, 미검증 목록, 리뷰 기록
+- [X] T002 `specs/003-otalk-distribution/verification.md`의 뼈대를 만든다: 요청 분류, 기준선, 과제별 실패·통과 증거의 표, 준비물 묶음(준비 A~J)의 상태 표, SC-001~SC-011의 표, research.md의 "확인 필요" 항목과 확인 결과의 표, 미검증 목록, 리뷰 기록
   - 선행: T001
-- [ ] T003 quickstart.md 1절의 명령 아홉 개를 시작 커밋에서 실행해서 기준선을 `specs/003-otalk-distribution/verification.md`에 적는다
+- [X] T003 quickstart.md 1절의 명령 아홉 개를 시작 커밋에서 실행해서 기준선을 `specs/003-otalk-distribution/verification.md`에 적는다
   - 선행: T002
   - 확인: 명령마다 종료 코드, Jest의 묶음 수와 테스트 수를 적는다. `master`(`bfa39833`)의 값은 116개 묶음, 2550개 테스트다
-- [ ] T004 대기인 워크플로 열한 개를 GitHub에서 끈다: `.github/workflows/`의 `nightly-builds.yaml`, `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml`, `pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`, `snyk-sbom.yml`
+- [ ] T004 대기인 워크플로 열두 개를 GitHub에서 끈다: `.github/workflows/`의 `nightly-builds.yaml`, `e2e-pr-trigger.yml`, `e2e-functional.yml`, `e2e-functional-template.yml`, `e2e-label-cleanup.yml`, `e2e-tests-rerun.yml`, `cmt-provisioner.yml`, `compatibility-matrix-testing.yml`, `pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `docs-impact-review.yml`, `snyk-sbom.yml`
   - 담당: 담당자. 담당자가 승인하면 에이전트가 `gh workflow disable <파일>`로 대신 실행한다(준비 안내 1절)
   - 이유: 이 브랜치의 push와 PR(T025, T052)보다 먼저 꺼야 한다. T038이 `pr-test-analysis.yml`의 실행 조건을 이 저장소로 바꾸면 PR마다 실행이 시작되고, `e2e-pr-trigger.yml`은 PR에 라벨을 붙이고 오지 않는 실행을 기다린다
-  - 확인: `gh workflow list --all`에서 열한 개가 꺼진 상태다. 결과를 `specs/003-otalk-distribution/verification.md`에 적는다
-- [ ] T005 [P] `.eslintrc.json`에서 `brand/src/packaging/**/*.js`에 `import/no-commonjs`와 `no-console`을 끄는 기존 재정의의 `files`에 `brand/src/ci/**/*.js`를 더한다. 기본 규칙과 다른 재정의는 바꾸지 않는다
+  - 확인: `gh workflow list --all`에서 열두 개가 꺼진 상태다. 결과를 `specs/003-otalk-distribution/verification.md`에 적는다
+- [X] T005 [P] `.eslintrc.json`에서 `brand/src/packaging/**/*.js`에 `import/no-commonjs`와 `no-console`을 끄는 기존 재정의의 `files`에 `brand/src/ci/**/*.js`를 더한다. 기본 규칙과 다른 재정의는 바꾸지 않는다
   - 주의: 이 파일은 단계 1에서 이미 연결 지점으로 기록되어 있다. 새 항목을 더하지 않고 `brand/UPSTREAM-CHANGES.md`와 `spec-docs/workflow.md`의 설명에 `brand/src/ci/`를 더한다
   - 확인: `require`와 `console.log`를 쓴 임시 파일을 `brand/src/ci/`에 두고 `npx eslint <파일>`이 통과하는지 본 뒤 임시 파일을 지운다. `npm run lint:js-quiet`가 종료 코드 0이다
 
@@ -90,19 +90,19 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 **⚠️ CRITICAL**: 이 단계가 끝나기 전에는 어떤 시나리오도 시작하지 않는다
 
-- [ ] T006 [P] 실패하는 테스트를 쓴다: `brand/src/common/brand.test.ts`에 `distribution`의 규칙을 더한다
+- [X] T006 [P] 실패하는 테스트를 쓴다: `brand/src/common/brand.test.ts`에 `distribution`의 규칙을 더한다
   - 대상 필드: data-model.md의 `브랜드 정의.distribution.windows.signing.accountName`, `브랜드 정의.distribution.windows.signing.certificateProfileName`, `브랜드 정의.distribution.windows.signing.endpoint`,
     `브랜드 정의.distribution.windows.signing.publisherName`, `브랜드 정의.distribution.apple.teamId`, `브랜드 정의.distribution.notifications.username`, `브랜드 정의.distribution.notifications.iconUrl`,
     `브랜드 정의.distribution.e2e.reportsUrl`, `브랜드 정의.distribution.docs.repository`, 그리고 같은 절의 "검증 규칙" 가운데 브랜드 정의만으로 확인할 수 있는 두 가지(Windows 서명 값 네 개의 묶음, 팀 식별자가 원본의 것과 다름)
   - 이 과제가 좁히는 조건: `distribution.notifications.iconUrl`의 "OKR Best 소유의 주소"는 이 저장소의 공개 파일 주소(`https://raw.githubusercontent.com/okrbest/okrbest-desktop/`으로 시작한다)이거나 호스트가 `okr.best`, `okrbest.com`으로 끝나는 주소로 본다
   - 주의: `features.updateNotifications`와 `urls`의 단정은 이 과제에서 바꾸지 않는다(T026)
   - 확인: `npx jest brand/src/common/brand.test.ts`가 `distribution`이 없다는 이유로 실패한다
-- [ ] T007 `brand/brand.json`에 `distribution`을 더하고 `node brand/tools/sync-brand-values.mjs`로 `src/common/brandValues.ts`를 다시 만들어 T006을 통과시킨다
+- [X] T007 `brand/brand.json`에 `distribution`을 더하고 `node brand/tools/sync-brand-values.mjs`로 `src/common/brandValues.ts`를 다시 만들어 T006을 통과시킨다
   - 내용: Windows 서명 값 네 개, `distribution.apple.teamId`, `distribution.e2e.reportsUrl`, `distribution.docs.repository`는 빈 문자열로 둔다. `distribution.notifications.username`은 `OtalkRelease`(원본의 `MattermostRelease`에 대응한다),
     `distribution.notifications.iconUrl`은 `https://raw.githubusercontent.com/okrbest/okrbest-desktop/master/brand/assets/linux/app_icon.png`다(research R10)
   - 선행: T006
   - 확인: `npx jest brand/src/common/brand.test.ts brand/src/contracts/brandValuesSync.test.ts`가 통과하고 `node brand/tools/sync-brand-values.mjs --check`가 종료 코드 0이다
-- [ ] T008 [P] 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`가 자동화 점검의 함수를 시험용 입력으로 검사한다
+- [X] T008 [P] 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`가 자동화 점검의 함수를 시험용 입력으로 검사한다
   - 대상: contracts/automation-inventory.md의 "점검의 규칙" 1~11, "금지하는 값", "허용하는 공개 액션"
   - 대상 필드: data-model.md의 `자동화 목록.workflows[].file`, `workflows[].name`, `workflows[].owner`, `workflows[].state`, `workflows[].stateWhenReady`, `workflows[].purpose`, `workflows[].dependedOn`, `workflows[].replacement`,
     `workflows[].prerequisites`, `workflows[].enabledOnGitHub`, `workflows[].requiresSigning`, `workflows[].allowedLiterals`, `자동화 목록.scripts[].file`, `scripts[].state`, `scripts[].stateWhenReady`, `scripts[].replacement`,
@@ -111,15 +111,16 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
   - 실패 경로(quickstart.md 2절): 시험용 워크플로 글자에 `releases.mattermost.com`이 있을 때, Mattermost의 올리기 액션을 부를 때, 목록에 없는 파일이 있을 때, 결과 수집 서비스의 주소가 비어 있는데 종단 테스트의 상태가 `active`나 `adapted`일 때 그 파일과 줄을 지목한다
   - 이 과제가 더하는 조건: `secrets.GITHUB_TOKEN`은 GitHub가 주는 값이므로 규칙 5에서 뺀다. 점검은 YAML을 해석하지 않고 줄 단위로 읽는다(research R14). 저장소 안의 액션(`.github/actions/e2e-triage/action.yml`)은 그것을 쓰는 워크플로의 상태를 따른다
   - 확인: `npx jest brand/src/audit/automation.test.ts`가 모듈이 없다는 이유로 실패한다
-- [ ] T009 `brand/src/audit/automation.ts`를 만들어 T008을 통과시킨다. 파일을 읽는 함수를 인자로 받는 순수 함수로 쓰고, 문제마다 파일과 줄, 어긴 규칙을 돌려준다(단계 1의 `brand/src/audit/connectionPoints.ts`와 같은 모양)
+- [X] T009 `brand/src/audit/automation.ts`를 만들어 T008을 통과시킨다. 파일을 읽는 함수를 인자로 받는 순수 함수로 쓰고, 문제마다 파일과 줄, 어긴 규칙을 돌려준다(단계 1의 `brand/src/audit/connectionPoints.ts`와 같은 모양)
   - 선행: T008
   - 확인: `npx jest brand/src/audit/automation.test.ts`가 통과한다
-- [ ] T010 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`에 실제 저장소의 검사를 더한다. `brand/automation.json`, `.github/workflows/`의 모든 파일, `.github/actions/e2e-triage/action.yml`, 목록의 스크립트, `brand/brand.json`, `brand/connection-points.json`을 읽어서 문제가 0건이어야 한다
+- [X] T010 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`에 실제 저장소의 검사를 더한다. `brand/automation.json`, `.github/workflows/`의 모든 파일, `.github/actions/e2e-triage/action.yml`, 목록의 스크립트, `brand/brand.json`, `brand/connection-points.json`을 읽어서 문제가 0건이어야 한다
   - 선행: T007, T009
   - 확인: `brand/automation.json`이 없어서 실패한다
-- [ ] T011 `brand/automation.json`을 만들어 T010을 통과시킨다. 내용은 contracts/automation-inventory.md와 contracts/repository-settings.md의 표에서 옮기고, 구조는 data-model.md 2절을 따른다
-  - 내용: 지금 있는 워크플로 27개, 스크립트 7개, 비밀 값 27개와 등록하지 않는 이름 4개(`requiredBy: ["unregistered"]`), 저장소 변수 6개, 보호 설정, 라벨 5개, 저장소 밖의 서비스 3개, 허용하는 공개 액션, 금지하는 값
-  - 상태: 계약 문서의 표와 같게 적되, 아직 고치지 않은 파일(`release.yaml`, `release-mas.yaml`, `nightly-builds.yaml`, `nightly-main.yml`, `nightly-rainforest.yml`, `scripts/release.sh`, `e2e/utils/cmt-channel-notify.js`)은 `waiting`과 `stateWhenReady: "adapted"`로 둔다("Path Conventions" 참조).
+- [X] T011 `brand/automation.json`을 만들어 T010을 통과시킨다. 내용은 contracts/automation-inventory.md와 contracts/repository-settings.md의 표에서 옮기고, 구조는 data-model.md 2절을 따른다
+  - 내용: 지금 있는 워크플로 27개, 스크립트와 저장소 안의 액션 8개, 비밀 값 27개와 등록하지 않는 이름 4개(`requiredBy: ["unregistered"]`), 저장소 변수 6개, 보호 설정, 라벨 5개, 저장소 밖의 서비스 3개, 허용하는 공개 액션, 금지하는 값
+  - 상태: 계약 문서의 표와 같게 적되, 아직 고치지 않은 파일(`release.yaml`, `release-mas.yaml`, `nightly-builds.yaml`, `nightly-main.yml`, `nightly-rainforest.yml`, `e2e/utils/cmt-channel-notify.js`)은 `waiting`과 `stateWhenReady: "adapted"`로 둔다("Path Conventions" 참조).
+    `scripts/release.sh`는 동작 중인 `run-release-script.yml`이 호출하므로 T024 전까지 `active`로 둔다.
     `requiresSigning`은 `release`, `release-mas`, `nightly-builds`, `nightly-main`, `nightly-rainforest`에만 `true`다(research R5)
   - 선행: T010
   - 확인: `npx jest brand/src/audit/automation.test.ts`가 통과한다. 점검이 계약 문서에 없는 이름이나 값을 지목하면 계약 문서를 먼저 고치고 그 사실을 `specs/003-otalk-distribution/verification.md`에 적는다
@@ -138,61 +139,62 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 > 테스트를 먼저 쓰고 실패를 확인한다
 
-- [ ] T012 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 서명 절의 검사를 더한다(research R4의 표)
+- [X] T012 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 서명 절의 검사를 더한다(research R4의 표)
   - 대상 필드: data-model.md의 `브랜드 정의.distribution.windows.signing.accountName`, `.certificateProfileName`, `.endpoint`, `.publisherName`이 `win.azureSignOptions`의 어느 항목으로 가는지
   - 경우: (1) `AZURE_CLIENT_ID`가 없으면 `win.azureSignOptions`가 없다. (2) `AZURE_CLIENT_ID`가 있고 브랜드 값이 채워져 있으면 그 값이 들어간다. (3) `AZURE_CLIENT_ID`가 있는데 브랜드 값이 비어 있으면 비어 있는 항목의 이름을 알리며 실패한다.
     (4) 어느 경우에도 결과에 원본의 서명 값(`mattermost-desktop-app`, `DesktopAppCodeSigning`, `Mattermost, Inc.`)이 없다. (5) `beforePack`이 함수이고, 서명 점검을 먼저 실행한 뒤 원본의 `scripts/beforepack.js`를 호출한다
   - 확인: `npx jest brand/src/packaging/builder.test.js`에서 새 검사가 실패한다
-- [ ] T013 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/signingGuard.test.js`가 서명 점검의 함수를 검사한다
+- [X] T013 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/packaging/signingGuard.test.js`가 서명 점검의 함수를 검사한다
   - 대상: data-model.md의 `서명 점검`의 입력 여섯 가지와 결과(없는 항목의 이름 목록), research R5의 표(`win32`, `darwin`, `mas`, `linux`)
   - 경우: "서명 필요"가 아닌 워크플로(`build-for-pr`, `ci`)와 워크플로 이름이 없는 로컬 빌드는 언제나 통과한다. `release`에서 Azure의 값이 하나 빠지면 그 이름을 돌려준다. `darwin`에서 키 파일이 비어 있으면 그 이름을 돌려준다.
     `mas`에서 팀 식별자나 스토어 주소가 비어 있으면 그 이름을 돌려준다. `linux`는 언제나 통과한다. 결과에 값은 들어가지 않는다
   - 확인: 모듈이 없어서 실패한다
-- [ ] T014 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/preflight.test.js`가 사전 점검의 판정 함수를 검사한다(research R3)
+- [X] T014 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/preflight.test.js`가 사전 점검의 판정 함수를 검사한다(research R3)
   - 대상: data-model.md의 `릴리스`의 버전, 채널, 브랜치, 태그와 그 절의 규칙, `자동화 목록.secrets[].requiredBy`(직접 배포용은 `release`, 스토어용은 `mas`)
   - 경우: 태그와 버전이 다르다. 스토어용 호출에서 `-mas.<번호>`를 뗀 이름이 버전과 같으면 통과한다. 태그의 커밋이 `release-*` 브랜치에 없다. 필요한 비밀 값의 이름이 빠졌다. 브랜드 정의의 서명 값이 비어 있다.
     직접 배포용 호출에서 그 버전의 폴더가 이미 있다(스토어용 호출은 폴더를 보지 않는다). 모두 맞으면 통과한다
   - 이 과제가 더하는 조건: 문제의 설명에는 이름만 있고 값은 없다
   - 확인: 모듈이 없어서 실패한다
-- [ ] T015 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/releaseNotes.test.js`가 릴리스 안내문의 생성기를 검사한다
+- [X] T015 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/releaseNotes.test.js`가 릴리스 안내문의 생성기를 검사한다
   - 대상: contracts/distribution-layout.md의 "릴리스 안내문"과 "설치 파일의 이름"
   - 경우: 링크가 실제로 넘겨받은 파일마다 `<기준 주소>/<버전>/<파일 이름>`이다. 체크섬은 넘겨받은 파일에서 계산한 SHA-256이다. 변경 기록의 주소가 `urls.changelog`다. 결과에 `mattermost`가 든 주소가 없다. 없는 형식의 파일은 링크를 만들지 않는다
   - 확인: 모듈이 없어서 실패한다
-- [ ] T016 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/releasePost.test.js`가 릴리스 알림 글의 생성기를 검사한다(research R9)
-  - 경우: 이전 태그가 없어도 실패하지 않는다. PR 링크가 브랜드 정의의 `repository`를 가리킨다. Mattermost의 이슈 관리 주소(`mattermost.atlassian.net`)와 `mattermost/desktop`의 링크를 만들지 않는다
+- [X] T016 [P] [US1] 실패하는 테스트를 쓴다: `brand/src/ci/releasePost.test.js`가 릴리스 알림 글의 생성기를 검사한다(research R9)
+  - 경우: 이전 태그가 없어도 실패하지 않는다. 릴리스 페이지의 링크가 브랜드 정의의 `repository`를 가리킨다. 커밋 제목의 PR 번호와 티켓 번호는 글자로 두고, Mattermost의 이슈 관리 주소(`mattermost.atlassian.net`)와 `mattermost/desktop`의 링크를 만들지 않는다
   - 확인: 모듈이 없어서 실패한다
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] `brand/src/packaging/signingGuard.js`를 만들어 T013을 통과시킨다. "서명 필요"인 이름은 `brand/automation.json`의 `requiresSigning`에서 읽는다
+- [X] T017 [US1] `brand/src/packaging/signingGuard.js`를 만들어 T013을 통과시킨다. "서명 필요"인 이름은 `brand/automation.json`의 `requiresSigning`에서 읽는다
   - 선행: T011, T013
   - 확인: `npx jest brand/src/packaging/signingGuard.test.js`가 통과한다
-- [ ] T018 [US1] `brand/src/packaging/builder.js`에 `signing` 절을 더하고 `beforePack`을 감싸서 T012를 통과시킨다. `applyBrand`의 절 목록에 `signing`을 넣는다. `electron-builder.ts`는 고치지 않는다(research R4, R5)
+- [X] T018 [US1] `brand/src/packaging/builder.js`에 `signing` 절을 더하고 `beforePack`을 감싸서 T012를 통과시킨다. `applyBrand`의 절 목록에 `signing`을 넣는다. `electron-builder.ts`는 고치지 않는다(research R4, R5)
   - 선행: T012, T017
   - 확인: `npx jest brand/src/packaging`이 통과한다. 서명 값 없이 `npm run package:linux:arch-x64 -- tar.gz --x64 --publish=never`가 지금과 같이 끝난다(빌드 산출물이 필요하면 `npm run build-prod`를 먼저 실행한다)
-- [ ] T019 [P] [US1] `brand/src/ci/preflight.js`를 만들어 T014를 통과시킨다. 판정 함수와 명령줄 진입점을 나눈다. 진입점은 환경 변수(태그, 호출의 종류, 비밀 값마다 등록 여부를 나타내는 참·거짓)와 `git`, `aws`의 결과를 모아 판정 함수에 넘기고, 문제가 있으면 이름을 출력하고 종료 코드 1로 끝난다
+- [X] T019 [P] [US1] `brand/src/ci/preflight.js`를 만들어 T014를 통과시킨다. 판정 함수와 명령줄 진입점을 나눈다. 진입점은 환경 변수(태그, 호출의 종류, 비밀 값마다 등록 여부를 나타내는 참·거짓)와 `git`, `aws`의 결과를 모아 판정 함수에 넘기고, 문제가 있으면 이름을 출력하고 종료 코드 1로 끝난다
   - 선행: T011, T014
   - 확인: `npx jest brand/src/ci/preflight.test.js`가 통과한다
-- [ ] T020 [P] [US1] `brand/src/ci/releaseNotes.js`를 만들어 T015를 통과시킨다. 기준 주소와 패키지 이름은 `brand/brand.json`에서 읽는다
+- [X] T020 [P] [US1] `brand/src/ci/releaseNotes.js`를 만들어 T015를 통과시킨다. 기준 주소와 패키지 이름은 `brand/brand.json`에서 읽는다
   - 선행: T015
   - 확인: `npx jest brand/src/ci/releaseNotes.test.js`가 통과한다
-- [ ] T021 [P] [US1] `brand/src/ci/releasePost.js`를 만들어 T016을 통과시킨다
+- [X] T021 [P] [US1] `brand/src/ci/releasePost.js`를 만들어 T016을 통과시킨다
   - 선행: T016
   - 확인: `npx jest brand/src/ci/releasePost.test.js`가 통과한다
-- [ ] T022 [US1] `.github/workflows/otalk-release-preflight.yml`을 새로 만들고 `brand/automation.json`에 더한다(`owner: "fork"`, `state: "active"`). `workflow_call`로 호출하고 입력값으로 호출의 종류(직접 배포용, 스토어용)를 받는다(research R3)
+- [X] T022 [US1] `.github/workflows/otalk-release-preflight.yml`을 새로 만들고 `brand/automation.json`에 더한다(`owner: "fork"`, `state: "active"`). `workflow_call`로 호출하고 입력값으로 호출의 종류(직접 배포용, 스토어용)를 받는다(research R3)
   - 내용: 작업 하나. `id-token: write`와 `contents: read`. 비밀 값마다 등록 여부만 환경 변수로 넘기고 값은 넘기지 않는다. 직접 배포용 호출에서만 배포 저장소의 역할을 받아 폴더를 확인한다. `node brand/src/ci/preflight.js`를 실행한다
   - 실패 확인: (1) `brand/src/ci/preflight.test.js`에 "워크플로가 넘기는 이름의 목록이 자동화 목록의 `requiredBy`와 같다"는 검사를 먼저 더한다. 워크플로 파일이 없어서 실패한다.
     (2) 파일을 만들면 T010의 검사가 "목록에 없는 파일"로 실패한다. 목록에 더해서 통과시킨다
   - 선행: T019
   - 확인: `npx jest brand/src/audit/automation.test.ts brand/src/ci/preflight.test.js`가 통과한다
-- [ ] T023 [US1] `.github/workflows/release.yaml`을 연결한다(contracts/automation-inventory.md의 "원본 파일에 넣는 변경")
+- [X] T023 [US1] `.github/workflows/release.yaml`을 연결한다(contracts/automation-inventory.md의 "원본 파일에 넣는 변경")
   - 실패 확인: `brand/automation.json`에서 이 파일의 상태를 `adapted`로 바꾸면 자동화 점검이 보낸 이 이름과 아이콘의 네 줄(33~34행, 252~253행), 대체된 스크립트의 호출 두 줄(226행, 245행)을 지목하며 실패한다
   - 내용: (1) 맨 앞에 `otalk-release-preflight.yml`을 호출하는 작업을 두고 `begin-notification`이 그 작업을 기다리게 한다. (2) 보낸 이 이름과 아이콘의 네 줄을 `distribution.notifications.username`과 `distribution.notifications.iconUrl`의 값으로 바꾼다.
     (3) `github-release` 작업의 토큰(223행)을 실행의 기본 토큰으로 바꾸고 그 작업에 `permissions: contents: write`를 준다(research R8). (4) 안내문과 알림 글의 호출을 `node brand/src/ci/releaseNotes.js`와 `node brand/src/ci/releasePost.js`로 바꾼다
   - 기록: 네 곳. 연결 지점의 `marker`는 `otalk-release-preflight.yml`이다
   - 선행: T020, T021, T022
   - 확인: `npx jest brand/src/audit`가 통과한다. 비밀 값의 이름이 있는 줄이 바뀌지 않았는지 `git diff`로 본다
-- [ ] T024 [US1] `scripts/release.sh`에서 원격을 찾는 패턴(42행)을 OKR Best의 것으로 바꾼다(research R8). `brand/automation.json`의 상태를 `adapted`로 바꾸고 기록 네 곳을 고친다
+- [X] T024 [US1] `scripts/release.sh`에서 원격을 찾는 패턴(42행)을 OKR Best의 것으로 바꾼다(research R8). `brand/automation.json`의 상태를 `adapted`로 바꾸고 기록 네 곳을 고친다
+  - 실패 확인: `brand/src/audit/automation.test.ts`의 실제 저장소 검사에 "릴리스 스크립트가 브랜드 정의의 `repository`가 속한 조직의 원격을 찾는다"는 검사를 먼저 더한다
   - 선행: T023
   - 확인: `bash -n scripts/release.sh`가 종료 코드 0이다. `npx jest brand/src/audit`가 통과한다
 - [ ] T025 [US1] 작업 브랜치를 origin에 올리고 초안 PR을 열어서, GitHub가 고친 워크플로 파일을 읽는지와 PR의 검사가 비밀 값 없이 통과하는지 확인한다(plan.md의 구현 순서, research R16)
@@ -212,11 +214,11 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T026 [US3] 꺼짐을 단정한 테스트 세 곳을 켜짐으로 바꾸고 실패를 확인한다: `brand/src/common/brand.test.ts`, `brand/src/contracts/urls.test.ts`, `brand/src/contracts/helpMenu.test.ts`(research R7)
+- [X] T026 [US3] 꺼짐을 단정한 테스트 세 곳을 켜짐으로 바꾸고 실패를 확인한다: `brand/src/common/brand.test.ts`, `brand/src/contracts/urls.test.ts`, `brand/src/contracts/helpMenu.test.ts`(research R7)
   - 대상 필드: data-model.md의 `브랜드 정의.features.updateNotifications`, `브랜드 정의.urls.updateFeed`, `브랜드 정의.urls.linuxRelease`, `브랜드 정의.urls.macAppStoreUpdate`(이 과제에서는 빈 값을 허용한다)
   - 선행: T007
   - 확인: `npx jest brand/src/common/brand.test.ts brand/src/contracts/urls.test.ts brand/src/contracts/helpMenu.test.ts`에서 바꾼 검사가 실패한다
-- [ ] T027 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/contracts/updateFeed.test.ts`가 업데이트 주소의 계약을 검사한다
+- [X] T027 [P] [US3] 실패하는 테스트를 쓴다: `brand/src/contracts/updateFeed.test.ts`가 업데이트 주소의 계약을 검사한다
   - 대상: contracts/distribution-layout.md의 "기준 주소", "앱이 보내는 요청과 여는 주소". 앱이 만드는 주소는 `src/main/updateNotifier.ts`의 실제 코드로 만든다
   - 경우: 기준 주소가 `https://`로 시작하고 끝에 `/`가 없으며 `mattermost`를 담지 않는다. 안내 파일의 이름이 버전의 모양에 따라 `latest.txt`와 `<채널>.txt`로 갈린다. Windows와 macOS의 내려받기 주소가 아키텍처마다 표와 같다.
     Linux는 `urls.linuxUpdate`와 `<urls.linuxRelease>/v<버전>`을 쓴다. 스토어용 앱은 `urls.macAppStoreUpdate`를 쓴다
@@ -224,7 +226,7 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 ### Implementation for User Story 3
 
-- [ ] T028 [US3] `brand/brand.json`의 값 세 개(`features.updateNotifications`, `urls.updateFeed`, `urls.linuxRelease`)를 data-model.md 1절의 표대로 바꾸고 `src/common/brandValues.ts`를 다시 만든다. `src/`의 다른 파일은 고치지 않는다
+- [X] T028 [US3] `brand/brand.json`의 값 세 개(`features.updateNotifications`, `urls.updateFeed`, `urls.linuxRelease`)를 data-model.md 1절의 표대로 바꾸고 `src/common/brandValues.ts`를 다시 만든다. `src/`의 다른 파일은 고치지 않는다
   - 선행: T026, T027
   - 확인: T026과 T027의 검사가 통과한다. `npm run test:unit`에서 `src/main/updateNotifier`와 `src/common/config`의 기존 테스트가 통과한다
 
@@ -240,25 +242,25 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T029 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/packaging/masEntitlements.test.js`가 권한 파일의 변환 함수를 검사한다(research R6)
+- [X] T029 [P] [US4] 실패하는 테스트를 쓴다: `brand/src/packaging/masEntitlements.test.js`가 권한 파일의 변환 함수를 검사한다(research R6)
   - 대상 필드: data-model.md의 `브랜드 정의.distribution.apple.teamId`. 입력은 실제 `resources/mac/entitlements.mas.plist`다
   - 경우: 세 항목(`com.apple.security.application-groups`, `com.apple.application-identifier`, `com.apple.developer.team-identifier`)이 브랜드 값으로 바뀐다. 결과에 원본의 팀 식별자와 `Mattermost`가 0건이다. 그 밖의 항목은 그대로다.
     바꾼 뒤에도 원본의 값이 남는 입력에서는 실패한다. 팀 식별자가 비어 있으면 실패한다
   - 확인: 모듈이 없어서 실패한다
-- [ ] T030 [US4] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 스토어용 설정의 검사를 더한다
-  - 경우: `mas.entitlements`가 `dist/brand/entitlements.mas.plist`를 가리킨다. 감싼 `beforePack`이 스토어용 대상에서 그 파일을 쓴다. 다른 대상에서는 쓰지 않는다
+- [X] T030 [US4] 실패하는 테스트를 쓴다: `brand/src/packaging/builder.test.js`에 스토어용 설정의 검사를 더한다
+  - 경우: `mas.entitlements`가 `release/brand/entitlements.mas.plist`를 가리킨다(`dist/`는 통째로 앱에 들어가므로 쓰지 않는다). 감싼 `beforePack`이 스토어용 대상에서 그 파일을 쓴다. 다른 대상에서는 쓰지 않는다
   - 선행: T018
   - 확인: 새 검사가 실패한다
 
 ### Implementation for User Story 4
 
-- [ ] T031 [US4] `brand/src/packaging/masEntitlements.js`를 만들어 T029를 통과시킨다. `resources/mac/entitlements.mas.plist`는 고치지 않는다
+- [X] T031 [US4] `brand/src/packaging/masEntitlements.js`를 만들어 T029를 통과시킨다. `resources/mac/entitlements.mas.plist`는 고치지 않는다
   - 선행: T029
   - 확인: `npx jest brand/src/packaging/masEntitlements.test.js`가 통과한다. `git status --short resources`가 비어 있다
-- [ ] T032 [US4] `brand/src/packaging/builder.js`의 `signing` 절과 감싼 `beforePack`에 스토어용 권한 파일의 경로와 변환을 더해서 T030을 통과시킨다
+- [X] T032 [US4] `brand/src/packaging/builder.js`의 `signing` 절과 감싼 `beforePack`에 스토어용 권한 파일의 경로와 변환을 더해서 T030을 통과시킨다
   - 선행: T030, T031
   - 확인: `npx jest brand/src/packaging`이 통과한다
-- [ ] T033 [US4] `.github/workflows/release-mas.yaml`을 연결한다: `otalk-release-preflight.yml`을 스토어용으로 호출하는 작업을 더하고, 기존 작업 `mac-app-store-preflight`가 그 작업을 기다리게 한다. 새 작업의 이름은 기존 작업과 구분되게 짓는다
+- [X] T033 [US4] `.github/workflows/release-mas.yaml`을 연결한다: `otalk-release-preflight.yml`을 스토어용으로 호출하는 작업을 더하고, 기존 작업 `mac-app-store-preflight`가 그 작업을 기다리게 한다. 새 작업의 이름은 기존 작업과 구분되게 짓는다
   - 실패 확인: `brand/automation.json`에서 이 파일의 상태를 `adapted`로 바꾸면 자동화 점검이 규칙 7(연결 지점 목록에 없다)로 실패한다
   - 기록: 네 곳
   - 선행: T022, T032
@@ -276,17 +278,17 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 ### 나이틀리
 
-- [ ] T034 [US5] `.github/workflows/nightly-main.yml`의 링크 세 줄(250, 252, 254행)을 `urls.updateFeed`의 주소로 바꾼다(research R10)
+- [X] T034 [US5] `.github/workflows/nightly-main.yml`의 링크 세 줄(250, 252, 254행)을 `urls.updateFeed`의 주소로 바꾼다(research R10)
   - 실패 확인: `brand/automation.json`에서 상태를 `adapted`로 바꾸면 자동화 점검이 `releases.mattermost.com`의 세 줄을 지목하며 실패한다
   - 기록: 네 곳
   - 선행: T028
   - 확인: `npx jest brand/src/audit`가 통과한다
-- [ ] T035 [US5] `.github/workflows/nightly-rainforest.yml`의 시험용 저장소 줄(149행)을 저장소 변수 `OTALK_DAILY_BUILDS_BUCKET`으로 바꾸고 `--acl public-read`를 뺀다(research R11)
+- [X] T035 [US5] `.github/workflows/nightly-rainforest.yml`의 시험용 저장소 줄(149행)을 저장소 변수 `OTALK_DAILY_BUILDS_BUCKET`으로 바꾸고 `--acl public-read`를 뺀다(research R11)
   - 실패 확인: 상태를 `adapted`로 바꾸면 자동화 점검이 `mattermost-desktop-daily-builds`를 지목하며 실패한다
   - 기록: 네 곳
   - 선행: T034
   - 확인: `npx jest brand/src/audit`가 통과한다
-- [ ] T036 [US5] `.github/workflows/nightly-builds.yaml`에 맨 위의 `permissions`(`contents: write`, `id-token: write`)를 더하고 태그 작성자 두 줄(21~22행)을 GitHub Actions 봇의 이름과 주소로 바꾼다(research R10, R11)
+- [X] T036 [US5] `.github/workflows/nightly-builds.yaml`에 맨 위의 `permissions`(`contents: write`, `id-token: write`)를 더하고 태그 작성자 두 줄(21~22행)을 GitHub Actions 봇의 이름과 주소로 바꾼다(research R10, R11)
   - 실패 확인: 상태를 `adapted`로 바꾸면 자동화 점검이 `@mattermost.com`을 지목하며 실패한다
   - 내용: `brand/automation.json`에서 `enabledOnGitHub`는 `false`로 둔다. T077에서 확인한 뒤에 켠다
   - 기록: 네 곳
@@ -295,48 +297,49 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 ### 값을 기다리지 않는 연결
 
-- [ ] T037 [US5] 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`의 실제 저장소 검사에 quickstart.md 2절의 "저장소 이름과 아이콘" 행을 더한다
+- [X] T037 [US5] 실패하는 테스트를 쓴다: `brand/src/audit/automation.test.ts`의 실제 저장소 검사에 quickstart.md 2절의 "저장소 이름과 아이콘" 행을 더한다
   - 경우: `pr-test-analysis.yml`, `pr-test-analysis-override.yml`, `compatibility-matrix-testing.yml`에 `mattermost/desktop`이 대상으로 남아 있지 않다. `e2e/utils/cmt-channel-notify.js`의 아이콘이 `distribution.notifications.iconUrl`과 같다(규칙 8).
     대기이면서 먼저 고친 파일이 연결 지점 목록에 있다(규칙 7)
   - 선행: T011
   - 확인: 네 파일을 지목하며 실패한다
-- [ ] T038 [US5] `.github/workflows/pr-test-analysis.yml`(38, 43행)과 `.github/workflows/pr-test-analysis-override.yml`(20, 28행)의 저장소 이름을 `github.repository`로 바꾼다(research R13). `brand/automation.json`의 상태는 T011이 적은 대로(`waiting`, 준비된 뒤 `adapted`) 둔다
+- [X] T038 [US5] `.github/workflows/pr-test-analysis.yml`(38, 43행)과 `.github/workflows/pr-test-analysis-override.yml`(20, 28행)의 저장소 이름을 `github.repository`로 바꾼다(research R13). `brand/automation.json`의 상태는 T011이 적은 대로(`waiting`, 준비된 뒤 `adapted`) 둔다
   - 기록: 두 파일 모두 네 곳
   - 선행: T004, T037
   - 확인: T037의 검사에서 두 파일이 빠진다
-- [ ] T039 [US5] `.github/workflows/compatibility-matrix-testing.yml`에서 커밋 상태를 쓸 저장소(136행)를 `${{ github.repository }}`로 바꾼다(research R12). `brand/automation.json`의 상태는 `waiting`으로 그대로 둔다
+- [X] T039 [US5] `.github/workflows/compatibility-matrix-testing.yml`에서 커밋 상태를 쓸 저장소(136행)를 `${{ github.repository }}`로 바꾼다(research R12). `brand/automation.json`의 상태는 `waiting`으로 그대로 둔다
   - 기록: 네 곳
   - 선행: T038
   - 확인: T037의 검사에서 이 파일이 빠진다
-- [ ] T040 [US5] `e2e/utils/cmt-channel-notify.js`의 알림 아이콘(964행 부근)을 `distribution.notifications.iconUrl`의 값으로 바꾼다(FR-030). `brand/automation.json`의 상태를 `adapted`로 바꾼다
+- [X] T040 [US5] `e2e/utils/cmt-channel-notify.js`의 알림 아이콘(964행 부근)을 `distribution.notifications.iconUrl`의 값으로 바꾼다(FR-030). `brand/automation.json`의 상태를 `adapted`로 바꾼다.
+  보고서에 저장소 이름이 없을 때 쓰는 기본값 `mattermost/desktop`도 이 저장소로 바꾼다: 같은 파일의 세 곳과 `e2e/utils/cmt-triage-verdict.js`의 한 곳(구현에서 찾았다)
   - 기록: 네 곳. `.specify/workflow.env`의 `UPSTREAM_PROTECTED_PATHS`에 `e2e/utils/cmt-channel-notify.js`가 걸리는 패턴을 더한다
   - 선행: T039
   - 확인: `npx jest brand/src/audit`와 `npm run test:ci-utils`가 통과한다
 
 ### 저장소 설정의 점검과 문서
 
-- [ ] T041 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/ci/checkRepoSettings.test.js`가 저장소 설정을 비교하는 함수를 검사한다(research R14의 2)
+- [X] T041 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/ci/checkRepoSettings.test.js`가 저장소 설정을 비교하는 함수를 검사한다(research R14의 2)
   - 대상: data-model.md의 `저장소 설정`, `자동화 목록.secrets[].name`과 `secrets[].requiredBy`, `자동화 목록.variables[]`, `자동화 목록.labels[]`, `자동화 목록.protections[].expected`와 `protections[].level`, `자동화 목록.workflows[].enabledOnGitHub`. 기대하는 상태는 contracts/repository-settings.md다
   - 경우: 항목마다 "맞음", "없음", "다름", "확인하지 못함(권한)" 가운데 하나를 돌려준다. 릴리스에 필수인 항목이 모두 "맞음"인지를 따로 돌려준다. 출력에 비밀 값과 웹훅의 주소가 없다
   - 확인: 모듈이 없어서 실패한다
-- [ ] T042 [US5] `brand/src/ci/checkRepoSettings.js`를 만들어 T041을 통과시킨다. 진입점은 `gh`로 비밀 값과 변수의 이름, 라벨, 규칙, Actions의 권한 설정, 워크플로의 상태, 쓰기 권한자의 수, 자체 러너, 웹훅의 유무를 읽는다. 값은 읽지 않는다
+- [X] T042 [US5] `brand/src/ci/checkRepoSettings.js`를 만들어 T041을 통과시킨다. 진입점은 `gh`로 비밀 값과 변수의 이름, 라벨, 규칙, Actions의 권한 설정, 워크플로의 상태, 쓰기 권한자의 수, 자체 러너, 웹훅의 유무를 읽는다. 값은 읽지 않는다
   - 선행: T011, T041
   - 확인: `npx jest brand/src/ci/checkRepoSettings.test.js`가 통과한다. 로컬에서 `node brand/src/ci/checkRepoSettings.js`를 실행했을 때 권한이 없는 항목은 "확인하지 못함"으로 나오고 종료 코드와 출력에 값이 없다
-- [ ] T043 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/contracts/releaseRunbook.test.ts`가 `spec-docs/otalk-release-runbook.md`의 표와 `brand/automation.json`을 비교한다(research R15)
+- [X] T043 [P] [US5] 실패하는 테스트를 쓴다: `brand/src/contracts/releaseRunbook.test.ts`가 `spec-docs/otalk-release-runbook.md`의 표와 `brand/automation.json`을 비교한다(research R15)
   - 경우: 자동화 목록의 비밀 값과 변수, 라벨의 이름이 모두 문서에 있다. 문서의 표에 자동화 목록에 없는 이름이 없다. 대기인 워크플로마다 준비물과 켜는 방법이 문서에 있다
   - 확인: 문서가 없어서 실패한다
-- [ ] T044 [US5] `spec-docs/otalk-release-runbook.md`를 써서 T043을 통과시킨다(FR-024, FR-027, FR-031, FR-033)
+- [X] T044 [US5] `spec-docs/otalk-release-runbook.md`를 써서 T043을 통과시킨다(FR-024, FR-027, FR-031, FR-033)
   - 내용: 릴리스 절차(릴리스 브랜치, 릴리스 스크립트, 태그, 확인, 게시, 최신 버전 안내의 갱신), 비밀 값과 변수의 표(이름, 용도, 만드는 곳, 형식, 갱신 주기), 자동화의 상태와 켜는 방법, 갱신 달력, 보호 설정과 쓰기 권한의 범위,
     "이 설정으로 막지 못하는 것", 원본의 태그를 받지 않는 설정(research R8), 올리기 액션의 `uses:` 줄이 충돌했을 때 복제본을 맞추는 절차(research R12), `ci.yaml`의 Windows 캐시에 대한 주의(research R17)
   - 선행: T043
   - 확인: `npx jest brand/src/contracts/releaseRunbook.test.ts`가 통과한다. 문서에 계정과 버킷의 실제 이름, 시험 서버의 주소가 없다
-- [ ] T045 [P] [US5] `spec-docs/workflow.md`에 릴리스 브랜치(`release-X.Y`)의 규칙을 적고(research R8, plan.md의 Complexity Tracking), `brand/README.md`에 `brand/automation.json`과 `brand/src/ci/`, 자동화 점검을 설명하는 절을 더한다
+- [X] T045 [P] [US5] `spec-docs/workflow.md`에 릴리스 브랜치(`release-X.Y`)의 규칙을 적고(research R8, plan.md의 Complexity Tracking), `brand/README.md`에 `brand/automation.json`과 `brand/src/ci/`, 자동화 점검을 설명하는 절을 더한다
   - 확인: `node .specify/scripts/check-workflow-wiring.mjs`가 종료 코드 0이다
-- [ ] T046 [US5] 준비 안내 두 개(`spec-docs/otalk-distribution-setup.md`, `spec-docs/otalk-e2e-infra-setup.md`)와 `specs/003-otalk-distribution/contracts/`의 내용이 구현과 같은지 대조해서 다른 곳을 고친다(명령의 이름, 꺼 두는 워크플로의 목록, 보낸 이 이름)
+- [X] T046 [US5] 준비 안내 두 개(`spec-docs/otalk-distribution-setup.md`, `spec-docs/otalk-e2e-infra-setup.md`)와 `specs/003-otalk-distribution/contracts/`의 내용이 구현과 같은지 대조해서 다른 곳을 고친다(명령의 이름, 꺼 두는 워크플로의 목록, 보낸 이 이름)
   - 선행: T042, T044
   - 확인: 문서의 상대 링크가 모두 열리고, 문서에 적힌 명령이 저장소에 있는 파일을 가리킨다
 
-**Checkpoint**: 값을 기다리지 않는 작업이 모두 끝났다. 연결 지점은 35개다(25개에 열 개를 더했다)
+**Checkpoint**: 값을 기다리지 않는 작업이 모두 끝났다. 연결 지점은 36개다(25개에 열한 개를 더했다)
 
 ---
 
@@ -344,20 +347,20 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
 
 **Purpose**: A부를 검증하고 `master`에 반영한다. 준비물이 없는 동안 반영해도 실행되는 자동화가 없다(research R16)
 
-- [ ] T047 quickstart.md 1절과 2절을 최신 코드에서 실행하고 T003의 기준선과 비교해서 `specs/003-otalk-distribution/verification.md`에 적는다. `npm run package:linux-tar`로 서명 값 없는 패키징도 확인한다(FR-003, FR-021)
+- [X] T047 quickstart.md 1절과 2절을 최신 코드에서 실행하고 T003의 기준선과 비교해서 `specs/003-otalk-distribution/verification.md`에 적는다. `npm run package:linux-tar`로 서명 값 없는 패키징도 확인한다(FR-003, FR-021)
   - 선행: T011~T046
   - 확인: 모두 종료 코드 0이고 새 실패가 0개다. Jest의 묶음과 테스트가 기준선보다 늘었다(SC-010)
-- [ ] T048 고치지 않기로 한 파일과 자동화 목록의 합계를 확인해서 `specs/003-otalk-distribution/verification.md`에 적는다
+- [X] T048 고치지 않기로 한 파일과 자동화 목록의 합계를 확인해서 `specs/003-otalk-distribution/verification.md`에 적는다
   - 선행: T047
   - 확인: `git diff --stat master...HEAD -- package.json package-lock.json electron-builder.ts src/assets resources ':(glob)i18n/*.json'`의 출력이 비어 있다. `git diff --stat master...HEAD -- src`에는 `src/common/brandValues.ts`만 있다.
-    `brand/automation.json`의 상태가 contracts/automation-inventory.md의 합계(워크플로 28개: 동작 9, 고쳐서 동작 5, 대기 14)와 같고 연결 지점이 35개다
-- [ ] T049 `specs/003-otalk-distribution/verification.md`에 SC-001~SC-011의 중간 결과를 적는다. 준비물이 필요한 항목은 미검증으로 적고, 어느 준비를 기다리는지와 확인할 과제를 함께 적는다
+    `brand/automation.json`의 상태가 contracts/automation-inventory.md의 합계(워크플로 28개: 동작 9, 고쳐서 동작 5, 대기 14)와 같고 연결 지점이 36개다
+- [X] T049 `specs/003-otalk-distribution/verification.md`에 SC-001~SC-011의 중간 결과를 적는다. 준비물이 필요한 항목은 미검증으로 적고, 어느 준비를 기다리는지와 확인할 과제를 함께 적는다
   - 선행: T048
-- [ ] T050 `requesting-code-review`로 A부의 변경 전체를 명세 준수와 코드 품질의 두 기준으로 검토하고, `receiving-code-review`로 지적을 확인해 반영한다
+- [X] T050 `requesting-code-review`로 A부의 변경 전체를 명세 준수와 코드 품질의 두 기준으로 검토하고, `receiving-code-review`로 지적을 확인해 반영한다
   - 리뷰에 따로 묻는 것(plan.md의 "프로젝트 검토"): 비밀 값이 외부 PR에 전달되는 경로가 있는가. 배포 저장소의 권한을 작업 브랜치에서 받을 수 있는가. 자동화의 결과나 요청이 Mattermost의 서버로 가는 경로가 남아 있는가. 사전 점검과 스크립트가 비밀 값을 출력하는 경로가 있는가
   - 선행: T049
   - 확인: Critical과 Important 문제가 남아 있지 않다. 독립 리뷰를 하지 못했으면 그 사실을 적는다. 반영한 뒤 T047을 다시 실행한다
-- [ ] T051 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 A부의 범위를 명세와 비교한다. 남은 과제는 이 파일에 더한다
+- [X] T051 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 A부의 범위를 명세와 비교한다. 남은 과제는 이 파일에 더한다
   - 선행: T050
 - [ ] T052 `finishing-a-development-branch`로 A부를 마무리한다. PR에서 세 운영체제의 검사가 비밀 값 없이 통과하는지 확인하고(FR-021, US5의 3번), 반영은 `--ff-only` 또는 rebase merge로만 한다
   - 승인: push, PR, 병합
@@ -490,10 +493,11 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
   - 내용: `enabledOnGitHub`는 `false`로 둔다
   - 준비물: 준비 D. 선행: T052
   - 확인(실패): 자동화 점검이 규칙 9(주소가 적힌 세 곳이 브랜드 값과 다르다)와 Mattermost의 올리기 액션 두 줄, `test-io.test.mattermost.com`을 지목하며 실패한다
+  - 주의: 상태를 바꾸면 점검이 종단 테스트의 워크플로가 실행하는 `e2e/utils/`의 스크립트 가운데 목록에 없는 것(`unlisted-script`)과, 주석이 아닌 줄의 소문자 `mattermost`(`upstream-literal`)도 지목한다. 스크립트는 읽고 `scripts`에 더하고, 글자는 값을 바꾸거나 이유와 함께 허용한다
 - [ ] T079 [US5] 다섯 파일을 고쳐서 T078의 실패를 통과시킨다(research R12의 표)
   - 내용: `.github/workflows/e2e-functional-template.yml`(271행)과 `.github/workflows/e2e-policy.yml`(125행)의 `uses:`를 복제본과 그 커밋으로 바꾼다. `e2e/utils/tsio-report-status.js`(5~6행)의 주소를 바꾼다. 두 상수 어디에도 Mattermost의 주소가 남지 않게 한다.
     `.github/workflows/e2e-functional.yml`(811행)의 `TSIO_BASE_URL`을 바꾼다. `.github/actions/e2e-triage/action.yml`(107행 부근)에서 분류 액션에 `tsio-base-url`을 넘긴다. OIDC의 대상 이름은 바꾸지 않는다
-  - 기록: 다섯 파일 모두 네 곳. `UPSTREAM_PROTECTED_PATHS`에 `e2e/utils/tsio-report-status.js`가 걸리는 패턴을 더한다. 연결 지점은 40개가 된다
+  - 기록: 다섯 파일 모두 네 곳. `UPSTREAM_PROTECTED_PATHS`에 `e2e/utils/tsio-report-status.js`가 걸리는 패턴을 더한다. 연결 지점은 41개가 된다
   - 선행: T078
   - 확인: `npx jest brand/src/audit`와 `npm run test:ci-utils`가 통과한다. 종단 테스트의 워크플로와 보조 스크립트에 `test-io.test.mattermost.com`과 `mattermost/mattermost-test-system-io`가 0건이다(quickstart.md 9절의 1~2번)
 - [ ] T080 [US5] 결과 수집 서비스와 손으로 시작한 실행을 확인한다(quickstart.md 9절의 3~7번). 이미 있는 시험 서버의 주소를 넣어 `e2e-functional.yml`을 작업 브랜치에서 실행한다
@@ -520,7 +524,7 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
   - 준비물: 준비 H. 선행: T052
   - 확인(실패): 자동화 점검이 규칙 10과 `mattermost/docs`를 지목하며 실패한다
 - [ ] T084 [US5] `.github/workflows/docs-impact-review.yml`에서 받아 오는 저장소와 폴더의 목록, 지시문에서 대상 저장소와 문서의 구조를 설명하는 부분을 확정된 문서 저장소에 맞게 고쳐서 T083의 실패를 통과시킨다(research R13). 검토의 절차와 나머지 지시문은 그대로 둔다
-  - 기록: 네 곳. 연결 지점은 41개가 된다
+  - 기록: 네 곳. 연결 지점은 42개가 된다
   - 선행: T083
   - 확인: `npx jest brand/src/audit`가 통과한다
 - [ ] T085 [US5] `docs-impact-review.yml`을 켜고 확인한다(quickstart.md 10절의 4행). 확인한 뒤 `enabledOnGitHub`를 `true`로 바꾼다
@@ -710,6 +714,9 @@ Task: "T021 brand/src/ci/releasePost.js"
 - 이 저장소에서 전에 해 둔 자동화 설정과 실행 기록은 근거로 삼지 않는다(명세의 Clarifications). T042의 점검은 기대하는 상태와 지금의 설정을 비교할 뿐이고, 예전의 설정을 찾아서 쓰지 않는다
 - 과제를 쓰면서 설계 문서를 세 곳 고쳤다. 스토어 심사용 태그는 `-mas.<번호>`를 뗀 이름으로 버전과 비교한다(research R3, data-model.md 3절). 스크립트에도 대기 상태를 둔다(data-model.md 2절).
   `brand/src/ci/`에 쓸 ESLint 규칙을 plan.md의 파일 목록에 더했다(T005)
+- 구현하면서 과제의 설명과 다르게 한 곳이 있다. 꺼 두는 워크플로가 열두 개다(T004). 보조 스크립트의 기본 저장소 이름을 함께 고쳐서 고친 원본 파일이 열일곱 개다(T040).
+  스토어용 권한 파일을 `release/brand/`에 쓴다(T030). 릴리스 알림 글에서 PR 번호를 링크로 만들지 않는다(T016).
+  이유와 근거는 [verification.md](verification.md)의 "결정 기록"에 있다
 
 
 ## 검증 과제 (삭제하지 않는다)

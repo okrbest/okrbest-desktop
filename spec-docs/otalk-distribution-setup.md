@@ -66,6 +66,7 @@ gh workflow disable pr-test-analysis.yml
 gh workflow disable pr-test-analysis-override.yml
 gh workflow disable e2e-pr-trigger.yml
 gh workflow disable e2e-functional.yml
+gh workflow disable e2e-functional-template.yml
 gh workflow disable e2e-label-cleanup.yml
 gh workflow disable e2e-tests-rerun.yml
 gh workflow disable cmt-provisioner.yml
@@ -76,9 +77,10 @@ gh workflow disable compatibility-matrix-testing.yml
 |---|---|
 | `nightly-builds.yaml` | 9절을 마친 뒤 |
 | `docs-impact-review.yml`, `snyk-sbom.yml`, `pr-test-analysis.yml`, `pr-test-analysis-override.yml` | 11절의 준비가 끝난 뒤. 하나씩 켠다 |
-| 종단 테스트의 여섯 개(`e2e-`와 `cmt-`, `compatibility-`로 시작하는 것) | 10절의 준비가 끝난 뒤. 켜는 순서는 [종단 테스트 인프라 준비 안내](otalk-e2e-infra-setup.md)에 있다 |
+| 종단 테스트의 일곱 개(`e2e-`와 `cmt-`, `compatibility-`로 시작하는 것) | 10절의 준비가 끝난 뒤. 켜는 순서는 [종단 테스트 인프라 준비 안내](otalk-e2e-infra-setup.md)에 있다 |
 
 지금 끄지 않으면 생기는 일은 다음과 같다. `e2e-pr-trigger.yml`은 PR마다 라벨을 붙이고 오지 않는 실행을 기다린다. `docs-impact-review.yml`은 PR마다 Mattermost의 문서 저장소를 받아 온다. `snyk-sbom.yml`은 릴리스를 게시할 때 실패한다.
+`e2e-functional-template.yml`은 다른 워크플로가 호출해서 쓰는 파일이지만 손으로도 실행할 수 있다. 지금 손으로 실행하면 결과를 Mattermost의 서버로 올리려 하므로 함께 끈다.
 
 - 확인: `gh workflow list --all`에서 위의 항목이 `disabled_manually`로 보인다.
 
@@ -185,6 +187,8 @@ GitHub의 문서는 두 가지를 분명히 적고 있다.
 
 - 쓰기 권한을 가진 사람은 비밀 값을 읽을 수 있다.
 - 버전 태그를 올리면 승인 없이 서명과 올리기가 진행된다. 태그의 이름과 앱의 버전이 다르거나 커밋이 릴리스 브랜치에 없으면 사전 점검이 멈춘다.
+- 사전 점검은 이 기능이 반영된 뒤의 커밋에 올린 태그에만 동작한다. 원본의 태그나 그보다 앞선 커밋의 태그가 올라가면, 사전 점검이 없는 그 커밋의 릴리스 워크플로가 등록해 둔 비밀 값으로 돈다.
+  그래서 버전 태그를 만들 수 있는 사람을 제한하고(필수 2), 원본의 태그를 올리지 않는다(7절).
   그 점검을 통과한 잘못된 릴리스는 최신 버전 안내를 갱신하지 않는 한 기존 사용자에게 알려지지 않는다. 올라간 파일과 태그를 지워서 되돌린다.
 - 쓰기 권한자가 늘어나면, 비밀 값을 GitHub의 환경으로 옮겨 승인 단계를 두는 방식을 다시 검토한다.
 
@@ -291,10 +295,13 @@ Apple Developer Program에 회사 계정으로 가입되어 있어야 한다. �
 4. 태그를 올리면 바로 실행이 시작된다. 시험판 태그는 실행 두 개(직접 배포용과 스토어용)를 시작한다. 8절을 마치기 전에는 스토어용 실행이 사전 점검에서 멈추며, 이것은 정상이다.
 5. 끝나면 초안 릴리스를 확인하고 게시한 뒤, 최신 버전 안내를 갱신한다. 이때 기존 사용자에게 알림이 간다.
 
-원본과 같은 버전 번호를 쓰므로 태그의 이름이 원본과 같아진다. 로컬 저장소가 원본의 태그를 받지 않게 설정해 둔다.
+원본과 같은 버전 번호를 쓰므로 태그의 이름이 원본과 같아진다. 원본의 태그가 origin에 올라가면 원본의 릴리스 워크플로가 이 저장소의 비밀 값으로 돈다.
+로컬 저장소가 원본의 태그를 받지 않게 설정하고, 이미 받아 둔 원본의 태그를 지운다. 자세한 절차는 [릴리스 절차와 자동화 운영](otalk-release-runbook.md)의 "원본의 태그"에 있다.
 
 ```bash
 git config remote.upstream.tagOpt --no-tags
+git tag -l 'v*' | xargs -r git tag -d
+git fetch origin --tags
 ```
 
 ## 8. Mac App Store
@@ -441,7 +448,7 @@ Snyk을 계약하지 않으면 이 자동화는 꺼 둔 채로 둔다. 릴리스
 
 | 항목 | 준비할 것 | 켜는 방법 |
 |---|---|---|
-| 릴리스 스크립트를 GitHub에서 실행 | 이 저장소의 Contents 쓰기 권한만 가진 세분화된 개인 토큰을 `MATTERMOST_BUILD_GH_TOKEN`으로 저장소의 비밀 값에 등록한다. 저장소 변수 `UNIFIED_CI_USERNAME`, `UNIFIED_CI_EMAIL`에 버전 커밋의 작성자를 넣는다 | 없어도 된다. 로컬에서 `scripts/release.sh`를 실행하고 브랜치와 태그를 올리면 된다 |
+| 릴리스 스크립트를 GitHub에서 실행 | 이 저장소의 Contents 쓰기 권한만 가진 세분화된 개인 토큰을 `MATTERMOST_BUILD_GH_TOKEN`으로 저장소의 비밀 값에 등록한다. 저장소 변수 `UNIFIED_CI_USERNAME`, `UNIFIED_CI_EMAIL`에 버전 커밋의 작성자를 넣는다 | 없어도 된다. 로컬에서 `scripts/release.sh`를 실행하고 브랜치와 태그를 올리면 된다. 이 토큰은 태그 규칙의 우회 권한이 있는 사람의 것이어야 태그를 올릴 수 있다. 그리고 등록하면 쓰기 권한을 가진 사람은 누구나 이 워크플로로 버전 태그를 만들어 릴리스를 시작할 수 있다. 태그를 관리자만 만들게 하려면 등록하지 않는다 |
 | PR의 서명된 시험 빌드 | 따로 준비할 것이 없다. 2절과 4절의 값을 읽는다 | 이 저장소의 브랜치에서 온 PR에 `Build Apps for PR` 라벨을 붙인다. PR의 코드가 회사의 이름으로 서명되므로 코드를 확인한 뒤에 붙인다. 외부에서 온 PR에는 값이 전달되지 않는다 |
 
 ## 갱신해야 하는 것
