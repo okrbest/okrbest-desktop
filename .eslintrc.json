@@ -224,7 +224,8 @@
         },
         {
             "files": [
-                "brand/src/packaging/**/*.js"
+                "brand/src/packaging/**/*.js",
+                "brand/src/ci/**/*.js"
             ],
             "rules": {
                 "import/no-commonjs": 0,

@@ -97,6 +97,7 @@
 | `fix/이름`, `chore/이름` | 명세 전체가 필요하지 않은 작은 수정 |
 | `upstream-master` | `upstream/master` 브랜치를 fast-forward로만 추적하는 mirror. 자체 커밋을 넣지 않고 origin에 push하지 않는다. |
 | `sync/upstream-YYYYMMDD` | 원본 커밋을 하나씩 평가해서 반영하는 작업 |
+| `release-X.Y` | 릴리스용. `master`에서 갈라져서 그 판의 시험판과 정식판, 수정판의 태그를 낸다. `master`로 합치지 않는다. |
 
 변경 작업은 작업 브랜치에서 시작한다. 기존 작업을 재개하면 해당 브랜치와 worktree를 확인하고 재사용한다. 조회·설명·검토만 할 때는 새 브랜치를 만들지 않는다. 사용자 변경을 stash하거나 reset해서 숨기지 않는다.
 
@@ -109,6 +110,17 @@ origin을 사용하는 저장소는 작업 브랜치를 만들기 전에 fetch�
 문서 단계부터 격리가 필요하면 worktree를 먼저 만들고 이후 재사용한다.
 
 spec-kit은 Git 브랜치를 만들지 않는다. 먼저 브랜치를 만든 뒤 같은 번호로 명세를 만든다.
+
+### 릴리스 브랜치
+
+`release-<주>.<부>` 브랜치는 `master`로 돌아오지 않는 유일한 브랜치 유형이다. 원본의 릴리스 스크립트와 최신 버전 안내의 갱신이 이 브랜치의 `package.json`을 전제로 한다.
+
+- `master`에서 만들어 origin에 올린다. `master`로 되돌려 합치지 않는다.
+- 릴리스 스크립트(`scripts/release.sh`)가 이 브랜치에서 `package.json`의 버전을 올리고 태그를 만든다. 버전을 올리는 커밋은 이 브랜치에만 있고, `master`의 `package.json`은 고치지 않는다.
+- 저장소의 브랜치 규칙으로 삭제와 강제 push를 막는다.
+- constitution의 원칙 I은 작업 브랜치를 `master`에 선형으로 반영하는 규칙만 정한다. 이 브랜치 유형을 constitution에 넣을지는 담당자가 정한다(`specs/003-otalk-distribution/plan.md`의 Complexity Tracking).
+
+릴리스하는 순서는 [릴리스 절차와 자동화 운영](otalk-release-runbook.md)에 있다.
 
 ## 기능 개발 흐름
 
@@ -212,7 +224,7 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 |---|---|---|
 | `AGENTS.md` | 첫 제목 아래에 spec-kit + Superpowers 워크플로 블록과 `SPECKIT` 관리 구간을 넣었다 | Claude·Codex·Cursor가 같은 진입점에서 워크플로를 읽는다. 원본이 이 파일을 고치면 블록을 유지하고 원본의 변경을 그 아래에 받는다 |
 | `.gitignore` | 끝에 워크플로의 로컬 상태와 임시 경로를 무시하는 규칙을 더했다 | `.specify/feature.json`, worktree, 임시 설계, 개인 설정이 추적되지 않게 한다 |
-| `.eslintrc.json` | `overrides` 끝에 `brand/`와 `src/common/brandValues.ts`용 규칙(OKR Best Inc 헤더, 테스트 환경, CommonJS 허용)을 더했다. 기본 헤더 규칙은 그대로다 | 포크가 새로 만든 파일에만 포크의 헤더를 쓴다 |
+| `.eslintrc.json` | `overrides` 끝에 `brand/`와 `src/common/brandValues.ts`용 규칙(OKR Best Inc 헤더, 테스트 환경, 패키징 모듈과 `brand/src/ci/`의 CommonJS 허용)을 더했다. 기본 헤더 규칙은 그대로다 | 포크가 새로 만든 파일에만 포크의 헤더를 쓴다 |
 | `electron-builder.ts` | 내보내는 설정을 `brand/src/packaging/builder.js`의 `applyBrand`로 감쌌다 | 제품명, 식별자, 스킴, 아이콘, 정책 템플릿, 고지 파일을 브랜드 정의에서 넣는다. 원본이 이 파일을 고치면 감싸는 두 줄만 유지한다 |
 | `webpack.config.main.js` | 끝에 `applyBrand`로 감싸는 줄을 더했다 | 메인 번들의 맨 앞에 `brand/src/main/bootstrap.ts`를 두고 `brand/assets`로 아이콘을 덮어쓴다 |
 | `webpack.config.renderer.js` | 끝에 `applyBrand`로 감싸는 줄을 더했다 | 내부 화면의 HTML 제목과 로고 모듈을 브랜드의 것으로 바꾼다 |
@@ -235,6 +247,17 @@ bash .specify/scripts/bash/upstream-sync.sh signals <hash>  # 현재 HEAD 기준
 | `e2e/specs/server_management/popout_windows.test.ts` | 창 제목의 기대값을 `brand/brand.json`의 표시 이름으로 바꿨다 | 위와 같다 |
 | `e2e/specs/menu_bar/help_menu.test.ts` | 도움말 주소의 기대 호스트를 `brand/brand.json`에서 읽는다 | 위와 같다 |
 | `e2e/specs/policy/policy.test.ts` | 테스트가 쓰는 정책 레지스트리 경로를 `brand/brand.json`에서 읽는다 | 위와 같다 |
+| `.github/workflows/release.yaml` | 맨 앞에 포크 소유의 사전 점검 워크플로를 호출하는 작업을 두고 알림 작업이 그것을 기다리게 했다. 알림 두 곳의 보낸 이 이름과 아이콘을 브랜드 정의의 값으로 바꿨다. 초안 릴리스를 실행의 기본 토큰으로 만들고, 안내문과 알림 글을 `brand/src/ci/`의 생성기가 쓴다. 비밀 값의 이름이 있는 줄은 그대로다 | 릴리스가 Mattermost의 이름과 주소를 쓰지 않고(FR-010, FR-030), 준비물이 빠진 릴리스와 잘못 올린 태그가 빌드 전에 멈춘다(FR-008, FR-024). 원본이 같은 줄을 고치면 값만 다시 맞춘다 |
+| `scripts/release.sh` | 릴리스 브랜치와 태그를 올릴 원격을 찾는 패턴 한 줄을 OKR Best 조직의 것으로 바꿨다. 나머지는 그대로다 | 스크립트가 안내하는 push 명령이 이 저장소의 원격을 가리킨다(research R8). 원본이 이 줄을 고치면 패턴만 다시 맞춘다 |
+| `.github/workflows/release-mas.yaml` | 맨 앞에 포크 소유의 사전 점검 워크플로를 스토어용으로 호출하는 작업을 두고, 스토어용 빌드를 만드는 작업이 그것을 기다리게 했다. 나머지는 그대로다 | 팀 식별자나 스토어용 비밀 값이 빠진 스토어 릴리스가 빌드 전에 멈춘다(FR-017, FR-024). 원본이 작업의 이름을 바꾸면 기다리는 줄만 다시 맞춘다 |
+| `.github/workflows/nightly-main.yml` | 나이틀리 알림의 내려받기 링크를 만드는 세 줄의 주소를 OKR Best의 배포 주소로 바꿨다. 맨 위에서 토큰의 권한을 읽기로 제한해서, 권한을 따로 적은 올리기 작업만 배포 저장소의 역할을 받게 했다. 나머지는 그대로다 | 알림의 링크가 Mattermost의 서버를 가리키지 않는다(FR-028, FR-030). 의존 패키지의 코드가 도는 빌드 작업이 배포 저장소의 역할을 받지 못한다. 원본이 이 줄을 고치면 주소만 다시 맞춘다 |
+| `.github/workflows/nightly-rainforest.yml` | 시험용 빌드를 올리는 줄 하나에서 버킷의 이름을 저장소 변수 `OTALK_DAILY_BUILDS_BUCKET`으로 바꾸고 `--acl public-read`를 뺐다. 시험용 파일의 이름을 고정된 이름으로 바꾸는 두 줄의 패턴을 O'talk의 패키지 이름에 맞췄다. 나머지는 그대로다 | 시험용 빌드가 Mattermost의 저장소로 가지 않는다(FR-028). 새 버킷은 기본 설정에서 ACL을 받지 않으므로 공개 범위는 버킷의 정책으로 정한다(research R11). 원본의 패턴은 `mattermost`로 시작하는 파일만 바꿔서 O'talk의 파일에는 동작하지 않았다 |
+| `.github/workflows/nightly-builds.yaml` | 맨 위에서 토큰의 권한을 읽기로 제한하고, 나이틀리 태그를 올리는 작업에만 `contents: write`를, `nightly-main.yml`을 호출하는 작업에만 `id-token: write`를 줬다. 태그를 만드는 커밋의 작성자 두 줄을 GitHub Actions 봇으로 바꿨다. 나머지는 그대로다 | 저장소의 워크플로 기본 권한이 읽기여도 올리는 작업이 배포 저장소의 역할을 받고(research R11), 빌드 작업은 그 권한을 받지 않는다. 태그의 작성자가 Mattermost의 주소가 아니다(FR-020) |
+| `.github/workflows/pr-test-analysis.yml` | 포크에서 온 PR을 건너뛰는 조건과 분석의 대상 저장소 두 줄을 글자로 적힌 `mattermost/desktop` 대신 `github.repository`로 바꿨다. 나머지는 그대로다 | PR의 테스트 분석이 이 저장소를 대상으로 돈다(FR-032). 원본이 이 줄을 고치면 저장소 이름만 다시 맞춘다 |
+| `.github/workflows/pr-test-analysis-override.yml` | 재정의 명령을 `mattermost/desktop`에서만 돌게 하던 조건을 포크가 아닌 저장소에서만 도는 조건으로 바꾸고, 대상 저장소를 `github.repository`로 바꿨다. 나머지는 그대로다 | 재정의 명령이 이 저장소에서 동작한다(FR-032). 저장소의 이름을 글자로 적지 않아서 이름이 바뀌어도 고칠 필요가 없다 |
+| `.github/workflows/compatibility-matrix-testing.yml` | 호환성 시험의 커밋 상태를 쓸 저장소 한 줄을 글자로 적힌 `mattermost/desktop` 대신 `github.repository`로 바꿨다. 나머지는 그대로다 | 호환성 시험이 Mattermost의 저장소에 상태를 쓰려 하지 않는다(FR-020, FR-029). 이 워크플로는 종단 테스트의 준비가 끝날 때까지 대기다 |
+| `e2e/utils/cmt-channel-notify.js` | 종단 테스트 알림의 아이콘 한 줄을 브랜드 정의의 아이콘 주소로 바꾸고, 보고서에 저장소 이름이 없을 때 링크에 쓰는 기본값 세 곳을 이 저장소로 바꿨다. 나머지는 그대로다 | 알림의 아이콘과 링크가 Mattermost의 것을 가리키지 않는다(FR-020, FR-030). 원본이 이 줄을 고치면 값만 다시 맞춘다 |
+| `e2e/utils/cmt-triage-verdict.js` | 보고서에 저장소 이름이 없을 때 분류 결과에 쓰는 기본값 한 곳을 이 저장소로 바꿨다. 나머지는 그대로다 | 분류 결과가 Mattermost의 저장소를 가리키지 않는다(FR-020). 조사에서 놓친 자리이며 구현에서 찾았다 |
 
 포크가 새로 만든 파일(`CLAUDE.md`, `.github/workflows/workflow-check.yml`, `.specify/`, `spec-docs/`, `specs/`, 에이전트의 `speckit-*`, `brand/`, `src/common/brandValues.ts`)은 원본에 없으므로 이 표에 넣지 않는다.
 원본이 같은 경로에 파일을 추가하면 그때 표로 옮긴다. 제품 이름·브랜드·서명 값처럼 포크 고유 변경으로 원본 파일을 고치면 같은 작업에서 이 표와

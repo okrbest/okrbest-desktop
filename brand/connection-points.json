@@ -148,5 +148,71 @@
         "summary": "A link clicked inside a server view is treated as the app's own protocol when it uses any registered scheme (otalk:// as well as mattermost://), through brand/src/common/deepLink.ts.",
         "marker": "isAppProtocol",
         "kind": "code"
+    },
+    {
+        "file": ".github/workflows/release.yaml",
+        "summary": "A first job calls the fork-owned preflight workflow and the notification job waits for it. The sender name and icon of the two notifications are the ones of brand/brand.json. The draft release is created with the token of the run, and its notes and the closing post are written by brand/src/ci/releaseNotes.js and brand/src/ci/releasePost.js instead of the upstream scripts. The lines that name secrets are unchanged.",
+        "marker": "otalk-release-preflight.yml",
+        "kind": "config"
+    },
+    {
+        "file": "scripts/release.sh",
+        "summary": "The pattern that finds the remote to push the release branch and the tag to matches the OKR Best organization instead of mattermost. The rest of the script is unchanged.",
+        "marker": "github.com:okrbest",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/release-mas.yaml",
+        "summary": "A first job calls the fork-owned preflight workflow for a store release, and the job that builds and uploads the store build waits for it. The rest of the workflow is unchanged.",
+        "marker": "otalk-release-preflight.yml",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/nightly-main.yml",
+        "summary": "The three lines that build the download links of the nightly notification use the OKR Best release address instead of releases.mattermost.com, and the workflow limits the token of its jobs to reading, so that only the upload job, which states its own permissions, can take the role of the release storage. The rest of the workflow is unchanged.",
+        "marker": "releases.okrbest.com/desktop",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/nightly-rainforest.yml",
+        "summary": "The daily builds are uploaded to the bucket named by the repository variable OTALK_DAILY_BUILDS_BUCKET instead of mattermost-desktop-daily-builds, and without a public-read ACL: who may read the bucket is set on the bucket. The two patterns that rename the daily files to a stable name expect the O'talk package name instead of mattermost. The rest of the workflow is unchanged.",
+        "marker": "vars.OTALK_DAILY_BUILDS_BUCKET",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/nightly-builds.yaml",
+        "summary": "The workflow limits its token to reading, and states what two of its jobs need beyond that: the job that pushes the nightly tag may write contents, and the call of nightly-main.yml may take the role of the release storage (id-token: write). The nightly tag is committed as the GitHub Actions bot instead of an address at mattermost.com. The rest of the workflow is unchanged.",
+        "marker": "github-actions[bot]",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/pr-test-analysis.yml",
+        "summary": "The condition that skips pull requests from forks and the target repository of the analysis use github.repository instead of the literal mattermost/desktop. The rest of the workflow is unchanged.",
+        "marker": "head.repo.full_name == github.repository",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/pr-test-analysis-override.yml",
+        "summary": "The condition that kept the override command to the mattermost/desktop repository keeps it to a repository that is not a fork, and the target repository is github.repository. The rest of the workflow is unchanged.",
+        "marker": "github.event.repository.fork == false",
+        "kind": "config"
+    },
+    {
+        "file": ".github/workflows/compatibility-matrix-testing.yml",
+        "summary": "The commit status of the compatibility matrix is written to github.repository instead of the literal mattermost/desktop. The rest of the workflow is unchanged.",
+        "marker": "repository_full_name: ${{ github.repository }}",
+        "kind": "config"
+    },
+    {
+        "file": "e2e/utils/cmt-channel-notify.js",
+        "summary": "The icon of the end-to-end channel notifications is the one of brand/brand.json instead of an address at mattermost.com, and the repository the links fall back to when a report names none is this repository instead of mattermost/desktop. The rest of the script is unchanged.",
+        "marker": "compositeIdentity?.repository || 'okrbest/okrbest-desktop'",
+        "kind": "code"
+    },
+    {
+        "file": "e2e/utils/cmt-triage-verdict.js",
+        "summary": "The repository the triage handoff falls back to when a report names none is this repository instead of mattermost/desktop. The rest of the script is unchanged.",
+        "marker": "compositeIdentity?.repository || 'okrbest/okrbest-desktop'",
+        "kind": "code"
     }
 ]
