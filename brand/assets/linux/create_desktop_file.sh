@@ -8,16 +8,16 @@ cd "$WORKING_DIR"
 
 ESCAPED_PATH=$(printf '%s' "$FULL_PATH" | sed 's/\\/\\\\\\\\/g; s/["$`]/\\\\&/g')
 
-cat <<EOS > com.okrbest.otalk.desktop.desktop
+cat <<EOS > com.okrbest.otalk.Desktop.desktop
 [Desktop Entry]
 Name=O'talk
 Comment=O'talk Desktop application for Linux
-Exec="${ESCAPED_PATH}/com.okrbest.otalk.desktop" %U
+Exec="${ESCAPED_PATH}/com.okrbest.otalk.Desktop" %U
 Terminal=false
 Type=Application
 MimeType=x-scheme-handler/otalk;x-scheme-handler/mattermost;
 Icon="${FULL_PATH}/app_icon.png"
 Categories=Network;InstantMessaging;
-StartupWMClass=com.okrbest.otalk.desktop
+StartupWMClass=com.okrbest.otalk.Desktop
 EOS
-chmod +x com.okrbest.otalk.desktop.desktop
+chmod +x com.okrbest.otalk.Desktop.desktop

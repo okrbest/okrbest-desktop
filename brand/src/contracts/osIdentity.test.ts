@@ -60,6 +60,13 @@ describe('operating system identifiers', () => {
             expect(config.linux.desktop.entry.StartupWMClass).toBe(brand.linux.startupWMClass);
         });
 
+        it('should keep the recorded window class in step with the desktop file name', () => {
+            // On the packaged app (Electron 45, X11) the window class was measured to be the desktop
+            // file name without its extension. This test does not measure it: it only fails when the
+            // app id changes and the recorded class is left behind. Measure again after such a change.
+            expect(brand.linux.startupWMClass).toBe(config.extraMetadata.desktopName.replace(/\.desktop$/, ''));
+        });
+
         it('should use the MSI upgrade code of the brand', () => {
             expect(config.msi.upgradeCode).toBe(brand.windows.msiUpgradeCode);
         });

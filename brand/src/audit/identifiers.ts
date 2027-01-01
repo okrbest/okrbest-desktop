@@ -27,7 +27,7 @@ export type IdentifierFinding = {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // The value as a whole word, so that `Otalk` does not match inside `Otalkish`.
-const wholeWord = (value: string) => new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(value)}(?![A-Za-z0-9])`);
+const wholeWord = (value: string, flags = '') => new RegExp(`(?<![A-Za-z0-9])${escapeRegExp(value)}(?![A-Za-z0-9])`, flags);
 
 export function brandIdentifiers(brand: Brand): BrandIdentifier[] {
     // In source code the backslashes of the registry path are doubled.
@@ -37,7 +37,9 @@ export function brandIdentifiers(brand: Brand): BrandIdentifier[] {
     const upgradeCode = brand.windows.msiUpgradeCode.replace(/[{}]/g, '');
 
     return [
-        {name: 'appId', pattern: wholeWord(brand.appId)},
+
+        // Whatever its case: an app id that differs only in case is a leftover of an earlier value.
+        {name: 'appId', pattern: wholeWord(brand.appId, 'i')},
         {name: 'fileName', pattern: wholeWord(brand.fileName)},
         {name: 'packageName', pattern: wholeWord(brand.packageName)},
         {name: 'company.email', pattern: wholeWord(brand.company.email)},

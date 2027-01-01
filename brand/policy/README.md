@@ -30,4 +30,4 @@ Windows Home has no Group Policy editor. The same values can be written to the r
 
 ## macOS (MDM)
 
-The app reads managed preferences of the domain `com.okrbest.otalk.desktop`. An example property list and instructions are in the `mdm` folder inside the app bundle (`Contents/Resources/mdm`).
+The app reads managed preferences of the domain `com.okrbest.otalk.Desktop`. An example property list and instructions are in the `mdm` folder inside the app bundle (`Contents/Resources/mdm`).

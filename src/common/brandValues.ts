@@ -10,7 +10,7 @@ const brandValues = {
     displayName: 'O\'talk',
     fileName: 'Otalk',
     packageName: 'otalk-desktop',
-    appId: 'com.okrbest.otalk.desktop',
+    appId: 'com.okrbest.otalk.Desktop',
     description: 'O\'talk Desktop',
     company: {
         name: 'OKR Best Inc',
@@ -30,7 +30,7 @@ const brandValues = {
         msiUpgradeCode: '{AE08F6FC-04F1-47CC-BF77-F53F2A338EB6}',
     },
     linux: {
-        startupWMClass: 'com.okrbest.otalk.desktop',
+        startupWMClass: 'com.okrbest.otalk.Desktop',
     },
     mac: {
         usageDescriptions: {

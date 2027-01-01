@@ -108,8 +108,8 @@ function identifiers(config) {
             ...config.extraMetadata,
 
             // Electron expects the name of the desktop file here and drops the `.desktop`
-            // extension to get the window class. The app id itself ends in `.desktop`,
-            // so the extension has to be written out or the last part of the id is lost.
+            // extension to get the window class. The desktop file is named after the
+            // executable, which is named after the app id.
             desktopName: `${brand.appId}.desktop`,
 
             // Read by the patched MSI template (patches/app-builder-lib+*.patch) as the product

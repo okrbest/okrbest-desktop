@@ -28,9 +28,21 @@ describe('brand/brand.json', () => {
         });
 
         it('should use a reverse-domain app id that is not the upstream one', () => {
-            expect(brand.appId).toBe('com.okrbest.otalk.desktop');
-            expect(brand.appId).toMatch(/^[a-z0-9]+(\.[a-z0-9]+){2,}$/);
+            expect(brand.appId).toBe('com.okrbest.otalk.Desktop');
+            expect(brand.appId).toMatch(/^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*){2,}$/);
             expect(brand.appId.toLowerCase()).not.toContain(UPSTREAM_PRODUCT_NAME.toLowerCase());
+        });
+
+        it('should not end the app id with a lowercase .desktop or another generic term', () => {
+            // Flathub does not take an id that ends in .desktop, .app or .linux (its check
+            // appid-ends-with-lowercase-desktop has no exceptions), and Electron takes a
+            // trailing .desktop off the name it builds the window class from.
+            expect(brand.appId).not.toMatch(/\.(desktop|app|linux)$/);
+        });
+
+        it('should not use the app id of the mobile app', () => {
+            // iOS and macOS apps share one bundle id space.
+            expect(brand.appId).not.toBe('com.okrbest.otalk');
         });
 
         it('should describe the package without the upstream product name', () => {

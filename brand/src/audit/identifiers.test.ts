@@ -42,6 +42,13 @@ describe('brand identifiers written outside the brand definition', () => {
             expect(audit(line)).toContainEqual({file: 'src/main/example.ts', line: 1, identifier});
         });
 
+        it('should report the app id written in another case', () => {
+            // An id that differs only in case is a leftover of an earlier value, not another app.
+            expect(audit(`app.setAppUserModelId('${brand.appId.toLowerCase()}');`)).toEqual([
+                {file: 'src/main/example.ts', line: 1, identifier: 'appId'},
+            ]);
+        });
+
         it('should not take a longer word that only contains a value', () => {
             expect(audit(`const a = 'Not${brand.fileName}'; const b = '${brand.fileName}ish'; const c = 'n${brand.packageName}s';`)).toEqual([]);
         });

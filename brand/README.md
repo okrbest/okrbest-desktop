@@ -45,7 +45,8 @@ O'talk의 브랜드 값과 자산, 코드를 모아 둔 포크 소유의 디렉�
 | `displayName` | `messages/`의 문구와 `policy/`의 표시 문구 |
 | `urls.*`, `features.updateNotifications` | 업데이트를 켤 때는 주소와 설정을 함께 바꾼다 |
 
-Linux의 `desktopName`은 앱 식별자에 `.desktop`을 붙인 값이다. Electron이 끝의 `.desktop`을 떼어 창의 클래스를 만들기 때문이다.
+앱 식별자는 소문자 `.desktop`으로 끝나면 안 된다. Flathub가 그런 식별자를 받지 않고, Electron이 끝의 `.desktop`을 떼어 낸다. 끝 마디는 원본처럼 대문자로 시작한다(`….Desktop`). `src/common/brand.test.ts`가 이 규칙을 검사한다.
+Linux의 `desktopName`은 desktop 파일의 이름이며 앱 식별자에 `.desktop`을 붙인 값이다. Electron이 여기서 끝의 `.desktop`을 떼어 창의 클래스를 만든다.
 앱 식별자를 바꾸면 패키징한 앱에서 `xprop WM_CLASS`로 값을 다시 재고 `linux.startupWMClass`를 맞춘다.
 
 ## 3. 아이콘을 다시 만드는 방법

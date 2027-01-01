@@ -2,24 +2,24 @@
 
 This folder contains an example property list for managing the O'talk desktop app with MDM. The app reads the same settings as the Windows Group Policy template: `DefaultServerList`, `EnableServerManagement`, `EnableAutoUpdater` and `TrustedEmbeddedMediaOrigins`.
 
-The app reads managed preferences of its own bundle ID, `com.okrbest.otalk.desktop`. Preferences set for the Mattermost desktop app use another bundle ID and do not apply to O'talk.
+The app reads managed preferences of its own bundle ID, `com.okrbest.otalk.Desktop`. Preferences set for the Mattermost desktop app use another bundle ID and do not apply to O'talk.
 
 ## Deploy with MDM
 
-Create a custom settings payload for the preference domain `com.okrbest.otalk.desktop` with the keys of `example-managed-preferences.plist`.
+Create a custom settings payload for the preference domain `com.okrbest.otalk.Desktop` with the keys of `example-managed-preferences.plist`.
 
 ## Try it on one Mac
 
 1. Copy the plist into Managed Preferences using the app's bundle ID as the filename:
 
    ```bash
-   sudo cp example-managed-preferences.plist "/Library/Managed Preferences/com.okrbest.otalk.desktop.plist"
+   sudo cp example-managed-preferences.plist "/Library/Managed Preferences/com.okrbest.otalk.Desktop.plist"
    ```
 
 2. Ensure the file is readable by the user running the app:
 
    ```bash
-   sudo chmod 644 "/Library/Managed Preferences/com.okrbest.otalk.desktop.plist"
+   sudo chmod 644 "/Library/Managed Preferences/com.okrbest.otalk.Desktop.plist"
    ```
 
 3. Launch (or relaunch) the O'talk desktop app.
@@ -27,7 +27,7 @@ Create a custom settings payload for the preference domain `com.okrbest.otalk.de
 To remove it:
 
 ```bash
-sudo rm "/Library/Managed Preferences/com.okrbest.otalk.desktop.plist"
+sudo rm "/Library/Managed Preferences/com.okrbest.otalk.Desktop.plist"
 ```
 
 ## Customizing the example
