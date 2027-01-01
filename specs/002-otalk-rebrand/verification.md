@@ -351,13 +351,13 @@ arm64 대상은 만들지 않았다(**미검증**).
 |---|---|---|
 | SC-001 영어·한국어의 남은 제품명 0건 | 충족(자동 검사와 Linux 화면) | `productName.test.ts`: 문구 처리를 거친 영어와 한국어 문구에서 0건, 허용 목록의 항목 0개. 패키징한 앱이 받은 번역 묶음에서 다섯 문구를 세 언어로 확인했다(4차). 모든 화면을 눈으로 보지는 않았다 |
 | SC-002 표면 점검표 | Linux 일부 충족, 나머지 **미검증** | Linux: 창 제목, 실행 중의 앱 이름, 환영 화면과 로딩 화면의 로고, desktop 항목의 이름을 확인했다. 트레이, 알림, 메뉴, 설치 과정은 확인하지 못했다. Windows와 macOS는 확인하지 못했다 |
-| SC-003 경로의 아포스트로피 0건 | Linux 충족, Windows·macOS **미검증** | deb, rpm, tar.gz의 경로와 사용자 데이터 폴더(`Otalk`)에서 0건. 패키징 설정의 파일 이름 값은 `builder.test.js`가, 고정하는 경로는 `bootstrap.test.ts`가 세 운영체제에 대해 단정한다 |
+| SC-003 경로의 아포스트로피 0건 | Linux 충족. Windows·macOS는 산출물의 파일 목록까지 확인했고 설치한 뒤의 경로는 **미검증** | deb, rpm, tar.gz의 경로와 사용자 데이터 폴더(`Otalk`)에서 0건. 패키징 설정의 파일 이름 값은 `builder.test.js`가, 고정하는 경로는 `bootstrap.test.ts`가 세 운영체제에 대해 단정한다. CI가 만든 Windows `zip`과 macOS `zip`의 파일 목록에서도 0건이다(아래 "CI 산출물 확인") |
 | SC-004 Mattermost 공식 앱과의 공존 | **미검증** | 설치해서 확인하지 못했다. 근거가 되는 것: 식별자가 모두 다르다(`osIdentity.test.ts`), MSI 템플릿이 Mattermost의 설치본을 찾지 않는다, Linux에서 Mattermost의 설정 폴더가 있어도 빈 상태로 시작하고 그 폴더를 건드리지 않는다(3차), 자동 실행 항목의 이름이 Mattermost의 것과 다르다(`autoLaunch.test.ts`), Mattermost의 정책 키에 둔 값이 적용되지 않는다(`policyNamespace.test.ts`). `mattermost://` 링크는 두 앱이 공유한다("받아들인 위험") |
 | SC-005 서버 인식과 "앱에서 열기" | **미검증** | 서버에서 확인하지 못했다. 근거가 되는 것: `serverContracts.test.ts`(User-Agent의 모양이 원본과 같다, 두 스킴 등록), `deepLinkEntryPoints.test.ts`(`otalk://`과 `mattermost://`의 결과가 같다), `inAppLinks.test.ts`(서버 화면 안에서 누른 두 스킴의 링크를 앱이 직접 연다), desktop 항목의 `MimeType`에 두 스킴이 있다 |
 | SC-006 Mattermost 소유 주소로의 요청 0건 | Linux에서 서버 접속 전까지 충족, 나머지 **미검증** | 5차의 네트워크 기록 두 건에서 0건. 서버에 접속한 뒤와 도움말 링크를 누른 뒤는 확인하지 못했다 |
 | SC-007 고치지 않기로 한 파일 | 충족 | `package.json`, lock 파일, `src/assets`, `resources`, `i18n/*.json`의 원본 대비 변경 0건. 고친 원본 파일 25개가 연결 지점 목록, 변경 고지 파일, 운영 문서의 표에 똑같이 있고 `git diff`의 결과와도 같다(`upstreamChanges.test.ts`) |
 | SC-008 품질 게이트와 점검 | 충족 | "최종 품질 게이트"와 "점검이 위반을 잡는지" |
-| SC-009 패키지 9종 | 9종 가운데 4종 만듦, 5종 **미검증** | Linux x64의 `deb`, `rpm`, `tar.gz`, `appimage`를 만들었다. `flatpak`은 도구가 없어서, Windows의 `zip`·`msi`와 macOS의 `zip`·`dmg`는 CI 실행이 없어서 만들지 못했다. CI(T085)가 만드는 것은 Windows의 `zip`·`msi`와 macOS의 `zip`이다. `dmg`와 `flatpak`은 CI로도 만들어지지 않아서 따로 만드는 과제(T093, T094)를 더했다 |
+| SC-009 패키지 9종 | 9종 가운데 7종 만듦, 2종 **미검증** | 로컬에서 Linux x64의 `deb`, `rpm`, `tar.gz`, `appimage`를 만들었다. CI(PR 39)가 Linux의 `tar.gz`, Windows의 `zip`과 `msi`, macOS의 `zip`을 x64와 arm64로 만들었다. `dmg`는 CI가 만들지 않고 `flatpak`은 도구가 없어서 만들지 못했다(T093, T094) |
 
 ## `Otalk`으로 보이는 표면 (FR-002)
 
@@ -367,10 +367,10 @@ arm64 대상은 만들지 않았다(**미검증**).
 | Linux | 패키지 파일 이름과 패키지 이름 `otalk-desktop` | 패키지 이름에서 만든다 | 확인했다 |
 | Linux | 실행 파일, desktop 파일, 아이콘의 이름 `com.okrbest.otalk.Desktop` | 앱 식별자를 쓴다(원본도 식별자를 쓴다) | 확인했다(7차) |
 | Linux | 패키지 설명과 desktop 항목의 `Comment`는 `O’talk`(굽은 아포스트로피) | 패키징 도구가 곧은 아포스트로피를 바꾼다 | 확인했다 |
-| Windows | 실행 파일 `Otalk.exe`, 설치 폴더 `Program Files\Otalk`, 사용자 데이터 `%APPDATA%\Otalk` | 제품명에서 만든다 | **미검증**(설정 값만 확인) |
+| Windows | 실행 파일 `Otalk.exe`, 설치 폴더 `Program Files\Otalk`, 사용자 데이터 `%APPDATA%\Otalk` | 제품명에서 만든다 | 실행 파일의 이름은 CI 산출물로 확인했다. 설치 폴더와 사용자 데이터는 **미검증** |
 | Windows | 작업 관리자의 설명 | 패키징 도구가 제품명에서 만들고 따로 바꾸는 설정이 없다 | **미검증** |
-| Windows | "앱 및 기능"의 이름 | 템플릿 패치로 `O'talk`을 넣었다. WiX가 받아들이지 않으면 `Otalk`으로 둔다 | **미검증** |
-| macOS | 앱 번들 `Otalk.app`, 메뉴 막대의 앱 이름(`CFBundleName`), DMG의 볼륨 이름과 파일 이름 | Electron이 보조 앱을 `CFBundleName`으로 찾으므로 파일 이름과 같게 둔다 | **미검증** |
+| Windows | "앱 및 기능"의 이름 | 템플릿 패치로 `O'talk`을 넣었다 | WiX가 이 이름으로 `msi`를 만드는 것은 CI로 확인했다. 설치한 뒤에 보이는 이름은 **미검증** |
+| macOS | 앱 번들 `Otalk.app`, 메뉴 막대의 앱 이름(`CFBundleName`), DMG의 볼륨 이름과 파일 이름 | Electron이 보조 앱을 `CFBundleName`으로 찾으므로 파일 이름과 같게 둔다 | 앱 번들과 `Info.plist`의 값은 CI 산출물로 확인했다. 화면에 보이는 이름과 DMG는 **미검증** |
 | Windows, macOS | 자동 실행 항목의 이름 `Otalk` | 자동 실행 라이브러리가 실행 파일의 이름을 쓴다 | 실제 라이브러리를 쓰는 테스트(`autoLaunch.test.ts`)로 확인. 운영체제에서는 **미검증** |
 | Linux | 자동 실행 항목의 이름 `com.okrbest.otalk.Desktop`(`~/.config/autostart/com.okrbest.otalk.Desktop.desktop`, 항목의 `Name`도 같은 값) | 위와 같다. Linux의 실행 파일 이름은 앱 식별자다 | 패키징한 앱이 만든 파일로 확인했다(7차) |
 | 공통 | 서버 화면이 받는 앱 이름(`appName`)은 `O'talk`이다. User-Agent에는 앱 이름으로 된 토큰이 없고 `Mattermost/<버전>`이 있다 | 서버가 `Mattermost` 토큰으로 데스크톱 앱을 판별한다(FR-010) | 패키징한 앱의 내부 화면에서 확인했다(6차) |
@@ -379,8 +379,6 @@ arm64 대상은 만들지 않았다(**미검증**).
 
 | 항목 | 이유 | 확인할 방법 |
 |---|---|---|
-| Windows와 macOS의 패키지 빌드(T029, T085) | 작업 브랜치의 push와 `master`로의 PR이 필요하고 담당자의 승인을 받지 않았다 | 승인 뒤 PR을 열어 `ci.yaml`의 `build-windows`, `build-macos` 산출물을 받는다 |
-| WiX가 아포스트로피가 든 제품 이름과 바로 가기 이름으로 빌드되는지 | 위와 같다 | CI의 `msi` 빌드. 실패하면 `productDisplayName`을 빼서 "앱 및 기능"의 이름을 `Otalk`으로 둔다 |
 | Windows에서의 설치, 표면, 공존, 정책 이름공간(T086) | 설치할 `msi`가 없다 | quickstart.md 7절 |
 | macOS에서의 설치, 표면, 공존(T087) | 설치할 `dmg`와 Mac이 없다 | quickstart.md 8절 |
 | macOS의 `.icns` 표시, 메뉴 막대와 Finder의 이름, 로그 폴더와 `crashDumps`의 경로 | Mac이 없다 | 위와 같다. `~/Library/Logs`와 `~/Library/Application Support`에 아포스트로피가 든 폴더가 없는지 본다 |
@@ -391,8 +389,6 @@ arm64 대상은 만들지 않았다(**미검증**).
 | `flatpak` 패키지, arm64 대상, AppImage의 실행 | `flatpak` 도구와 교차 컴파일 환경이 없다. AppImage는 만들기만 했다 | 도구가 있는 환경이나 CI |
 | 종단 테스트의 고친 단정 세 곳(MM-T4411_1, MM-T828, 정책 테스트) | 테스트 서버 계정, macOS, Windows가 각각 필요하다 | `e2e/AGENTS.md`의 방법으로 해당 환경에서 실행한다 |
 | deb 설치와 제거(`dpkg -i`) | 관리자 권한으로 시스템에 설치하는 일이어서 하지 않았다. 패키지의 내용과 설치 스크립트만 읽었다 | 시험용 컴퓨터에서 설치한다 |
-| 브랜드 테스트가 Windows에서 통과하는지 | 리뷰가 지적한 세 곳(경로 구분자, 실행 권한 비트, 줄 끝)을 고쳤지만 Windows에서 실행하지 못했다 | T085의 CI(`build-win-no-installer`의 `ci/test`) |
-| CI의 Windows 작업이 고친 MSI 템플릿으로 빌드하는지 | `.github/workflows/ci.yaml`은 `node_modules`를 `package-lock.json`의 해시만으로 캐시하고, 캐시가 맞으면 `npm ci`(패치 적용 포함)를 건너뛴다. 예전 패치가 적용된 캐시가 복원될 수 있다 | 그 경우 `osIdentity.test.ts`가 설치된 템플릿을 읽으므로 `ci/test`가 실패한다. 실패하면 저장소의 Actions 캐시를 지우고 다시 실행한다. 워크플로 파일은 이 기능에서 고치지 않았다 |
 | macOS의 `dmg` | CI의 macOS 작업(`build-mac-no-dmg`)은 `dmg`를 만들지 않는다 | Mac에서 `npm run package:mac`의 `dmg` 대상을 직접 만들거나 `003-otalk-distribution`의 릴리스 빌드로 확인한다 |
 | macOS 키체인 항목의 이름과 `.icns`의 작은 크기 | Mac이 없다. Electron은 암호화 키를 `<앱 이름> Safe Storage` 항목에 보관한다. `.icns`에는 16·32 크기의 1배율 항목이 없다 | T087에서 키체인 접근 앱과 Finder의 목록 보기로 확인한다 |
 | 서버 화면 안에서 누른 `otalk://` 링크 | 서버의 계정이 필요하다 | T084에서 `otalk://` 링크가 든 글을 눌러 본다 |
@@ -582,4 +578,37 @@ tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에
 
 ### 남은 과제
 
-T029, T084~T087, T093~T095는 그대로 남아 있다. 이 변경을 `origin/master`로 보내는 PR을 열면 `ci.yaml`이 실행되므로 T085(Windows와 macOS의 빌드, Windows에서의 테스트)를 같은 PR에서 확인할 수 있다.
+이 변경을 `origin/master`로 보내는 PR(39)을 열어 `ci.yaml`을 실행했고, 그 결과로 T029와 T085를 확인했다(아래 "CI 산출물 확인"). T084, T086, T087, T093~T095는 남아 있다.
+
+## CI 산출물 확인 (T029, T085)
+
+담당자의 요청으로 브랜치 `002-otalk-appid`를 push하고 `origin/master`를 대상으로 PR 39를 열었다. 커밋 `b47f9911`에서 `ci.yaml`이 실행되었고 모든 검사가 통과했다.
+`master`에 있는 리브랜딩 전체가 Windows와 macOS에서 빌드되고 테스트된 것은 이 실행이 처음이다.
+
+| 작업 | 결과 | 단위 테스트 | 산출물 |
+|---|---|---|---|
+| `build-linux` | 성공(9분) | 115개 스위트 2531건 통과 | `otalk-desktop-6.5.0-develop.1-linux-x64.tar.gz`, `…-linux-arm64.tar.gz` |
+| `build-win-no-installer` | 성공(9분) | 114개 스위트 통과, 1개 건너뜀. 2514건 통과, 17건 건너뜀 | `…-win-x64.zip`, `…-win-arm64.zip`, `…-win-x64.msi`, `…-win-arm64.msi` |
+| `build-mac-no-dmg` | 성공(5분 30초) | 114개 스위트 통과, 1개 건너뜀. 2514건 통과, 16건 건너뜀 | `…-mac-x64.zip`, `…-mac-arm64.zip` |
+
+- 건너뛴 스위트는 원본의 `src/assets/linux/create_desktop_file.test.js`다. Linux에서만 실행하게 되어 있다. 건너뛴 테스트에는 `linuxHelperFiles.test.ts`의 Linux 전용 부분도 들어 있고, Windows에서는 실행 권한 비트를 보는 테스트 하나가 더 빠진다.
+- `upstreamChanges.test.ts`의 Git 비교는 CI에서 건너뛴다. CI의 체크아웃에는 `upstream-master`가 없다.
+- 리뷰의 C1(Windows에서 실패하던 브랜드 테스트 세 곳)은 Windows에서 통과하는 것이 확인되었다.
+- Windows 작업은 `node_modules` 캐시를 복원했고 `osIdentity.test.ts`가 통과했다. 설치된 MSI 템플릿에 포크의 패치가 적용되어 있었다는 뜻이다.
+- arm64 대상은 Linux의 `tar.gz`, Windows의 `zip`과 `msi`, macOS의 `zip`에서 만들어졌다.
+
+산출물은 저장소 밖의 임시 폴더로 내려받아, 파일을 풀지 않고 목록과 설정 파일만 읽었다.
+
+| 산출물 | 확인 | 결과 |
+|---|---|---|
+| Windows `zip`(x64) | 실행 파일 | `Otalk.exe` |
+| Windows `zip`(x64) | 정책 템플릿과 고지 파일 | `gpo/otalk.admx`, `gpo/en-US/otalk.adml`, `gpo/README.md`, `LICENSE.txt`, `NOTICE.txt`, `UPSTREAM-CHANGES.md` |
+| Windows `zip`(x64) | 경로의 아포스트로피, 이름에 `Mattermost`가 든 파일 | 299개 항목에서 0건, 0건 |
+| Windows `msi`(x64, arm64) | WiX 빌드 | 아포스트로피가 든 제품 이름과 바로 가기 이름으로 빌드되었다(`target=MSI`, 종료 코드 0) |
+| Windows `msi`(x64, arm64) | 파일 안의 문자열 | `O'talk` 5곳, `Otalk.exe` 1곳, `OKR Best Inc` 3곳, `com.okrbest.otalk.Desktop` 1곳, 업그레이드 코드 1곳. `Mattermost.exe`, `mattermost-desktop`, `Mattermost, Inc`는 0곳. 파일의 바이트를 검색한 결과이며 MSI의 표를 읽은 것은 아니다 |
+| macOS `zip`(arm64) | 앱 번들과 실행 파일 | `Otalk.app`, `Contents/MacOS/Otalk`. 보조 앱은 `Otalk Helper.app`과 `Otalk Helper (GPU)`, `(Plugin)`, `(Renderer)`다 |
+| macOS `zip`(arm64) | `Info.plist` | `CFBundleIdentifier`는 `com.okrbest.otalk.Desktop`, `CFBundleName`은 `Otalk`, `CFBundleDisplayName`은 `O'talk`, `NSHumanReadableCopyright`는 `Copyright © 2027 OKR Best Inc`, `CFBundleURLTypes`는 이름 `O'talk`에 스킴 `otalk`과 `mattermost`다. `ElectronAsarIntegrity`가 들어 있다 |
+| macOS `zip`(arm64) | 함께 든 파일 | `Contents/Resources`에 `LICENSE.txt`, `NOTICE.txt`, `UPSTREAM-CHANGES.md`, `icon.icns`, `mdm/README.md`, `mdm/example-managed-preferences.plist` |
+| macOS `zip`(arm64) | 경로의 아포스트로피, 이름에 `Mattermost`가 든 파일 | 0건, 0건 |
+
+확인하지 못한 것은 설치와 실행이다. Windows의 설치 경로와 "앱 및 기능"에 보이는 이름, 공존, 정책은 T086에, macOS에서 화면에 보이는 이름과 아이콘, 키체인 항목은 T087에 남아 있다. CI의 산출물은 10일 동안 보관된다.

@@ -152,7 +152,7 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
   - 선행: T022, T023, T024, T025, T026
   - 확인: quickstart.md 4절의 명령으로 패키지 이름, `/opt/Otalk`, desktop 항목의 `Name`, 경로의 아포스트로피 0건을 확인한다. `release/linux-unpacked`의 앱을 실행해서 창 제목과 트레이 툴팁이 `O'talk`이고 `~/.config/Otalk`가 생기는지 본다.
     실패하면 `systematic-debugging`으로 원인을 찾는다
-- [ ] T029 [US1] Windows와 macOS의 이름을 CI 산출물로 먼저 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 작업 브랜치를 push하고 `master`로 PR을 열어야 하므로 담당자의 승인을 받은 뒤에 한다
+- [X] T029 [US1] Windows와 macOS의 이름을 CI 산출물로 먼저 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 작업 브랜치를 push하고 `master`로 PR을 열어야 하므로 담당자의 승인을 받은 뒤에 한다
   - 선행: T028
   - 확인: `build-windows`와 `build-macos` 산출물에서 실행 파일과 앱 번들의 이름, MSI 빌드가 아포스트로피가 든 바로 가기 이름을 받아들이는지 본다. 승인을 받지 못했으면 미검증으로 적고 다음 과제로 간다
 
@@ -414,7 +414,7 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 - [ ] T084 OKR Best 서버에서 서버와의 약속을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 6절). 서버 계정이 필요하므로 담당자와 함께 하거나 담당자가 한다
   - 선행: T083
   - 확인: User-Agent, "앱에서 열기", `otalk://` 링크, 알림과 내려받기의 결과를 적는다(SC-005). 하지 못한 항목은 미검증으로 적는다
-- [ ] T085 CI(`.github/workflows/ci.yaml`)로 세 운영체제의 패키지를 만들고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 작업 브랜치의 push와 `master`로의 PR 생성은 담당자의 승인을 받은 뒤에 한다
+- [X] T085 CI(`.github/workflows/ci.yaml`)로 세 운영체제의 패키지를 만들고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 작업 브랜치의 push와 `master`로의 PR 생성은 담당자의 승인을 받은 뒤에 한다
   - 선행: T080
   - 확인: `build-linux`, `build-windows`, `build-macos` 산출물의 파일 이름을 대상 9종과 대조한다(SC-009, FR-025). CI가 만들지 않는 대상은 T082의 결과와 합쳐서 적는다
 - [ ] T086 Windows에서 `msi`를 설치해 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 7절): 표면, 경로, Mattermost 공식 앱과의 공존(설치 순서를 바꿔서도), 정책 이름공간, "앱 및 기능"의 이름
