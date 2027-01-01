@@ -411,7 +411,7 @@ description: "O'talk 리브랜딩(단계 1)의 실행 과제"
 - [X] T083 Linux에서 `release/linux-unpacked`의 앱을 실행해서 표면과 나가는 요청을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 5절)
   - 선행: T082
   - 확인: 표면 점검표의 결과, `Otalk`으로 보이는 표면, Mattermost 소유의 주소로 간 요청의 수(0이어야 한다. SC-006)를 적는다
-- [ ] T084 OKR Best 서버에서 서버와의 약속을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 6절). 서버 계정이 필요하므로 담당자와 함께 하거나 담당자가 한다
+- [X] T084 OKR Best 서버에서 서버와의 약속을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 6절). 서버 계정이 필요하므로 담당자와 함께 하거나 담당자가 한다
   - 선행: T083
   - 확인: User-Agent, "앱에서 열기", `otalk://` 링크, 알림과 내려받기의 결과를 적는다(SC-005). 하지 못한 항목은 미검증으로 적는다
 - [X] T085 CI(`.github/workflows/ci.yaml`)로 세 운영체제의 패키지를 만들고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 작업 브랜치의 push와 `master`로의 PR 생성은 담당자의 승인을 받은 뒤에 한다

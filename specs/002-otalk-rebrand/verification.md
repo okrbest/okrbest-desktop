@@ -343,7 +343,21 @@ arm64 대상은 만들지 않았다(**미검증**).
 | 자동 시작 파일 | 임시 `HOME`의 `.config/autostart/com.okrbest.otalk.Desktop.desktop`에 생겼고 `Name=com.okrbest.otalk.Desktop`이다. 실제 홈의 `~/.config/autostart`는 비어 있다 |
 | 경로의 아포스트로피 | deb의 경로 목록에서 0건 |
 
-`rpm`, `appimage`, `flatpak`은 새 식별자로 다시 만들지 않았다. 5차에서 `rpm`과 `appimage`가 같은 설정으로 만들어졌고, 바뀐 것은 식별자의 값뿐이다(**새 식별자로는 미검증**).
+이 실행에서는 `rpm`, `appimage`, `flatpak`을 새 식별자로 다시 만들지 않았다. `rpm`과 `appimage`는 8차에서 다시 만들어 확인했다. `flatpak`은 T094에 남아 있다.
+
+### 8차: 새 식별자의 `rpm`과 `AppImage`
+
+`master`(`1d81d08b`)에서 `npm run build-prod`(종료 코드 0) 뒤에 `npm run package:linux:arch-x64 -- rpm appimage --x64 --publish=never`(종료 코드 0)로 만들었다.
+
+| 대상 | 확인 | 결과 |
+|---|---|---|
+| `rpm` | 패키지 정보(`rpm -qpi`) | `Name: otalk-desktop`, `Vendor`와 `Packager`가 `OKR Best Inc <team@okr.best>`, `URL: https://okr.best` |
+| `rpm` | 경로(`rpm -qpl`) | `/opt/Otalk/com.okrbest.otalk.Desktop`, `/usr/share/applications/com.okrbest.otalk.Desktop.desktop`, `/usr/share/icons/hicolor/512x512/apps/com.okrbest.otalk.Desktop.png`, `/opt/Otalk`의 `LICENSE.txt`·`NOTICE.txt`·`UPSTREAM-CHANGES.md`. 265개 경로에서 아포스트로피 0건, 예전 식별자 0건 |
+| `rpm` | desktop 항목 | `Name=O'talk`, `Exec=/opt/Otalk/com.okrbest.otalk.Desktop %U`, `Icon`과 `StartupWMClass`가 `com.okrbest.otalk.Desktop`, `MimeType`에 두 스킴 |
+| `AppImage` | 안의 파일 | 실행 파일 `com.okrbest.otalk.Desktop`, desktop 파일 `com.okrbest.otalk.Desktop.desktop`(`Name=O'talk`, `StartupWMClass=com.okrbest.otalk.Desktop`, `MimeType`에 두 스킴), 아이콘 `com.okrbest.otalk.Desktop.png` |
+| `AppImage` | 실행(`APPIMAGE_EXTRACT_AND_RUN=1`, `HOME`과 `XDG_CONFIG_HOME`을 임시 폴더로) | 앱 이름 `O'talk`, 창 제목 `O'talk Desktop App`, 창의 클래스 `com.okrbest.otalk.Desktop`, 사용자 데이터 폴더 `Otalk`. 자동 시작 파일은 임시 홈에만 생겼다 |
+
+`AppImage`를 끝낼 때 풀려난 앱의 프로세스가 남아서 따로 종료했다. 확인 도구가 실행기의 프로세스만 종료했기 때문이며 앱의 동작과는 관계가 없다.
 
 ## 성공 기준별 결과
 
@@ -353,8 +367,8 @@ arm64 대상은 만들지 않았다(**미검증**).
 | SC-002 표면 점검표 | Linux 일부 충족, 나머지 **미검증** | Linux: 창 제목, 실행 중의 앱 이름, 환영 화면과 로딩 화면의 로고, desktop 항목의 이름을 확인했다. 트레이, 알림, 메뉴, 설치 과정은 확인하지 못했다. Windows와 macOS는 확인하지 못했다 |
 | SC-003 경로의 아포스트로피 0건 | Linux 충족. Windows·macOS는 산출물의 파일 목록까지 확인했고 설치한 뒤의 경로는 **미검증** | deb, rpm, tar.gz의 경로와 사용자 데이터 폴더(`Otalk`)에서 0건. 패키징 설정의 파일 이름 값은 `builder.test.js`가, 고정하는 경로는 `bootstrap.test.ts`가 세 운영체제에 대해 단정한다. CI가 만든 Windows `zip`과 macOS `zip`의 파일 목록에서도 0건이다(아래 "CI 산출물 확인") |
 | SC-004 Mattermost 공식 앱과의 공존 | **미검증** | 설치해서 확인하지 못했다. 근거가 되는 것: 식별자가 모두 다르다(`osIdentity.test.ts`), MSI 템플릿이 Mattermost의 설치본을 찾지 않는다, Linux에서 Mattermost의 설정 폴더가 있어도 빈 상태로 시작하고 그 폴더를 건드리지 않는다(3차), 자동 실행 항목의 이름이 Mattermost의 것과 다르다(`autoLaunch.test.ts`), Mattermost의 정책 키에 둔 값이 적용되지 않는다(`policyNamespace.test.ts`). `mattermost://` 링크는 두 앱이 공유한다("받아들인 위험") |
-| SC-005 서버 인식과 "앱에서 열기" | **미검증** | 서버에서 확인하지 못했다. 근거가 되는 것: `serverContracts.test.ts`(User-Agent의 모양이 원본과 같다, 두 스킴 등록), `deepLinkEntryPoints.test.ts`(`otalk://`과 `mattermost://`의 결과가 같다), `inAppLinks.test.ts`(서버 화면 안에서 누른 두 스킴의 링크를 앱이 직접 연다), desktop 항목의 `MimeType`에 두 스킴이 있다 |
-| SC-006 Mattermost 소유 주소로의 요청 0건 | Linux에서 서버 접속 전까지 충족, 나머지 **미검증** | 5차의 네트워크 기록 두 건에서 0건. 서버에 접속한 뒤와 도움말 링크를 누른 뒤는 확인하지 못했다 |
+| SC-005 서버 인식과 "앱에서 열기" | 앱 안의 동작은 충족, 브라우저에서 앱이 실행되는 부분은 **미검증** | OKR Best의 개발 서버에서 확인했다(아래 "서버와의 약속 확인"). 웹 화면이 데스크톱 API로 앱과 통신하고, 서버가 만드는 "데스크톱 앱에서 보기" 링크(`mattermost://`)와 같은 형식의 `otalk://` 링크가 모두 그 채널을 연다. 브라우저에서 링크를 눌렀을 때 운영체제가 O'talk을 실행하는지는 설치해야 확인할 수 있다 |
+| SC-006 Mattermost 소유 주소로의 요청 0건 | Linux에서 충족. 도움말 링크를 누른 뒤는 **미검증** | 5차의 네트워크 기록 두 건에서 0건. 서버에 로그인한 상태의 네트워크 기록에서도 0건이고 요청이 나간 호스트는 그 서버 하나다(아래 "서버와의 약속 확인"). 도움말 메뉴의 링크를 눌러 여는 주소는 확인하지 못했다. 값은 `helpMenu.test.ts`와 `urls.test.ts`가 확인한다 |
 | SC-007 고치지 않기로 한 파일 | 충족 | `package.json`, lock 파일, `src/assets`, `resources`, `i18n/*.json`의 원본 대비 변경 0건. 고친 원본 파일 25개가 연결 지점 목록, 변경 고지 파일, 운영 문서의 표에 똑같이 있고 `git diff`의 결과와도 같다(`upstreamChanges.test.ts`) |
 | SC-008 품질 게이트와 점검 | 충족 | "최종 품질 게이트"와 "점검이 위반을 잡는지" |
 | SC-009 패키지 9종 | 9종 가운데 7종 만듦, 2종 **미검증** | 로컬에서 Linux x64의 `deb`, `rpm`, `tar.gz`, `appimage`를 만들었다. CI(PR 39)가 Linux의 `tar.gz`, Windows의 `zip`과 `msi`, macOS의 `zip`을 x64와 arm64로 만들었다. `dmg`는 CI가 만들지 않고 `flatpak`은 도구가 없어서 만들지 못했다(T093, T094) |
@@ -382,22 +396,20 @@ arm64 대상은 만들지 않았다(**미검증**).
 | Windows에서의 설치, 표면, 공존, 정책 이름공간(T086) | 설치할 `msi`가 없다 | quickstart.md 7절 |
 | macOS에서의 설치, 표면, 공존(T087) | 설치할 `dmg`와 Mac이 없다 | quickstart.md 8절 |
 | macOS의 `.icns` 표시, 메뉴 막대와 Finder의 이름, 로그 폴더와 `crashDumps`의 경로 | Mac이 없다 | 위와 같다. `~/Library/Logs`와 `~/Library/Application Support`에 아포스트로피가 든 폴더가 없는지 본다 |
-| OKR Best 서버에서의 인식, "앱에서 열기", `otalk://` 링크, 알림과 내려받기, 기본 사이트 이름(T084) | 서버의 계정이 필요하다 | quickstart.md 6절 |
+| 브라우저에서 "데스크톱 앱에서 보기"를 눌렀을 때 운영체제가 O'talk을 실행하는지, 알림과 통화, 사이트 이름이 기본값 `O'talk`인 서버의 이름 | 링크를 앱에 넘기는 일은 운영체제가 하므로 설치가 필요하다. 알림은 이 환경에 D-Bus 세션 버스가 없고, 알림과 통화는 상대가 되는 계정이 하나 더 있어야 한다. 확인에 쓴 서버는 사이트 이름을 따로 정해 두었다 | T086, T087의 설치 확인에서 링크를 눌러 본다. 나머지는 데스크톱 환경과 계정 두 개로 본다 |
 | 트레이 아이콘과 툴팁, 읽지 않음·멘션 상태의 아이콘, 알림의 아이콘 | 이 환경(WSLg)에는 D-Bus 세션 버스가 없어서 트레이와 알림이 만들어지지 않는다 | 데스크톱 환경이 있는 Linux나 Windows·macOS에서 본다 |
 | 메뉴와 대화상자의 문구, 도움말 링크를 눌렀을 때 열리는 주소 | 메인 프로세스의 메뉴를 화면으로 조작하지 못했다 | 직접 눌러 본다. 값은 단위 테스트가 확인한다 |
 | Wayland의 앱 ID | 측정 도구가 X11용이다 | Wayland 세션에서 작업 표시줄의 아이콘이 desktop 항목과 묶이는지 본다 |
-| `flatpak` 패키지, arm64 대상, AppImage의 실행 | `flatpak` 도구와 교차 컴파일 환경이 없다. AppImage는 만들기만 했다 | 도구가 있는 환경이나 CI |
+| `flatpak` 패키지, Linux arm64의 `deb`·`rpm`·`appimage` | `flatpak` 도구가 없다. Linux의 arm64는 CI가 `tar.gz`만 만든다 | T094. arm64의 나머지 대상은 교차 컴파일 도구가 있는 환경에서 만든다 |
 | 종단 테스트의 고친 단정 세 곳(MM-T4411_1, MM-T828, 정책 테스트) | 테스트 서버 계정, macOS, Windows가 각각 필요하다 | `e2e/AGENTS.md`의 방법으로 해당 환경에서 실행한다 |
 | deb 설치와 제거(`dpkg -i`) | 관리자 권한으로 시스템에 설치하는 일이어서 하지 않았다. 패키지의 내용과 설치 스크립트만 읽었다 | 시험용 컴퓨터에서 설치한다 |
 | macOS의 `dmg` | CI의 macOS 작업(`build-mac-no-dmg`)은 `dmg`를 만들지 않는다 | Mac에서 `npm run package:mac`의 `dmg` 대상을 직접 만들거나 `003-otalk-distribution`의 릴리스 빌드로 확인한다 |
 | macOS 키체인 항목의 이름과 `.icns`의 작은 크기 | Mac이 없다. Electron은 암호화 키를 `<앱 이름> Safe Storage` 항목에 보관한다. `.icns`에는 16·32 크기의 1배율 항목이 없다 | T087에서 키체인 접근 앱과 Finder의 목록 보기로 확인한다 |
-| 서버 화면 안에서 누른 `otalk://` 링크 | 서버의 계정이 필요하다 | T084에서 `otalk://` 링크가 든 글을 눌러 본다 |
 | 설치한 앱의 모든 화면에 원본의 로고가 없는지 | 화면을 모두 넘겨 보지는 않았다. 확인한 것은 다음과 같다. 번들에 원본 워드마크와 나침반 바늘의 경로가 없다. 환영 화면 첫 장과 로딩 화면을 캡처해서 봤다. 원본의 삽화 컴포넌트 여덟 개(`src/renderer/components/Images`의 `alert`, `background`, `calls`, `collaborate`, `server`, `server-small`, `threads-empty`, `tools`)를 그림으로 그려서 봤고 로고가 든 것은 없었다 | 설치한 앱에서 환영 화면의 슬라이드와 설정, 오류 화면을 넘겨 본다 |
 | 아이콘과 설치 화면 배경의 디자인 품질 | 구현자가 생성한 아이콘의 모음 그림을 보고 형태와 색만 확인했다. 디자인으로 적합한지는 담당자와 디자이너가 판단할 일이다 | `brand/assets`의 파일을 운영체제별 화면에서 본다 |
 | 헝가리어 문구 | `a`를 `az`로 바꾼 아홉 문구를 헝가리어 사용자가 읽어 보지 않았다 | 헝가리어를 아는 사람이 `brand/messages/hu.json`을 읽어 본다 |
 | 새 앱 식별자(`com.okrbest.otalk.Desktop`)가 Flathub의 검사와 심사를 통과하는지 | 검사 도구와 `flatpak-builder`를 실행하지 못했다. 문서의 검사 이름(`appid-ends-with-lowercase-desktop`)으로 보면 대문자로 시작하는 `.Desktop`은 걸리지 않는다. 요구사항 문서의 "generic terms" 문장을 심사에서 어떻게 적용하는지는 알 수 없다 | T094에서 `flatpak` 패키지를 만들고, Flathub에 올리기로 하면 검사 도구를 실행한다 |
 | 대문자가 든 앱 식별자의 Windows와 macOS에서의 동작 | 두 운영체제에서 실행하지 못했다. 리뷰어가 패키징 도구와 앱의 코드를 읽어서 식별자의 대소문자를 바꾸는 곳이 없는 것을 확인했다. 원본의 식별자(`Mattermost.Desktop`)에도 대문자가 있다 | T086, T087에서 알림의 묶음과 관리 설정의 도메인을 본다 |
-| 새 식별자로 만든 `rpm`, `appimage`의 내용 | 7차에서 `deb`와 `tar.gz`만 다시 만들었다 | `npm run package:linux:arch-x64 -- rpm appimage --x64 --publish=never` |
 
 ## 받아들인 위험
 
@@ -612,3 +624,32 @@ tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에
 | macOS `zip`(arm64) | 경로의 아포스트로피, 이름에 `Mattermost`가 든 파일 | 0건, 0건 |
 
 확인하지 못한 것은 설치와 실행이다. Windows의 설치 경로와 "앱 및 기능"에 보이는 이름, 공존, 정책은 T086에, macOS에서 화면에 보이는 이름과 아이콘, 키체인 항목은 T087에 남아 있다. CI의 산출물은 10일 동안 보관된다.
+
+## 서버와의 약속 확인 (T084)
+
+담당자가 알려 준 OKR Best의 개발 서버와 시험용 계정으로 확인했다. 서버의 주소와 계정은 이 문서에 적지 않는다.
+8차에서 만든 앱(`release/linux-unpacked`)을 설치하지 않고 `HOME`과 `XDG_CONFIG_HOME`을 임시 폴더로 바꿔서 띄웠고, 화면의 값은 DevTools 프로토콜로 읽었다.
+확인이 끝난 뒤 시험용 계정의 세션을 로그아웃하고 계정 정보와 세션이 든 임시 폴더를 지웠다.
+
+| 확인(quickstart.md 6절) | 방법 | 결과 |
+|---|---|---|
+| 서버 추가 | 서버 추가 화면이 쓰는 검증 API(`validateServerURL`)에 서버 주소를 넣었다 | 상태 `OK`. 서버의 버전과 사이트 이름을 받았다. 사이트 이름이 기본값이 아니어서 그 이름이 서버 이름으로 제안되었다 |
+| User-Agent | 서버 화면의 `navigator.userAgent` | `Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.149 Electron/45.8.0 Safari/537.36 Mattermost/6.5.0-develop.1`. `Mattermost/<버전>`과 `Electron/`이 있고 앱 이름으로 된 토큰이 없다 |
+| 데스크톱 앱으로 인식 | 로그인한 서버 화면과 앱의 위쪽 막대 | `window.desktopAPI`가 있고 `getAppInfo()`가 `O'talk`과 버전을 돌려준다. 웹 화면이 보낸 읽지 않은 글의 수와 채널 이름이 앱의 탭에 나온다. 웹 화면에 앱 내려받기 안내가 보이지 않는다 |
+| 쿠키 | 서버 화면의 `document.cookie`(이름만) | `MMUSERID`, `MMCSRF`. `MMAUTHTOKEN`은 스크립트에서 읽을 수 없는 쿠키다 |
+| 알림 권한 창 | 서버가 알림 권한을 요청했을 때 앱이 띄운 창 | `O'talk (<서버 주소>) would like to send you notifications.` 제품명이 `O'talk`으로 나온다 |
+| 서버가 만드는 링크 | 일반 브라우저로 서버의 `/landing#/<팀>/channels/<채널>`을 열었다 | "데스크톱 앱에서 보기"의 주소가 `mattermost://<서버>/<팀>/channels/<채널>`이다. 앱을 받는 곳의 주소는 `https://okr.best/`다 |
+| `mattermost://` 링크 | 실행 중인 앱과 같은 환경에서 실행 파일에 링크를 인자로 넘겼다(두 번째 실행) | 두 번째 실행은 종료 코드 0으로 끝나고, 실행 중인 앱이 그 채널을 새 탭으로 열었다 |
+| `otalk://` 링크 | 같은 방법. 스킴을 대문자로 쓴 링크도 넘겼다 | `mattermost://` 링크와 같이 그 채널을 새 탭으로 열었다 |
+| 서버 화면 안의 `otalk://` 링크 | 서버 화면에서 `window.open`으로 열었다. `mattermost://` 링크로도 했다 | 두 링크 모두 앱이 그 채널을 새 탭으로 열었다. 다른 프로그램으로 열지 묻는 창은 뜨지 않았다 |
+| 내려받기 | 채널에 있던 첨부 파일(62.7 kB)의 내려받기 링크를 마우스 입력으로 눌렀다 | 파일이 임시 홈에 저장되고 앱의 내려받기 목록에 `Downloaded`로 나왔다 |
+| 로그인 유지 | 앱을 껐다가 다시 띄웠다 | 로그인한 상태로 마지막 채널이 열렸다 |
+| 나가는 요청(SC-006) | `--log-net-log`와 함께 로그인한 상태로 28초 동안 띄워 두었다 | 요청이 나간 호스트는 그 서버 하나다. `mattermost.com`과 `sentry.io`가 든 기록은 0건이다 |
+
+로그인한 상태에서는 링크가 새 탭으로 열린다. 원본의 동작이다(`src/app/navigationManager.ts`의 `openLinkInPrimaryTab`).
+
+확인하지 못한 것은 다음과 같다.
+
+- 브라우저에서 링크를 눌렀을 때 운영체제가 O'talk을 실행하는 부분. 스킴의 처리 프로그램은 설치해야 등록된다.
+- 알림과 통화. 이 환경에서는 알림이 만들어지지 않고, 상대가 되는 계정이 하나 더 있어야 한다.
+- 사이트 이름이 기본값 `O'talk`인 서버의 이름(FR-026). 확인에 쓴 서버는 사이트 이름을 따로 정해 두었다. 판별은 `serverName.test.ts`가 확인한다.
