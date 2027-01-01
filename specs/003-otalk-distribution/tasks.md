@@ -197,7 +197,7 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
   - 실패 확인: `brand/src/audit/automation.test.ts`의 실제 저장소 검사에 "릴리스 스크립트가 브랜드 정의의 `repository`가 속한 조직의 원격을 찾는다"는 검사를 먼저 더한다
   - 선행: T023
   - 확인: `bash -n scripts/release.sh`가 종료 코드 0이다. `npx jest brand/src/audit`가 통과한다
-- [ ] T025 [US1] 작업 브랜치를 origin에 올리고 초안 PR을 열어서, GitHub가 고친 워크플로 파일을 읽는지와 PR의 검사가 비밀 값 없이 통과하는지 확인한다(plan.md의 구현 순서, research R16)
+- [X] T025 [US1] 작업 브랜치를 origin에 올리고 초안 PR을 열어서, GitHub가 고친 워크플로 파일을 읽는지와 PR의 검사가 비밀 값 없이 통과하는지 확인한다(plan.md의 구현 순서, research R16)
   - 승인: push와 PR 생성. 승인을 받지 못하면 이 확인을 T052로 미루고 그 사실을 적는다
   - 선행: T004, T024
   - 확인: 실행 목록에 "workflow file issue"로 실패한 실행이 없다. 결과를 `specs/003-otalk-distribution/verification.md`에 적는다
