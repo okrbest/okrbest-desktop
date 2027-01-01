@@ -723,7 +723,7 @@ function formatCmtVerdictMessage({fold, compositeIdentity, stats = {}, reportUrl
  * product bugs (draft investigation), test/compat bugs (fix PR), and held failures.
  */
 function buildAgentHandoff({fold, compositeIdentity, reportUrl = '', runUrl = ''}) {
-    const repository = compositeIdentity?.repository || 'mattermost/desktop';
+    const repository = compositeIdentity?.repository || 'okrbest/okrbest-desktop';
     const branch = (compositeIdentity?.branch || '').replace(/^refs\/(heads|tags)\//, '');
     const commitSha = compositeIdentity?.commit_sha || '';
     const allServers = fold?.servers || [];

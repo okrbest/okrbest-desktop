@@ -339,7 +339,7 @@ function formatLegResultText(leg) {
 
 /** The run's GitHub Actions URL, or '' without a run id. */
 function buildWorkflowRunUrl(compositeIdentity) {
-    const repo = compositeIdentity?.repository || 'mattermost/desktop';
+    const repo = compositeIdentity?.repository || 'okrbest/okrbest-desktop';
     if (!compositeIdentity?.gh_run_id) {
         return '';
     }
@@ -378,7 +378,7 @@ function formatMasterAttribution({compositeIdentity, mergedPr, headCommit, short
         pr = {number: compositeIdentity.gh_pr_number};
     }
     if (pr) {
-        const repo = compositeIdentity?.repository || 'mattermost/desktop';
+        const repo = compositeIdentity?.repository || 'okrbest/okrbest-desktop';
         const url = pr.url || `https://github.com/${repo}/pull/${pr.number}`;
         const title = sanitizeInlineText(pr.title);
         const label = title ? `#${pr.number} ${title}` : `#${pr.number}`;
@@ -652,7 +652,7 @@ function formatMetaLine(compositeIdentity) {
     const parts = [];
 
     if (compositeIdentity.gh_pr_number) {
-        const repo = compositeIdentity.repository || 'mattermost/desktop';
+        const repo = compositeIdentity.repository || 'okrbest/okrbest-desktop';
         parts.push(`**PR:** [#${compositeIdentity.gh_pr_number}](https://github.com/${repo}/pull/${compositeIdentity.gh_pr_number})`);
     }
     if (branch) {
@@ -961,7 +961,7 @@ async function postMattermostWebhook({core, webhookUrl, text, username = 'Deskto
 
     const body = {
         username,
-        icon_url: 'https://mattermost.com/wp-content/uploads/2022/02/icon.png',
+        icon_url: 'https://raw.githubusercontent.com/okrbest/okrbest-desktop/master/brand/assets/linux/app_icon.png',
         text,
     };
 

@@ -5,9 +5,14 @@ on:
   schedule:
     - cron: 0 4 * * 0-5
 
+permissions:
+  contents: read
+
 jobs:
   tag-nightly-build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     outputs:
       tag: ${{ steps.tag-creation.outputs.tag }}
     steps:
@@ -18,8 +23,8 @@ jobs:
       - name: nightly/create-nightly-build-tag
         id: tag-creation
         run: |
-          git config --global user.email "nightly-build@mattermost.com"
-          git config --global user.name "Nightly Build"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
           git checkout -b "$(jq -r .version package.json)"
           git add package.json
           git commit -m "Nightly build $(jq -r .version package.json)"
@@ -30,6 +35,9 @@ jobs:
   nightly-main:
     needs:
       - tag-nightly-build
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/nightly-main.yml
     secrets: inherit
     with:
