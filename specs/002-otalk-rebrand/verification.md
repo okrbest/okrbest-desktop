@@ -136,7 +136,9 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | T023, T024 | 웹팩 설정 두 개는 파일 끝에 `module.exports = applyBrand(module.exports);`를 더하는 방식으로 감쌌다 | 원본의 줄을 고치지 않고 줄을 더하기만 하므로 원본과의 충돌이 가장 적다 | 없다 |
 | T033 | `.ico`와 `.icns`는 `app-builder`의 `icon` 명령을 쓰지 않고 생성 스크립트가 직접 쓴다 | 계획(R4)은 `app-builder`로 묶는다고 적었다. 그 도구는 트레이 아이콘의 크기(16·24·32·48·64)를 지정할 수 없고, 원본이 패키징 도구의 판을 올리면 출력이 달라져 "같은 원본에서 같은 결과"(FR-005)가 루트 의존성에 묶인다. 직접 쓰면 결과가 고정한 `sharp`의 판에만 달려 있다. 만든 `.icns`를 `app-builder icon --format set`이 읽는 것을 확인했다 | macOS가 이 `.icns`를 제대로 읽지 못하면 앱 아이콘이 기본 그림으로 보인다. macOS에서는 확인하지 못했다. 16·32 크기의 ARGB 항목(`ic04`, `ic05`)은 넣지 않았다 |
 | T033 | 아이콘은 Figma의 PNG를 줄여 쓰지 않고, 마크의 벡터 경로와 배경색으로 크기마다 다시 그린다. Figma의 PNG는 대조용으로 쓴다 | 작은 크기와 단색·배지 변형을 같은 방법으로 만들 수 있다. 생성 스크립트는 512 크기로 그린 그림이 Figma의 PNG와 다르면 멈춘다 | Figma 심벌에 벡터 경로와 배경 말고 다른 요소가 더해지면 그 요소가 빠진다. 대조에서 걸린다 |
-| T034 | Linux의 패키지 아이콘은 `brand/assets/linux/app_icon.png`(512×512) 하나를 쓴다 | 전략 문서 10절이 Windows와 Linux는 여백 없는 정사각형을 쓰도록 정했다. `.icns`는 macOS용 형태다 | deb의 `hicolor`에 512 크기 하나만 들어간다. 원본은 `.icns`에서 여러 크기를 만든다. 작은 크기에서 흐리게 보이면 크기별 PNG 묶음을 더한다 |
+| T034 | Linux의 패키지 아이콘은 `brand/assets/linux/app_icon.png`(512×512) 하나를 쓴다 | 전략 문서 10절이 Windows와 Linux는 여백 없는 정사각형을 쓰도록 정했다(이 규칙은 T103에서 모서리가 둥근 판으로 바뀌었다). `.icns`는 macOS용 형태다 | deb의 `hicolor`에 512 크기 하나만 들어간다. 원본은 `.icns`에서 여러 크기를 만든다. 작은 크기에서 흐리게 보이면 크기별 PNG 묶음을 더한다 |
+| T103 | Windows와 Linux의 앱 아이콘은 여백 없이 그림을 채우는 판으로 두고 모서리만 둥글게 한다. 반지름은 판의 한 변의 22.5%다 | macOS의 판이 쓰는 비율(Apple의 아이콘 격자)과 같아서 세 운영체제의 모서리 모양이 같아진다. 16%, 20%, 22.5%, 25%와 여백을 둔 안을 작업 표시줄 크기로 그려서 비교했다. 여백을 두면 작은 크기에서 마크가 더 작아진다 | 디자이너가 다른 반지름이나 여백을 원하면 `generate-icons.mjs`의 상수 하나를 바꾸고 다시 만든다 |
+| T102 | 아이콘의 모양은 그림을 풀어서 검사한다. 판(투명하지 않은 화소)을 감싸는 사각형의 네 모서리 화소가 완전히 투명하면 둥근 판으로 본다 | 파일의 머리만 읽는 기존 점검은 모양을 알 수 없다. PNG, ICO, ICNS를 Node의 `zlib`만으로 읽어서 도구 패키지(`sharp`) 없이 품질 게이트에서 실행된다 | 16 화소보다 작은 크기에서는 올바른 아이콘도 걸린다. 생성 목록의 가장 작은 크기가 16이다. 저장소 검사가 2~4초 걸린다 |
 | T036 | `brand/assets/linux/`의 스크립트와 안내문은 손으로 쓴 사본이며, 브랜드 정의와 같은지는 `brand/src/contracts/linuxHelperFiles.test.ts`가 스크립트를 실제로 실행해서 확인한다 | 과제는 "브랜드 정의의 값을 쓴다"고만 적었다. 값이 바뀌면 테스트가 알려 준다 | 없다 |
 | T037 | 내려받기 목록의 썸네일(`thumbnails/mattermost.svg`)도 생성 스크립트가 만든다 | 손으로 그린 그림을 저장소에 넣지 않는다는 규칙(전략 문서 10절)에 맞춘다 | 없다 |
 | T037 | 로딩 화면의 대체 컴포넌트는 원본의 바늘 그림자용 마스크 두 개(`…needle-behind-mask`, `…needle-front-mask`)를 두지 않고, 가운데 점의 회전 기준점을 인라인 스타일로 점의 중심에 둔다 | 마크에는 바늘이 없다. 원본 스타일은 바늘을 (54, 46)을 기준으로 돌리는데, 점을 그 기준으로 돌리면 점이 궤도를 그린다 | 원본이 스타일의 클래스를 더하면 `brandComponents.test.ts`가 실패해서 알려 준다 |
@@ -653,3 +655,67 @@ tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에
 - 브라우저에서 링크를 눌렀을 때 운영체제가 O'talk을 실행하는 부분. 스킴의 처리 프로그램은 설치해야 등록된다.
 - 알림과 통화. 이 환경에서는 알림이 만들어지지 않고, 상대가 되는 계정이 하나 더 있어야 한다.
 - 사이트 이름이 기본값 `O'talk`인 서버의 이름(FR-026). 확인에 쓴 서버는 사이트 이름을 따로 정해 두었다. 판별은 `serverName.test.ts`가 확인한다.
+
+## 앱 아이콘의 모서리 (T101~T104)
+
+### 분류와 격리
+
+| 항목 | 내용 |
+|---|---|
+| 요청 | 담당자가 2027-01-01에 작업 표시줄의 화면을 보이며, 앱 아이콘이 각진 사각형으로 보이니 다른 앱의 아이콘처럼 모서리를 둥글게 하라고 요청했다 |
+| 분류 | 기존 작업 재개(요구 변경의 반영). 앱 아이콘의 형태는 전략 문서 10절이 정한 규칙이다 |
+| 격리 | T084의 기록 커밋(`d703c243`) 위에 브랜치 `002-otalk-icon`을 만들고 worktree `.worktrees/002-otalk-icon`에서 작업했다 |
+| 기준선 | `master`(`1d81d08b`)에서 실행한 `npm run check`의 결과를 썼다(115개 스위트 2531건, 종료 코드 0). 시작 커밋은 거기에 문서만 더한 커밋이다 |
+
+### 과제별 실패·통과 증거
+
+| 과제 | 구현 전(실패) | 구현 후(통과) |
+|---|---|---|
+| T101 명세 쪽 산출물 | 해당 없음(문서) | spec.md(Clarifications, FR-004), 전략 문서 10절, research.md(R4), `brand/README.md`의 점검 표를 고쳤다 |
+| T102 → T103 아이콘의 모양 | `brand/src/audit/iconShape.test.ts`: `icon.ico`의 여섯 크기와 `linux/app_icon.png`, `appicon_48.png`, `appicon_with_spacing_32.png`가 모두 `square-corners`로 보고되었다. `icon.icns`는 통과했다 | 생성 규칙을 바꾸고 다시 만든 뒤 통과했다. `node brand/tools/generate-icons.mjs --check`가 종료 코드 0이고, 바뀐 파일은 위의 네 개뿐이다. `icon.icns`와 나머지 36개는 바이트 단위로 같다 |
+| T103 눈으로 본 것 | 해당 없음(확인) | 다시 만든 아이콘(512, 128, 64, 48, 32, 16)을 밝은 배경과 어두운 배경에 모아 놓고 봤다. 모든 크기에서 모서리가 둥글고 마크의 모양은 그대로다 |
+| T104 리뷰 반영 | 깨진 파일에 관한 테스트 6건 실패(잘린 PNG, 줄이 모자란 PNG, 빈 ICO, 파일 밖을 가리키는 ICO 항목, 크기가 어긋난 ICO 비트맵, 그림이 없는 ICNS) | 점검이 그런 파일을 예외 없이 `unreadable`로 보고한다. 19건 통과. 길이 검사와 예외 처리를 빼면 2건이 실패하는 것을 확인하고 되돌렸다 |
+
+### 패키지에서 확인한 것 (T104)
+
+`npm run build-prod`(종료 코드 0) 뒤에 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`(종료 코드 0)로 만들었다.
+
+| 확인 | 결과 |
+|---|---|
+| `app.asar`의 `assets/linux/app_icon.png`, `assets/appicon_48.png`, `assets/appicon_with_spacing_32.png`, `assets/icon.ico` | 네 파일 모두 `brand/assets`의 파일과 같다(파일을 꺼내지 않고 메모리에서 비교했다) |
+| deb의 `/usr/share/icons/hicolor/512x512/apps/com.okrbest.otalk.Desktop.png`, 실행 파일 옆의 `app_icon.png` | `brand/assets/linux/app_icon.png`와 같다 |
+| 실행 중인 창의 아이콘(`xprop`의 `_NET_WM_ICON`) | 512×512이고 첫 줄의 앞쪽 화소 값이 0이다. 왼쪽 위 모서리가 투명하다는 뜻이다. 고치기 전에는 이 자리가 불투명한 파란색이었다 |
+
+담당자가 본 작업 표시줄의 아이콘은 WSLg가 Linux 창의 아이콘을 Windows에 넘겨서 그린 것이다. 그 창의 아이콘이 `linux/app_icon.png`다(`src/app/windows/baseWindow.ts:63`).
+
+### 품질 게이트
+
+| 명령 | 종료 코드 | 결과 | 기준선과의 차이 |
+|---|---|---|---|
+| `npm run check` | 0 | 단위 테스트 116개 스위트 2550건 통과 | 스위트 1개, 테스트 19건이 늘었다. 새 실패 0개 |
+| `npm run i18n-extract:check`, `npm run i18n-check`, `npm run test:i18n-scripts`, `npm run test:ci-utils` | 0 | 통과 | 같다 |
+| `node .specify/scripts/check-workflow-wiring.mjs`와 `tests/`의 두 테스트 | 0 | 통과 | 같다 |
+| `node brand/tools/sync-brand-values.mjs --check`, `node brand/tools/generate-icons.mjs --check` | 0 | 사본과 아이콘 41개가 원본에서 나온 결과와 같다 | 같다 |
+
+### 리뷰 기록
+
+새 컨텍스트로 시작한 서브에이전트가 커밋하기 전의 작업 트리를 읽기 전용으로 검토했다. 결과는 Critical 0건, Important 4건, Minor 4건이다.
+
+| 등급 | 지적 | 처리 |
+|---|---|---|
+| Important | 점검이 깨진 파일(잘린 PNG, 빈 ICO, 파일 밖을 가리키는 항목)을 만나면 문제를 보고하지 않고 예외로 끝난다. 줄이 모자란 PNG는 `empty`로 잘못 보고된다 | 고쳤다(위 표의 T104) |
+| Important | 모서리 화소 하나로 판정하는 규칙은 약 15 화소보다 작은 그림에서 올바른 아이콘을 걸러 낸다 | 규칙 옆에 한계를 적었다. 생성 목록의 가장 작은 크기는 16이다 |
+| Important | `brand/src/packaging/builder.js`의 주석이 Linux 아이콘을 "정사각형"이라고 적고 있다 | 고쳤다 |
+| Important | tasks.md의 T101~T103이 끝났는데 표시되지 않았다 | T104와 함께 표시했다 |
+| Minor | ICO 항목의 크기를 비트맵 머리의 너비와 대조하지 않는다 | 대조하게 했다 |
+| Minor | ICO와 ICNS를 손으로 만든 입력으로 검사하는 테스트가 없다 | 더했다. 아래에서 위로 저장되는 줄의 순서와 여러 그림이 든 ICNS를 검사한다 |
+| Minor | ICO의 투명 마스크를 읽지 않는다 | 그대로 두었다. 생성 스크립트는 알파가 0인 자리에만 마스크를 세우므로 알파 값과 같은 정보다 |
+| Minor | `appicon_with_spacing_32.png`를 쓰는 코드가 없다 | 그대로 두었다. 원본의 같은 이름 파일을 대신하는 파일이어서 목록에 남긴다 |
+
+리뷰어는 바뀐 파일을 쓰는 곳(알림의 아이콘, Linux 창의 아이콘, 패키지의 아이콘, MSI의 아이콘)을 찾아 투명한 모서리가 문제가 되는 곳이 없다고 보고했다. 수정한 내용을 다시 리뷰받지는 않았다.
+
+### 확인하지 못한 것
+
+- Windows의 작업 표시줄과 시작 메뉴에서 새 `icon.ico`가 보이는 모양. 설치해야 볼 수 있다(T086).
+- WSLg를 거친 작업 표시줄에서 실제로 보이는 모양. 창의 아이콘 값까지만 확인했고 화면은 담당자가 본다.
+- 모서리의 반지름이 디자인으로 적합한지. "아이콘과 설치 화면 배경의 디자인 품질" 항목에 들어 있다.

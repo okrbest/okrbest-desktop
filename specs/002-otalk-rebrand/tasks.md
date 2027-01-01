@@ -618,3 +618,19 @@ Task: "T020 brand/src/contracts/autoLaunch.test.ts"
   - 선행: T098
 - [X] T100 품질 게이트를 다시 실행하고, 변경을 `requesting-code-review`로 검토받아 지적을 반영한 뒤 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
   - 선행: T099
+
+## Phase 12: 앱 아이콘의 모서리 (담당자 결정 2027-01-01)
+
+**Goal**: Windows와 Linux의 앱 아이콘을 모서리가 둥근 판으로 바꾼다(FR-004). macOS의 아이콘과 같은 모서리 비율을 쓴다
+
+**Independent Test**: `npm run test:unit -- brand/src/audit`가 통과하고, 다시 만든 아이콘의 네 모서리가 투명하다
+
+- [X] T101 담당자의 결정을 명세 쪽 산출물에 반영한다: `specs/002-otalk-rebrand/spec.md`(Clarifications, FR-004), `spec-docs/otalk-rebrand-strategy.md`(10절), `specs/002-otalk-rebrand/research.md`(R4)
+- [X] T102 실패하는 테스트를 쓴다: `brand/src/audit/iconShape.ts`와 `brand/src/audit/iconShape.test.ts`. 생성 목록에서 앱 아이콘 규칙(`app-icon`, `app-icon-with-spacing`, `app-icon-macos`)의 파일을 읽어, 모든 크기에서 판의 네 모서리가 투명한지 검사한다
+  - 선행: T101
+  - 확인: 지금의 `icon.ico`, `linux/app_icon.png`, `appicon_48.png`, `appicon_with_spacing_32.png`에서 실패한다
+- [X] T103 `brand/tools/generate-icons.mjs`의 `app-icon`과 `app-icon-with-spacing` 규칙을 모서리가 둥근 판으로 바꾸고 `node brand/tools/generate-icons.mjs`로 아이콘을 다시 만든다
+  - 선행: T102
+  - 확인: T102가 통과하고 `node brand/tools/generate-icons.mjs --check`가 종료 코드 0이다. 바뀐 파일은 네 개뿐이고, 다시 만든 아이콘을 그림으로 확인한다
+- [X] T104 Linux 패키지를 다시 만들어 패키지 안의 아이콘이 새 파일인지 확인하고, 품질 게이트와 리뷰의 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
+  - 선행: T103

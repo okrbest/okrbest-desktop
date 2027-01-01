@@ -220,14 +220,15 @@ brand/
 
 | 묶음 | 파일(원본 `src/assets` 기준 경로) | 만드는 규칙 |
 |---|---|---|
-| 앱 아이콘 | `icon.ico`, `icon.icns`, `linux/app_icon.png`, `appicon_48.png`, `appicon_with_spacing_32.png` | 파란 배경과 흰색 마크. Windows·Linux는 원본 그대로, macOS는 여백을 둔 둥근 사각형으로 만든다 |
+| 앱 아이콘 | `icon.ico`, `icon.icns`, `linux/app_icon.png`, `appicon_48.png`, `appicon_with_spacing_32.png` | 모서리가 둥근 파란 판과 흰색 마크. Windows·Linux는 판이 그림을 여백 없이 채우고, macOS는 판 둘레에 여백을 둔다. 모서리의 반지름은 세 운영체제 모두 판의 한 변의 22.5%다 |
 | Windows 트레이 | `windows/tray_{light,dark}{,_unread,_mention}.ico` 6개 | 배경 없는 단색 마크. 읽지 않음은 점, 멘션은 배지를 원본 아이콘과 같은 위치에 둔다 |
 | macOS 메뉴바 | `osx/menuIcons/MenuIcon{,Unread}{16,20,24,32}Template{,@2x}.png` 16개 | 검정과 투명도만 쓰는 템플릿 이미지 |
 | Linux 상단 바 | `linux/top_bar_{dark,light}{,_unread,_mention}_16{,@2x}.png` 12개 | Windows 트레이와 같은 규칙 |
 | 설치 화면 | `osx/DMG_BG.png` | 파란 배경과 마크로 다시 만든다 |
 | 앱 안의 로고 | `src/renderer/components/Images/Logo.tsx`, `LoadingAnimation/LoadingIcon.tsx`, `thumbnails/mattermost.svg` | 마크 SVG를 쓴다. 컴포넌트 파일을 고칠지 덮어쓸지는 계획 단계에서 정한다 |
 
-Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 위 규칙으로 스크립트가 만든다.
+Figma에 없는 변형(단색, 배지, 둥근 사각형, DMG 배경)은 위 규칙으로 스크립트가 만든다.
+처음에는 Windows와 Linux의 앱 아이콘을 Figma의 원본과 같은 여백 없는 정사각형으로 만들었다. 작업 표시줄에서 다른 앱의 아이콘과 나란히 놓이면 모서리가 각져 보여서, 담당자가 2027-01-01에 모서리를 둥글게 하도록 정했다.
 디자이너가 Figma에 전용 프레임을 추가하면 그 프레임을 원본으로 바꾼다. 워드마크가 필요한 화면은 마크와 텍스트 `O'talk`으로 구성한다.
 
 ## 11. 단계

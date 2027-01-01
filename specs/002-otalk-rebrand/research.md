@@ -134,6 +134,9 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
   16·32 크기의 ARGB 항목(`ic04`, `ic05`)은 넣지 않았다. 만든 `.icns`를 `app-builder icon --format set`이 읽는 것을 확인했다. macOS에서의 표시는 확인하지 못했다.
 - 그림은 Figma의 PNG를 줄여 쓰지 않고 마크의 벡터 경로와 배경색으로 크기마다 다시 그린다. Figma의 PNG는 대조용이며, 512 크기로 그린 그림이 그 PNG와 다르면 스크립트가 멈춘다.
 - Linux의 패키지 아이콘은 `.icns`가 아니라 `linux/app_icon.png`(512×512) 하나를 쓴다. deb의 `hicolor`에는 512 크기 하나만 들어간다.
+- 앱 아이콘의 판은 모든 운영체제에서 모서리가 둥글다. 반지름은 Apple의 아이콘 격자(1024 가운데 824의 판, 185.4의 반지름)에서 가져온 비율로, 판의 한 변의 22.5%다.
+  macOS는 그 격자대로 판 둘레에 여백을 두고, Windows와 Linux는 판이 그림을 채운다. 처음에는 Windows와 Linux를 여백 없는 정사각형으로 만들었다가 담당자의 결정(2027-01-01)으로 바꿨다.
+  Figma에서 받은 정사각형 그림은 마크와 배경색이 서로 맞는지 대조하는 데에만 쓴다.
 
 **Rationale**:
 
