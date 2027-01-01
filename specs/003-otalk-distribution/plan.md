@@ -161,6 +161,8 @@ e2e/utils/
 
 scripts/release.sh                      # 연결 지점(한 줄)
 
+.eslintrc.json                          # 단계 1의 연결 지점. brand/src/ci/에 패키징 모듈과 같은 규칙(CommonJS, 콘솔 출력)을 준다
+
 spec-docs/
 ├── otalk-distribution-setup.md         # 담당자의 준비 안내. 계획과 함께 쓴다
 ├── otalk-e2e-infra-setup.md            # 종단 테스트 인프라의 준비 안내. 계획과 함께 쓴다
@@ -212,7 +214,7 @@ spec-docs/
 
 ## 프로젝트 검토
 
-- 시작 브랜치와 기준 커밋: `003-otalk-distribution`, `d9ff1aed`(명세를 커밋한 상태). `master`는 `bfa39833`, 원본은 `79e97729`다. 계획 산출물과 명세의 수정은 아직 커밋하지 않았다.
+- 시작 브랜치와 기준 커밋: `003-otalk-distribution`, `d9ff1aed`(명세를 커밋한 상태). `master`는 `bfa39833`, 원본은 `79e97729`다. 계획 산출물과 명세의 수정은 `3d076d55`에 커밋했다.
 - 관련 프로젝트 지침과 필요한 스킬: 루트 `AGENTS.md`, [운영 문서](../../spec-docs/workflow.md), [원본 정책](../../.specify/upstream-policy.md), `brand/README.md`, `e2e/AGENTS.md`, 단계 1의 [계획](../002-otalk-rebrand/plan.md)과 [검증 기록](../002-otalk-rebrand/verification.md).
   구현에는 `using-git-worktrees`, `subagent-driven-development` 또는 `executing-plans`, `test-driven-development`, `systematic-debugging`, `requesting-code-review`, `receiving-code-review`, `verification-before-completion`을 쓴다.
 - 영역별 변경을 나눌 방법: "구현 순서"의 단계마다 커밋을 나눈다. 같은 단계 안에서도 포크 소유 파일(`brand/`, `otalk-*.yml`)과 원본 파일의 연결 지점을 따로 커밋한다. 원본 동기화 때 연결 지점의 변경만 골라 볼 수 있다.
