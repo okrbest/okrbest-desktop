@@ -362,7 +362,7 @@ description: "O'talk 서명과 배포(단계 2)의 실행 과제"
   - 확인: Critical과 Important 문제가 남아 있지 않다. 독립 리뷰를 하지 못했으면 그 사실을 적는다. 반영한 뒤 T047을 다시 실행한다
 - [X] T051 `verification-before-completion`으로 최신 검사 결과를 확인하고 `speckit-converge`로 A부의 범위를 명세와 비교한다. 남은 과제는 이 파일에 더한다
   - 선행: T050
-- [ ] T052 `finishing-a-development-branch`로 A부를 마무리한다. PR에서 세 운영체제의 검사가 비밀 값 없이 통과하는지 확인하고(FR-021, US5의 3번), 반영은 `--ff-only` 또는 rebase merge로만 한다
+- [X] T052 `finishing-a-development-branch`로 A부를 마무리한다. PR에서 세 운영체제의 검사가 비밀 값 없이 통과하는지 확인하고(FR-021, US5의 3번), 반영은 `--ff-only` 또는 rebase merge로만 한다
   - 승인: push, PR, 병합
   - 선행: T004, T051
   - 확인: PR의 검사 결과와 반영한 커밋을 `specs/003-otalk-distribution/verification.md`에 적는다. 반영한 뒤 `gh run list`에 대기인 워크플로의 새 실행이 없다(FR-031)
