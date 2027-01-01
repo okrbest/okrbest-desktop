@@ -23,6 +23,15 @@
   번역이 앱으로 들어오는 한 지점에서 허용 목록의 문구만 O'talk으로 바꾼다(FR-014, FR-015, FR-020). 계획 단계의 조사 결과를 보고 담당자가 승인했다.
 - Q: 서버의 사이트 이름이 OKR Best 서버의 기본값 `O'talk`일 때 서버 이름을 어떻게 정하는가? → A: 원본이 `Mattermost`를 기본값으로 다루는 것과 같이 `O'talk`도 기본값으로 보고, 서버 이름을 호스트 이름에서 만든다(FR-026).
 
+### Session 2027-01-01
+
+- Q: 앱 식별자가 소문자 `.desktop`으로 끝나는 것을 그대로 둘 것인가? → A: 첫 배포 전에 `com.okrbest.otalk.Desktop`으로 바꾼다(FR-006).
+  Flathub는 소문자 `.desktop`으로 끝나는 식별자를 받지 않고 예외도 두지 않는다(검사 `appid-ends-with-lowercase-desktop`). Electron도 끝의 `.desktop`을 떼어서 창의 식별자를 만든다.
+  끝 마디를 대문자로 시작하는 표기는 원본의 식별자(`Mattermost.Desktop`, Linux에서는 `com.Mattermost.Desktop`)와 같은 방식이다. 구현을 마친 뒤 코드 리뷰와 명세 비교에서 드러난 문제를 보고 담당자가 정했다.
+- Q: Mattermost 공식 앱과 `mattermost://` 스킴을 함께 등록하는 것을 그대로 둘 것인가? → A: 그대로 둔다(FR-011).
+  구현에서 확인한 동작을 알고 받아들였다. 두 앱이 모두 시작할 때마다 이 스킴의 처리 프로그램으로 자신을 등록하므로 마지막으로 시작한 앱이 링크를 열고, O'talk을 제거하면 Mattermost 공식 앱을 다시 시작할 때까지 링크가 열리지 않을 수 있다.
+  서버가 `otalk://` 링크를 만들게 되는 뒤 단계에서 해결한다.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - 설치하고 실행하면 O'talk으로 보인다 (Priority: P1)
@@ -139,7 +148,7 @@ Mattermost 공식 앱에 건 정책이 O'talk에 적용되지 않고 그 반대�
 
 - 표시 이름의 아포스트로피가 창 제목, 알림, 설치 프로그램 화면, 설정 파일에서 깨지거나 이스케이프 문자가 그대로 보이면 안 된다.
 - 운영체제가 파일 이름에서 직접 가져오는 표면은 `Otalk`으로 보일 수 있다. 그런 표면은 허용하되 목록으로 기록한다.
-- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 `mattermost://` 링크를 어느 앱이 여는지 운영체제가 정한다. 받아들이는 위험이며 검증 기록에 적는다.
+- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 마지막으로 시작한 앱이 `mattermost://` 링크를 연다. 두 앱이 모두 시작할 때마다 이 스킴의 처리 프로그램으로 자신을 등록하기 때문이다. O'talk을 제거하면 Mattermost 공식 앱을 다시 시작할 때까지 이 링크가 열리지 않을 수 있다. 받아들이는 위험이며 검증 기록에 적는다.
 - 서버가 도움말 주소를 내려 주면 기본 링크보다 그 값을 먼저 쓴다. 이 동작은 바꾸지 않는다.
 - 영어와 한국어 외의 언어에서 제품명을 바꾼 결과가 그 언어의 문법에 맞지 않으면, 해당 문구는 영어로 보이게 한다.
 - 원본이 새 문구에 제품명을 직접 적어 추가하거나 새 아이콘을 추가한 경우는 User Story 6의 점검으로 드러나야 한다.
@@ -161,7 +170,7 @@ Mattermost 공식 앱에 건 정책이 O'talk에 적용되지 않고 그 반대�
 
 **식별자와 공존**
 
-- **FR-006**: 앱 식별자는 `com.okrbest.otalk.desktop`이어야 한다(MUST). macOS의 bundle ID, Windows의 알림·작업 표시줄 식별자, Linux의 desktop 식별자, Flatpak 앱 ID에 같은 값을 쓴다. Windows 설치 프로그램은 Mattermost와 다른 고유한 업그레이드 식별자를 써야 한다(MUST).
+- **FR-006**: 앱 식별자는 `com.okrbest.otalk.Desktop`이어야 한다(MUST). 식별자는 소문자 `.desktop`으로 끝나면 안 된다(MUST NOT). macOS의 bundle ID, Windows의 알림·작업 표시줄 식별자, Linux의 desktop 식별자, Flatpak 앱 ID에 같은 값을 쓴다. Windows 설치 프로그램은 Mattermost와 다른 고유한 업그레이드 식별자를 써야 한다(MUST).
 - **FR-007**: O'talk과 Mattermost 공식 앱을 같은 컴퓨터에 설치, 실행, 제거해도 상대 앱의 설치, 사용자 데이터(서버 목록, 로그인 상태, 설정), 알림 표시, 자동 실행 등록이 바뀌면 안 된다(MUST NOT).
 - **FR-008**: O'talk은 기존 설치본(Mattermost 공식 앱, 이전 OKRBEST 빌드)의 데이터를 읽거나 옮기면 안 된다(MUST NOT). 처음 실행하면 빈 상태로 시작한다.
 - **FR-009**: 관리자 정책은 O'talk의 이름공간(Windows의 `SOFTWARE\Policies\Otalk`, macOS의 앱 식별자 도메인)에서만 읽어야 한다(MUST). Mattermost의 정책 키를 읽으면 안 된다(MUST NOT). O'talk의 이름과 이름공간으로 된 정책 템플릿과 예시를 배포물에 넣어야 한다(MUST).

@@ -107,13 +107,15 @@ Mattermost 공식 데스크톱 앱과 완전히 별개인 앱으로 배포한다
 | 표시 이름 | `O'talk` | 창 제목, 메뉴, 대화상자, 트레이 툴팁, 알림, 문구의 `{appName}`, 설치 프로그램에 보이는 이름 |
 | 파일 이름 | `Otalk` | 실행 파일, 설치 폴더, 사용자 데이터 폴더, macOS 앱 번들 파일, Windows 정책 레지스트리 키 |
 | 패키지 이름 | `otalk-desktop` | 산출물 파일명, deb·rpm 패키지 이름 |
-| 앱 식별자 | `com.okrbest.otalk.desktop` | macOS bundle ID와 MDM 도메인, Windows AppUserModelID, Linux desktop 파일 이름·`StartupWMClass`·실행 파일 이름, Flatpak 앱 ID |
+| 앱 식별자 | `com.okrbest.otalk.Desktop` | macOS bundle ID와 MDM 도메인, Windows AppUserModelID, Linux desktop 파일 이름·`StartupWMClass`·실행 파일 이름, Flatpak 앱 ID |
 | MSI upgradeCode | 새로 만든 GUID 하나 | Windows 설치 프로그램. 첫 배포 뒤에는 바꾸지 않는다 |
 | 프로토콜 이름과 스킴 | `O'talk`, `otalk`과 `mattermost` | 운영체제에 등록하는 URL 스킴(8절) |
 | 회사 | `OKR Best Inc` | 저작권 표기, 게시자, 패키지 작성자 |
 | 웹사이트 | `https://okr.best` | 홈페이지, 도움말 링크의 기본 대상 |
 
 - 앱 식별자를 모바일의 `com.okrbest.otalk`과 다르게 둔 이유: Apple에서는 iOS와 macOS가 bundle ID 공간을 함께 쓴다.
+- 앱 식별자의 끝 마디를 대문자로 시작하는 이유: 처음에는 `com.okrbest.otalk.desktop`으로 정했다. Flathub가 소문자 `.desktop`으로 끝나는 식별자를 받지 않고, Electron이 끝의 `.desktop`을 떼어 창의 식별자를 만든다는 것을 구현 뒤에 확인했다.
+  담당자가 2027-01-01에 첫 배포 전의 값으로 `com.okrbest.otalk.Desktop`을 정했다. 원본의 식별자(`Mattermost.Desktop`, Linux에서는 `com.Mattermost.Desktop`)와 같은 표기다.
 - 표시 이름과 파일 이름을 나누는 요구사항은 두 가지다. 파일 시스템 경로에는 아포스트로피가 없어야 하고,
   `app.name`으로 제품명을 받는 문구와 창 제목에는 `O'talk`이 보여야 한다. 어떤 경로로 두 값을 넣을지는 계획 단계에서 정한다(11절).
 - 운영체제가 파일 이름에서 직접 가져오는 표면(예: 일부 작업 관리자 표시)은 `Otalk`으로 보여도 된다. 그런 표면은 검증 기록에 남긴다.
@@ -195,7 +197,7 @@ brand/
 | 라이선스와 고지 | `LICENSE.txt`, `NOTICE.txt`, 원본 소스의 저작권 헤더 | Apache-2.0의 귀속 조건이다 |
 
 - `otalk://` 스킴은 지금 함께 등록해 둔다. 서버가 나중에 `otalk://` 링크를 만들도록 바뀌어도 앱을 다시 배포하지 않아도 된다.
-- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 `mattermost://` 링크를 어느 앱이 여는지 운영체제가 정한다. 모바일과 같은 위험이며 받아들인다.
+- Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 마지막으로 시작한 앱이 `mattermost://` 링크를 연다(두 앱이 모두 시작할 때마다 자신을 처리 프로그램으로 등록한다). 모바일과 같은 위험이며 받아들인다. 담당자가 2027-01-01에 이 동작을 알고 다시 확인했다.
   서버의 링크 생성, 모바일, 데스크톱을 함께 `otalk://`으로 옮기는 일은 서버 저장소의 작업과 묶어 뒤 단계에서 한다.
 - 유지하는 값은 `brand/brand.json`에 "유지" 항목으로 적고 테스트로 고정한다. 원본을 받다가 실수로 바뀌면 테스트가 실패해야 한다.
 
@@ -289,7 +291,7 @@ Figma에 없는 변형(단색, 배지, macOS 둥근 사각형, DMG 배경)은 �
 계획을 쓴 뒤 담당자가 승인한 것은 문구를 번역 파일에서 고치지 않고 한 지점에서 처리하는 방식(4번)과, `O'talk`도 서버의 기본 사이트 이름으로 보는 것(12번)이다.
 아래는 설계를 쓰면서 내가 정한 값이며, 승인할 때 함께 확인이 필요하다.
 
-1. 앱 식별자 `com.okrbest.otalk.desktop`, 패키지 이름 `otalk-desktop`, 정책 레지스트리 키 `Otalk`.
+1. 앱 식별자 `com.okrbest.otalk.Desktop`, 패키지 이름 `otalk-desktop`, 정책 레지스트리 키 `Otalk`.
 2. `otalk://`을 지금 함께 등록하고 `mattermost://`을 유지한다.
 3. 원본 소스의 저작권 헤더를 바꾸지 않고, `brand/`의 새 파일에만 OKR Best Inc 헤더를 쓴다. 이전 시도의 결정(모든 소스에 줄 추가)과 다르다.
 4. 영어와 한국어를 포함한 모든 로캘의 번역 파일을 고치지 않고, 읽을 때 제품명을 바꾼다. 처음에는 영어와 한국어를 직접 고치기로 했다가 계획 단계에서 바꿨다(7절).

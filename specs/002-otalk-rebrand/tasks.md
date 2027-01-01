@@ -598,5 +598,23 @@ Task: "T020 brand/src/contracts/autoLaunch.test.ts"
 ## Phase 10: Convergence
 
 - [ ] T093 Mac에서 `CI_MAC_ZIP_ONLY`를 설정하지 않고 `npm run package:mac`을 실행해 `dmg`를 만들고, 파일 이름과 설치 화면의 배경, 볼륨 이름을 `specs/002-otalk-rebrand/verification.md`에 적는다(quickstart.md 8절). Mac이 없으면 미검증으로 적는다 per FR-025, SC-009, US1/AC1 (partial)
-- [ ] T094 `flatpak`과 `flatpak-builder`가 있는 Linux에서 `npm run package:linux:arch-x64 -- flatpak --x64 --publish=never`를 실행하고, 산출물의 파일 이름과 앱 ID, 빌드 도구가 `.desktop`으로 끝나는 앱 ID를 받아들이는지를 `specs/002-otalk-rebrand/verification.md`에 적는다 per FR-025, SC-009, FR-006 (partial)
+- [ ] T094 `flatpak`과 `flatpak-builder`가 있는 Linux에서 `npm run package:linux:arch-x64 -- flatpak --x64 --publish=never`를 실행하고, 산출물의 파일 이름과 앱 ID(`com.okrbest.otalk.Desktop`)를 `specs/002-otalk-rebrand/verification.md`에 적는다 per FR-025, SC-009, FR-006 (partial)
 - [ ] T095 헝가리어를 아는 사람이 `brand/messages/hu.json`의 아홉 문구를 검토하고 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다. 검토할 사람이 없거나 문구가 틀렸으면 그 파일의 문구를 영어 문구로 바꾼다 per Edge Cases(다른 언어의 문법), FR-015 (contradicts)
+
+## Phase 11: 앱 식별자 변경 (담당자 결정 2027-01-01)
+
+**Goal**: 앱 식별자를 `com.okrbest.otalk.Desktop`으로 바꾼다(FR-006). `mattermost://` 스킴의 등록은 그대로 둔다(FR-011)
+
+**Independent Test**: `npm run test:unit -- brand/src`가 통과하고, 패키징한 Linux 앱의 실행 파일·desktop 항목·창의 `WM_CLASS`가 새 식별자다
+
+- [X] T096 담당자의 두 결정을 명세 쪽 산출물에 반영한다: `specs/002-otalk-rebrand/spec.md`(Clarifications, FR-006, Edge Cases), `spec-docs/otalk-rebrand-strategy.md`, `specs/002-otalk-rebrand/data-model.md`, `specs/002-otalk-rebrand/contracts/os-identity.md`, `specs/002-otalk-rebrand/quickstart.md`, `specs/002-otalk-rebrand/research.md`
+- [X] T097 실패하는 테스트를 쓴다: `brand/src/common/brand.test.ts`에서 앱 식별자의 기대값을 `com.okrbest.otalk.Desktop`으로 바꾸고, 식별자가 소문자 `.desktop`으로 끝나지 않으며 모바일 앱의 식별자와 다르다는 단정을 더한다(data-model.md의 `브랜드 정의.appId`)
+  - 선행: T096
+  - 확인: 값을 바꾸기 전에 이 테스트가 실패한다
+- [X] T098 `brand/brand.json`의 `appId`와 `linux.startupWMClass`를 바꾸고 `node brand/tools/sync-brand-values.mjs`로 사본을 다시 만든다. 손으로 쓴 사본(`brand/assets/linux/create_desktop_file.sh`, `brand/assets/linux/README.md`, `brand/policy/README.md`, `brand/policy/mdm/README.md`)을 맞춘다
+  - 선행: T097
+  - 확인: T097과 `npm run test:unit -- brand/src`가 통과한다. 저장소에 예전 식별자가 남은 곳은 명세 문서의 이력과 측정 기록뿐이다
+- [X] T099 Linux 패키지를 다시 만들어 실행 파일과 desktop 파일의 이름, desktop 항목의 `StartupWMClass`, 실행 중인 창의 `WM_CLASS`, 자동 시작 파일의 이름을 확인하고 결과를 `specs/002-otalk-rebrand/verification.md`와 `specs/002-otalk-rebrand/research.md`(R10)에 적는다. `WM_CLASS`가 `linux.startupWMClass`와 다르면 잰 값으로 맞춘다
+  - 선행: T098
+- [X] T100 품질 게이트를 다시 실행하고, 변경을 `requesting-code-review`로 검토받아 지적을 반영한 뒤 결과를 `specs/002-otalk-rebrand/verification.md`에 적는다
+  - 선행: T099

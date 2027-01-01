@@ -29,10 +29,10 @@
 | macOS | 사용자 데이터 | `~/Library/Application Support/Otalk` |
 | macOS | 로그 | `~/Library/Logs/Otalk` |
 | Linux | 설치 폴더 | `/opt/Otalk` |
-| Linux | 실행 파일과 desktop 파일 | `com.okrbest.otalk.desktop`, `com.okrbest.otalk.desktop.desktop` |
+| Linux | 실행 파일과 desktop 파일 | `com.okrbest.otalk.Desktop`, `com.okrbest.otalk.Desktop.desktop` |
 | Linux | 사용자 데이터 | `~/.config/Otalk` |
 | Windows, macOS | 자동 실행 항목의 이름 | `Otalk` |
-| Linux | 자동 실행 항목의 이름 | `com.okrbest.otalk.desktop`(파일은 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`) |
+| Linux | 자동 실행 항목의 이름 | `com.okrbest.otalk.Desktop`(파일은 `~/.config/autostart/com.okrbest.otalk.Desktop.desktop`) |
 | 공통 | 산출물 파일 이름 | `otalk-desktop-<버전>-<os>-<arch>.<확장자>` (deb는 `otalk-desktop_<버전>-1_<arch>.deb`) |
 
 Mattermost 공식 앱의 대응 값은 `Mattermost.exe`, `%APPDATA%\Mattermost`, `Mattermost.app`, `/opt/Mattermost`, `com.Mattermost.Desktop`이다. 어느 것도 겹치지 않는다(FR-007).
@@ -44,10 +44,12 @@ Mattermost 공식 앱의 대응 값은 `Mattermost.exe`, `%APPDATA%\Mattermost`,
 
 | 항목 | 값 | 쓰이는 곳 |
 |---|---|---|
-| 앱 식별자 | `com.okrbest.otalk.desktop` | macOS bundle ID, Windows AppUserModelID(알림과 작업 표시줄의 묶음), Linux 앱 ID, Flatpak 앱 ID |
+| 앱 식별자 | `com.okrbest.otalk.Desktop` | macOS bundle ID, Windows AppUserModelID(알림과 작업 표시줄의 묶음), Linux 앱 ID, Flatpak 앱 ID |
 | Windows 설치 프로그램의 업그레이드 식별자 | `brand/brand.json`의 `windows.msiUpgradeCode` | 같은 값의 설치본만 서로를 업그레이드한다. Mattermost의 값과 다르다 |
 | 패키지 이름 | `otalk-desktop` | deb·rpm 패키지 이름 |
-| Linux 창의 클래스(`WM_CLASS`) | `com.okrbest.otalk.desktop` | desktop 항목의 `StartupWMClass`와 같아야 작업 표시줄에서 아이콘이 묶인다. 패키징된 `package.json`의 `desktopName`은 이 값에 `.desktop`을 붙인 것이다 |
+| Linux 창의 클래스(`WM_CLASS`) | `com.okrbest.otalk.Desktop` | desktop 항목의 `StartupWMClass`와 같아야 작업 표시줄에서 아이콘이 묶인다. 패키징된 `package.json`의 `desktopName`은 이 값에 `.desktop`을 붙인 것이다. X11에서 인스턴스 이름은 소문자(`com.okrbest.otalk.desktop`)로 나온다 |
+
+앱 식별자는 소문자 `.desktop`으로 끝나지 않는다. Flathub가 그런 식별자를 받지 않기 때문이다. 처음 정한 값은 `com.okrbest.otalk.desktop`이었고 담당자가 2027-01-01에 첫 배포 전의 값으로 지금의 값을 정했다.
 
 Windows 설치 프로그램은 Mattermost의 예전 설치본을 찾거나 정리하지 않는다. 원본 템플릿에 있던 그 부분은 뺀다.
 
@@ -74,7 +76,7 @@ O'talk을 제거한 뒤에는 Mattermost 공식 앱을 다시 시작할 때까�
 | 운영체제 | 이름공간 | 정책 |
 |---|---|---|
 | Windows | `HKLM`와 `HKCU`의 `SOFTWARE\Policies\Otalk` | `DefaultServerList`, `EnableServerManagement`, `EnableAutoUpdater`, `TrustedEmbeddedMediaOrigins`. 이름과 값의 형식은 원본과 같다 |
-| macOS | 관리 설정의 도메인 `com.okrbest.otalk.desktop` | 같은 정책 |
+| macOS | 관리 설정의 도메인 `com.okrbest.otalk.Desktop` | 같은 정책 |
 
 - O'talk은 `SOFTWARE\Policies\Mattermost`를 읽지 않는다(FR-009).
 - Windows의 정책 템플릿(`otalk.admx`, `en-US/otalk.adml`, `README.md`)은 설치 폴더의 `gpo`에, macOS의 예시는 앱 번들의 `Contents/Resources/mdm`에 싣는다.

@@ -74,7 +74,7 @@ dpkg-deb --fsys-tarfile "$DEB" | tar -xO --wildcards './usr/share/applications/*
 
 - 패키지 이름은 `otalk-desktop`, 관리자는 `OKR Best Inc <team@okr.best>`, 홈페이지는 `https://okr.best`다.
 - 설치 경로는 `/opt/Otalk`이고 경로에 아포스트로피가 없다.
-- desktop 항목의 `Name`은 `O'talk`, `Exec`는 `/opt/Otalk/com.okrbest.otalk.desktop`이다.
+- desktop 항목의 `Name`은 `O'talk`, `Exec`는 `/opt/Otalk/com.okrbest.otalk.Desktop`이다.
 - 배포물에 `LICENSE.txt`, `NOTICE.txt`, 변경 고지 파일이 들어 있다.
 
 `rpm`, `appimage`, `flatpak`은 도구가 있는 환경에서 `npm run package:linux`로 만든다. 만들지 못한 대상은 미검증으로 적는다.
@@ -82,11 +82,11 @@ dpkg-deb --fsys-tarfile "$DEB" | tar -xO --wildcards './usr/share/applications/*
 ## 5. Linux에서 실행해 본다 (SC-002, SC-006)
 
 ```bash
-release/linux-unpacked/com.okrbest.otalk.desktop --log-net-log="$PWD/release/netlog.json"
+release/linux-unpacked/com.okrbest.otalk.Desktop --log-net-log="$PWD/release/netlog.json"
 ```
 
 샌드박스 권한을 줄 수 없는 환경(WSL 등)에서는 `--no-sandbox`를 더한다. 사용자의 실제 설정을 건드리지 않으려면 `XDG_CONFIG_HOME`과 `HOME`을 모두 임시 폴더로 바꿔서 실행한다.
-`XDG_CONFIG_HOME`만 바꾸면 앱의 설정은 임시 폴더로 가지만, 자동 실행을 등록하는 라이브러리가 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`을 실제 홈에 만든다(자동 실행 설정의 기본값이 켜짐이다). 실제 홈에서 실행했다면 확인이 끝난 뒤 이 파일을 지운다.
+`XDG_CONFIG_HOME`만 바꾸면 앱의 설정은 임시 폴더로 가지만, 자동 실행을 등록하는 라이브러리가 `~/.config/autostart/com.okrbest.otalk.Desktop.desktop`을 실제 홈에 만든다(자동 실행 설정의 기본값이 켜짐이다). 실제 홈에서 실행했다면 확인이 끝난 뒤 이 파일을 지운다.
 
 앱이 뜬 상태에서 다음을 확인한다.
 

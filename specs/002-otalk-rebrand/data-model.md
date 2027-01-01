@@ -12,7 +12,7 @@
 | `displayName` | `O'talk` | 실행 중의 `app.name`, macOS 표시 이름, Linux desktop 항목의 이름, Windows 바로 가기 이름, HTML 제목, 문구의 제품명 | 사람이 읽는 이름이다. 경로에 쓰지 않는다 |
 | `fileName` | `Otalk` | 패키징의 제품명. 실행 파일(Windows, macOS), 설치 폴더, 사용자 데이터 폴더의 이름이 여기서 나온다. 자동 실행 항목의 이름은 실행 파일의 이름을 따라가므로 Windows와 macOS에서는 이 값이고 Linux에서는 `appId`다 | `^[-_+0-9a-zA-Z .]+$`를 만족해야 한다. MSI가 이 조건일 때만 설치 폴더 이름으로 쓴다 |
 | `packageName` | `otalk-desktop` | 산출물 파일 이름, deb·rpm 패키지 이름, 업데이트 파일 이름의 접두사 | 소문자와 숫자, 하이픈만 쓴다 |
-| `appId` | `com.okrbest.otalk.desktop` | macOS bundle ID와 MDM 도메인, Windows AppUserModelID, Linux 앱 ID·실행 파일 이름·`desktopName`, Flatpak 앱 ID | 역방향 도메인 형식이다. 첫 배포 뒤에는 바꾸지 않는다 |
+| `appId` | `com.okrbest.otalk.Desktop` | macOS bundle ID와 MDM 도메인, Windows AppUserModelID, Linux 앱 ID·실행 파일 이름·`desktopName`, Flatpak 앱 ID | 역방향 도메인 형식이다. 소문자 `.desktop`으로 끝나지 않는다(Flathub가 받지 않고 Electron이 떼어 낸다). 모바일 앱의 `com.okrbest.otalk`과 다르다. 첫 배포 뒤에는 바꾸지 않는다 |
 | `description` | `O'talk Desktop` | 패키지 설명 | |
 | `company.name` | `OKR Best Inc` | 저작권 표기, 설치 프로그램의 제조사, 패키지 작성자 | |
 | `company.email` | `team@okr.best` | deb·rpm의 관리자 연락처 | 패키징 설정에는 `{name, email}` 객체로 넘긴다. 문자열로 넘기면 제조사가 비고 deb·rpm 빌드가 실패한다 |

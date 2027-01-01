@@ -140,7 +140,9 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 | T036 | `brand/assets/linux/`의 스크립트와 안내문은 손으로 쓴 사본이며, 브랜드 정의와 같은지는 `brand/src/contracts/linuxHelperFiles.test.ts`가 스크립트를 실제로 실행해서 확인한다 | 과제는 "브랜드 정의의 값을 쓴다"고만 적었다. 값이 바뀌면 테스트가 알려 준다 | 없다 |
 | T037 | 내려받기 목록의 썸네일(`thumbnails/mattermost.svg`)도 생성 스크립트가 만든다 | 손으로 그린 그림을 저장소에 넣지 않는다는 규칙(전략 문서 10절)에 맞춘다 | 없다 |
 | T037 | 로딩 화면의 대체 컴포넌트는 원본의 바늘 그림자용 마스크 두 개(`…needle-behind-mask`, `…needle-front-mask`)를 두지 않고, 가운데 점의 회전 기준점을 인라인 스타일로 점의 중심에 둔다 | 마크에는 바늘이 없다. 원본 스타일은 바늘을 (54, 46)을 기준으로 돌리는데, 점을 그 기준으로 돌리면 점이 궤도를 그린다 | 원본이 스타일의 클래스를 더하면 `brandComponents.test.ts`가 실패해서 알려 준다 |
-| T040, T043 | 패키징된 `package.json`의 `desktopName`은 앱 식별자에 `.desktop`을 붙인 값(`com.okrbest.otalk.desktop.desktop`)이다 | Electron 45.8.0은 `desktopName`에서 끝의 `.desktop`을 떼어 창의 클래스를 만든다. 임시 앱으로 쟀다. `com.okrbest.otalk.desktop`을 주면 `WM_CLASS`가 `com.okrbest.otalk`이 되어 desktop 파일(`com.okrbest.otalk.desktop.desktop`)과 어긋난다. 원본의 값(`com.Mattermost.Desktop`)은 대문자 `D` 때문에 떼어지지 않는다 | Electron이 이 처리를 바꾸면 창과 desktop 항목이 다시 어긋난다. T043의 측정을 다시 하면 드러난다 |
+| T040, T043 | 패키징된 `package.json`의 `desktopName`은 앱 식별자에 `.desktop`을 붙인 값(`com.okrbest.otalk.desktop.desktop`)이다. 예전 식별자 기준의 기록이다. 식별자를 바꾼 뒤의 값은 T098의 결정에 있다 | Electron 45.8.0은 `desktopName`에서 끝의 `.desktop`을 떼어 창의 클래스를 만든다. 임시 앱으로 쟀다. `com.okrbest.otalk.desktop`을 주면 `WM_CLASS`가 `com.okrbest.otalk`이 되어 desktop 파일(`com.okrbest.otalk.desktop.desktop`)과 어긋난다. 원본의 값(`com.Mattermost.Desktop`)은 대문자 `D` 때문에 떼어지지 않는다 | Electron이 이 처리를 바꾸면 창과 desktop 항목이 다시 어긋난다. T043의 측정을 다시 하면 드러난다 |
+| T098 | 앱 식별자를 `com.okrbest.otalk.Desktop`으로 바꾼 뒤에도 `desktopName`은 앱 식별자에 `.desktop`을 붙인 값(`com.okrbest.otalk.Desktop.desktop`)으로 둔다 | `desktopName`은 desktop 파일의 이름이고 Electron은 거기서 확장자를 떼어 창의 클래스를 만든다. 원본처럼 식별자를 그대로 넣어도 클래스는 같지만, 파일 이름을 적는 쪽이 Electron이 기대하는 값이고 식별자의 끝 마디가 무엇이든 맞는다 | Electron이 확장자를 떼는 처리를 바꾸면 창의 클래스가 달라진다. 패키징한 앱에서 다시 재면 드러난다 |
+| T098, T100 | 식별자 점검(`brand/src/audit/identifiers.ts`)이 앱 식별자를 대소문자를 가리지 않고 찾게 했다 | 식별자를 바꾸면 점검의 대상도 새 값으로 바뀌어서, 소스에 남은 예전 값(`…otalk.desktop`)을 잡지 못한다. 대소문자만 다른 값은 예전 값이 남은 것이다 | 없다 |
 | T042 | MSI의 제품 이름은 패키징된 `package.json`의 `productDisplayName`으로 넘기고, 닫을 실행 파일의 이름은 패키징 정보의 파일 이름에서 만든다. 패치의 `MsiTarget.js`에 템플릿 변수 두 개(`productDisplayName`, `mainExecutableName`)를 더했다 | `msi` 설정에는 정해진 항목만 쓸 수 있다. `package.json`의 메타데이터에는 임의의 항목을 둘 수 있다 | 패키징된 `package.json`에 쓰이지 않는 항목이 하나 생긴다 |
 | T042 | Mattermost의 예전 설치본을 찾는 부분(다른 `UpgradeCode`의 `<Upgrade>`, `Programs\mattermost-desktop` 탐색, `removeExeInstaller`)을 빼면서 바로 가기 조건의 `PREVMSIINSTALLER`도 뺐다 | 그 속성을 만드는 `<Upgrade>`가 없어졌다 | 없다 |
 | T050 | 명령줄 인자에서 링크를 찾는 방법은 원본과 같이 "인자에 `<스킴>:`이 들어 있는가"다 | 원본의 동작을 바꾸지 않는다 | `otalk:`이 들어간 다른 인자가 링크로 취급된다. 원본에도 `mattermost:`에 같은 성질이 있다 |
@@ -217,6 +219,7 @@ npx playwright test specs/server_management/popout_windows.test.ts specs/menu_ba
 실행 확인은 `XDG_CONFIG_HOME`을 임시 폴더로 바꾸고, `release/linux-unpacked`의 실행 파일을
 `--no-sandbox --remote-debugging-port=<포트> --ozone-platform=x11`로 띄워서 했다.
 1차부터 5차까지는 `HOME`을 바꾸지 않았다. 그래서 앱의 설정은 임시 폴더에 생겼지만, 자동 실행을 등록하는 라이브러리가 실제 홈에 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`을 만들었다("리뷰 기록"의 I4). 이 파일은 지웠고, 6차부터는 `HOME`도 임시 폴더로 바꿨다. 내부 화면의 값은 DevTools 프로토콜로 읽고, 창의 제목과 `WM_CLASS`는 `xwininfo -root -tree`로 읽었다.
+1차부터 6차까지는 예전 앱 식별자(`com.okrbest.otalk.desktop`)로 만든 패키지의 기록이다. 그 표에 적힌 실행 파일, desktop 파일, `WM_CLASS`, 자동 시작 파일의 이름은 당시의 값이다. 식별자를 바꾼 뒤의 결과는 7차에 있다.
 
 ### 1차: 이름 (T028, 이름 과제만 반영한 상태)
 
@@ -325,6 +328,23 @@ arm64 대상은 만들지 않았다(**미검증**).
 
 서버 화면 안에서 `otalk://` 링크를 누르는 것은 서버에 접속해야 하므로 화면으로 확인하지 못했다(**미검증**). 판별 함수는 `inAppLinks.test.ts`가 확인한다.
 
+### 7차: 앱 식별자를 바꾼 뒤의 패키지 (T099)
+
+앱 식별자를 `com.okrbest.otalk.Desktop`으로 바꾼 작업 트리에서 `npm run build-prod`(종료 코드 0)와 `npm run package:linux:arch-x64 -- deb tar.gz --x64 --publish=never`(종료 코드 0)로 만들었다.
+`XDG_CONFIG_HOME`과 `HOME`을 모두 임시 폴더로 바꿔서 실행했다.
+
+| 확인 | 결과 |
+|---|---|
+| 실행 파일 | `/opt/Otalk/com.okrbest.otalk.Desktop`(`release/linux-unpacked/com.okrbest.otalk.Desktop`) |
+| desktop 파일과 아이콘 | `/usr/share/applications/com.okrbest.otalk.Desktop.desktop`, `/usr/share/icons/hicolor/512x512/apps/com.okrbest.otalk.Desktop.png` |
+| desktop 항목 | `Name=O'talk`, `Exec=/opt/Otalk/com.okrbest.otalk.Desktop %U`, `Icon=com.okrbest.otalk.Desktop`, `StartupWMClass=com.okrbest.otalk.Desktop`, `MimeType=x-scheme-handler/otalk;x-scheme-handler/mattermost;` |
+| 실행 중인 창의 `WM_CLASS`(X11, `xwininfo`) | `("com.okrbest.otalk.desktop" "com.okrbest.otalk.Desktop")`. 앞의 값은 인스턴스 이름이고 소문자로 바뀌어 나온다. 뒤의 값이 클래스이며 desktop 항목의 `StartupWMClass`와 같다. 원본 앱도 같은 모양이었다(1차의 `("com.mattermost.desktop" "com.Mattermost.Desktop")`) |
+| 실행 중의 앱 이름, 창 제목, User-Agent | `O'talk`, `O'talk Desktop App`, `… Mattermost/6.5.0-develop.1 Chrome/156.0.8078.149 Electron/45.8.0 …`. 6차와 같다 |
+| 자동 시작 파일 | 임시 `HOME`의 `.config/autostart/com.okrbest.otalk.Desktop.desktop`에 생겼고 `Name=com.okrbest.otalk.Desktop`이다. 실제 홈의 `~/.config/autostart`는 비어 있다 |
+| 경로의 아포스트로피 | deb의 경로 목록에서 0건 |
+
+`rpm`, `appimage`, `flatpak`은 새 식별자로 다시 만들지 않았다. 5차에서 `rpm`과 `appimage`가 같은 설정으로 만들어졌고, 바뀐 것은 식별자의 값뿐이다(**새 식별자로는 미검증**).
+
 ## 성공 기준별 결과
 
 | 기준 | 결과 | 근거 |
@@ -345,14 +365,14 @@ arm64 대상은 만들지 않았다(**미검증**).
 |---|---|---|---|
 | Linux | 설치 폴더 `/opt/Otalk`, 사용자 데이터 폴더 `~/.config/Otalk` | 패키징 도구가 제품명에서 만든다 | 확인했다 |
 | Linux | 패키지 파일 이름과 패키지 이름 `otalk-desktop` | 패키지 이름에서 만든다 | 확인했다 |
-| Linux | 실행 파일, desktop 파일, 아이콘의 이름 `com.okrbest.otalk.desktop` | 앱 식별자를 쓴다(원본도 식별자를 쓴다) | 확인했다 |
+| Linux | 실행 파일, desktop 파일, 아이콘의 이름 `com.okrbest.otalk.Desktop` | 앱 식별자를 쓴다(원본도 식별자를 쓴다) | 확인했다(7차) |
 | Linux | 패키지 설명과 desktop 항목의 `Comment`는 `O’talk`(굽은 아포스트로피) | 패키징 도구가 곧은 아포스트로피를 바꾼다 | 확인했다 |
 | Windows | 실행 파일 `Otalk.exe`, 설치 폴더 `Program Files\Otalk`, 사용자 데이터 `%APPDATA%\Otalk` | 제품명에서 만든다 | **미검증**(설정 값만 확인) |
 | Windows | 작업 관리자의 설명 | 패키징 도구가 제품명에서 만들고 따로 바꾸는 설정이 없다 | **미검증** |
 | Windows | "앱 및 기능"의 이름 | 템플릿 패치로 `O'talk`을 넣었다. WiX가 받아들이지 않으면 `Otalk`으로 둔다 | **미검증** |
 | macOS | 앱 번들 `Otalk.app`, 메뉴 막대의 앱 이름(`CFBundleName`), DMG의 볼륨 이름과 파일 이름 | Electron이 보조 앱을 `CFBundleName`으로 찾으므로 파일 이름과 같게 둔다 | **미검증** |
 | Windows, macOS | 자동 실행 항목의 이름 `Otalk` | 자동 실행 라이브러리가 실행 파일의 이름을 쓴다 | 실제 라이브러리를 쓰는 테스트(`autoLaunch.test.ts`)로 확인. 운영체제에서는 **미검증** |
-| Linux | 자동 실행 항목의 이름 `com.okrbest.otalk.desktop`(`~/.config/autostart/com.okrbest.otalk.desktop.desktop`, 항목의 `Name`도 같은 값) | 위와 같다. Linux의 실행 파일 이름은 앱 식별자다 | 패키징한 앱이 만든 파일로 확인했다(6차) |
+| Linux | 자동 실행 항목의 이름 `com.okrbest.otalk.Desktop`(`~/.config/autostart/com.okrbest.otalk.Desktop.desktop`, 항목의 `Name`도 같은 값) | 위와 같다. Linux의 실행 파일 이름은 앱 식별자다 | 패키징한 앱이 만든 파일로 확인했다(7차) |
 | 공통 | 서버 화면이 받는 앱 이름(`appName`)은 `O'talk`이다. User-Agent에는 앱 이름으로 된 토큰이 없고 `Mattermost/<버전>`이 있다 | 서버가 `Mattermost` 토큰으로 데스크톱 앱을 판별한다(FR-010) | 패키징한 앱의 내부 화면에서 확인했다(6차) |
 
 ## 미검증 목록
@@ -379,26 +399,32 @@ arm64 대상은 만들지 않았다(**미검증**).
 | 설치한 앱의 모든 화면에 원본의 로고가 없는지 | 화면을 모두 넘겨 보지는 않았다. 확인한 것은 다음과 같다. 번들에 원본 워드마크와 나침반 바늘의 경로가 없다. 환영 화면 첫 장과 로딩 화면을 캡처해서 봤다. 원본의 삽화 컴포넌트 여덟 개(`src/renderer/components/Images`의 `alert`, `background`, `calls`, `collaborate`, `server`, `server-small`, `threads-empty`, `tools`)를 그림으로 그려서 봤고 로고가 든 것은 없었다 | 설치한 앱에서 환영 화면의 슬라이드와 설정, 오류 화면을 넘겨 본다 |
 | 아이콘과 설치 화면 배경의 디자인 품질 | 구현자가 생성한 아이콘의 모음 그림을 보고 형태와 색만 확인했다. 디자인으로 적합한지는 담당자와 디자이너가 판단할 일이다 | `brand/assets`의 파일을 운영체제별 화면에서 본다 |
 | 헝가리어 문구 | `a`를 `az`로 바꾼 아홉 문구를 헝가리어 사용자가 읽어 보지 않았다 | 헝가리어를 아는 사람이 `brand/messages/hu.json`을 읽어 본다 |
+| 새 앱 식별자(`com.okrbest.otalk.Desktop`)가 Flathub의 검사와 심사를 통과하는지 | 검사 도구와 `flatpak-builder`를 실행하지 못했다. 문서의 검사 이름(`appid-ends-with-lowercase-desktop`)으로 보면 대문자로 시작하는 `.Desktop`은 걸리지 않는다. 요구사항 문서의 "generic terms" 문장을 심사에서 어떻게 적용하는지는 알 수 없다 | T094에서 `flatpak` 패키지를 만들고, Flathub에 올리기로 하면 검사 도구를 실행한다 |
+| 대문자가 든 앱 식별자의 Windows와 macOS에서의 동작 | 두 운영체제에서 실행하지 못했다. 리뷰어가 패키징 도구와 앱의 코드를 읽어서 식별자의 대소문자를 바꾸는 곳이 없는 것을 확인했다. 원본의 식별자(`Mattermost.Desktop`)에도 대문자가 있다 | T086, T087에서 알림의 묶음과 관리 설정의 도메인을 본다 |
+| 새 식별자로 만든 `rpm`, `appimage`의 내용 | 7차에서 `deb`와 `tar.gz`만 다시 만들었다 | `npm run package:linux:arch-x64 -- rpm appimage --x64 --publish=never` |
 
 ## 받아들인 위험
 
 - Mattermost 공식 앱과 O'talk이 함께 설치된 컴퓨터에서는 마지막으로 시작한 앱이 `mattermost://` 링크를 연다. 두 앱 모두 시작할 때마다 이 스킴의 처리 프로그램으로 자신을 등록하기 때문이다(`src/main/app/initialize.ts`의 `setAsDefaultProtocolClient`). 명세의 Edge Cases는 "운영체제가 정한다"고 적었는데 코드로 보면 이렇게 동작한다.
   O'talk을 제거하면 Mattermost 공식 앱을 다시 시작할 때까지 `mattermost://` 링크가 열리지 않을 수 있다. 서버가 `otalk://` 링크를 만들게 되면 O'talk이 `mattermost` 스킴을 등록하지 않아도 되므로 해소된다. Windows와 macOS에서 실제로 그런지는 확인하지 못했다.
+  담당자가 2027-01-01에 이 동작을 알고 두 스킴의 등록을 그대로 두기로 정했다.
 - 서명하지 않은 설치 파일에는 운영체제의 경고가 뜬다. 서명은 `003-otalk-distribution`에서 다룬다.
 - 환영 화면의 소개 문구는 원본의 문구에서 제품명만 바뀐다(`O'talk is a sovereign collaboration platform…`). 문구 자체를 바꾸려면 `brand/messages/`에 문구를 더한다.
 - 테스트용 빌드(`NODE_ENV=test`)에서는 원본의 규칙대로 업데이트 메뉴가 보인다(`src/common/config/index.ts:225`). 패키징한 앱에서는 `canUpgrade`가 `false`다.
 - 진단의 연결 확인은 `team.okrbest.com`으로 간다. 이 서버가 응답하지 않으면 진단의 인터넷 연결 항목이 실패로 나온다(명세의 Assumptions).
 - 구현 도중에 패키징 결과를 확인하다가 `asar extract-file`이 꺼낸 `package.json`이 worktree의 루트 `package.json`을 덮어썼다. 고친 내용이 없는 파일이어서 `git checkout HEAD -- package.json`으로 되돌렸고, 그 뒤 원본 대비 변경이 없는 것을 확인했다(T081).
-- 패키징한 앱을 띄워 확인하는 동안(1차~5차) 담당자의 실제 홈에 자동 시작 파일 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`이 생겼다. `Exec`가 worktree의 `release/linux-unpacked`를 가리키는 파일이었다. 리뷰에서 발견해 지웠고, 그 밖에 실제 홈에서 바뀐 것은 찾지 못했다(`~/.config/mimeapps.list`는 바뀌지 않았다).
+- 패키징한 앱을 띄워 확인하는 동안(1차~5차) 담당자의 실제 홈에 자동 시작 파일 `~/.config/autostart/com.okrbest.otalk.desktop.desktop`(당시의 식별자)이 생겼다. `Exec`가 worktree의 `release/linux-unpacked`를 가리키는 파일이었다. 리뷰에서 발견해 지웠고, 그 밖에 실제 홈에서 바뀐 것은 찾지 못했다(`~/.config/mimeapps.list`는 바뀌지 않았다).
 - 설치 패키지의 `resources/app-update.yml`에는 패키징 도구가 저장소 주소에서 만든 값(`owner: okrbest`, `repo: okrbest-desktop`)이 들어 있다. 업데이트 확인은 꺼져 있어서(`features.updateNotifications`) 이 파일을 읽는 동작이 없다. 업데이트 피드는 `003-otalk-distribution`에서 정한다.
 - `app.asar`에는 원본이 `src/assets`에 둔 안내문과 테스트 파일(`linux/ICONS.md` 등)이 함께 들어간다. 원본의 빌드가 `src/assets`를 통째로 복사하기 때문이며 원본의 배포물도 같다.
 
-## 담당자가 정할 것
+## 담당자가 정한 것 (2027-01-01)
 
-| 항목 | 내용 | 정하지 않았을 때 |
+T091까지의 작업에서 담당자의 결정으로 남겨 둔 두 항목이다. 담당자가 2027-01-01에 정했고 spec.md의 Clarifications에 적었다.
+
+| 항목 | 당시의 상황 | 결정 |
 |---|---|---|
-| 앱 식별자의 끝 낱말 | 앱 식별자 `com.okrbest.otalk.desktop`은 `.desktop`으로 끝난다. Flathub의 요구사항 문서는 "The ID must not end in generic terms like `.desktop, .app, .linux`"라고 정한다(https://docs.flathub.org/docs/for-app-authors/requirements, 2027-01-01에 읽었다). Electron도 `desktopName`의 끝에서 `.desktop`을 떼기 때문에 `desktopName`에 `.desktop`을 한 번 더 붙여야 했다(결정 기록의 T040, T043). 첫 배포 전에는 `brand/brand.json`의 `appId`와 `linux.startupWMClass`를 바꾸고 `WM_CLASS`를 다시 재면 된다. | 지금의 값으로 배포한다. Flatpak을 Flathub에 올리려 할 때 식별자를 바꿔야 할 수 있고, 첫 배포 뒤에 바꾸면 기존 설치본과 다른 앱이 된다 |
-| `mattermost://` 링크의 공유 | 위 "받아들인 위험"의 첫 항목이다. O'talk이 `mattermost` 스킴을 등록하지 않게 하려면 서버가 `otalk://` 링크를 만들어야 한다 | 지금처럼 두 스킴을 모두 등록한다 |
+| 앱 식별자의 끝 낱말 | 앱 식별자가 `com.okrbest.otalk.desktop`이었다. Flathub의 요구사항 문서는 "The ID must not end in generic terms like `.desktop, .app, .linux`"라고 정하고(https://docs.flathub.org/docs/for-app-authors/requirements), 검사 도구의 `appid-ends-with-lowercase-desktop`은 예외를 두지 않는다(https://docs.flathub.org/docs/for-app-authors/linter). 두 문서는 2027-01-01에 읽었다. Electron도 `desktopName`의 끝에서 `.desktop`을 뗀다 | 첫 배포 전에 `com.okrbest.otalk.Desktop`으로 바꾼다. 구현과 확인은 아래 "앱 식별자 변경"에 있다 |
+| `mattermost://` 링크의 공유 | "받아들인 위험"의 첫 항목이다. O'talk이 `mattermost` 스킴을 등록하지 않게 하려면 서버가 `otalk://` 링크를 만들어야 한다 | 지금처럼 두 스킴을 모두 등록한다. 서버가 `otalk://` 링크를 만드는 뒤 단계에서 다시 본다 |
 
 ## 리뷰 기록 (T090)
 
@@ -440,7 +466,7 @@ arm64 대상은 만들지 않았다(**미검증**).
 |---|---|---|
 | 아이콘과 설치 화면 배경의 디자인 품질 | 구현에서는 형태와 색만 확인했다. 디자인의 승인은 담당자의 일로 남긴다(미검증 목록) | 배포 뒤에 아이콘을 바꾸면 사용자가 보는 아이콘이 달라진다. 파일만 다시 만들면 된다 |
 | 삽화에 원본의 로고가 있는지 | 삽화 컴포넌트 여덟 개를 그림으로 그려서 봤다. 로고가 든 것은 없었다. 설치한 앱의 화면을 모두 넘겨 보는 일은 미검증 목록에 남겼다 | 원본의 로고가 든 화면이 남는다 |
-| 두 앱이 `mattermost://`를 번갈아 차지하는 것과 제거 뒤의 상태 | 받아들인 위험으로 두고 담당자가 정할 것에 적었다. 스킴을 유지하는 것은 명세의 요구(FR-011)다 | Mattermost 공식 앱을 함께 쓰는 사용자가 링크가 다른 앱에서 열리는 것을 겪는다 |
+| 두 앱이 `mattermost://`를 번갈아 차지하는 것과 제거 뒤의 상태 | 받아들인 위험으로 두고 담당자의 결정으로 넘겼다. 담당자가 2027-01-01에 두 스킴의 등록을 유지하기로 정했다. 스킴을 유지하는 것은 명세의 요구(FR-011)다 | Mattermost 공식 앱을 함께 쓰는 사용자가 링크가 다른 앱에서 열리는 것을 겪는다 |
 | Mac App Store 설정(`mas`, `masDev`)에 남은 원본 식별자 | 그대로 둔다. 명세가 Mac App Store 배포를 범위 밖으로 정했다 | 그 설정으로 빌드하면 원본의 식별자가 쓰인다. 서명 정보가 없어서 지금은 빌드되지 않는다 |
 | CI와 릴리스 스크립트 | 고치지 않았다. `003-otalk-distribution`의 범위다 | 릴리스 작업이 원본의 이름과 저장 위치를 쓴다 |
 | Windows CI의 `node_modules` 캐시 | 워크플로 파일은 고치지 않고 미검증 목록에 확인 방법을 적었다. 낡은 캐시는 `osIdentity.test.ts`의 실패로 드러난다 | CI를 한 번 더 실행해야 한다 |
@@ -496,3 +522,64 @@ tasks.md의 과제 문장은 고치지 않았다. 다음 과제는 리뷰 뒤에
 | 반영 시점의 미완료 과제 | T029, T084~T087, T093~T095. 모두 미검증 목록에 있다. 구현 규율은 과제가 남아 있으면 브랜치를 마무리하지 않도록 정한다. 이번에는 담당자가 반영을 직접 요청했고, 남은 과제는 승인이나 다른 환경이 필요한 확인이다 |
 | 남은 확인에 미치는 영향 | `.github/workflows/ci.yaml`은 PR에서만 실행된다. `master`를 push하는 것만으로는 Windows와 macOS의 빌드(T085)가 실행되지 않는다. 확인하려면 `origin/master`를 대상으로 하는 PR을 연다 |
 | 지워지는 빌드 산출물 | worktree의 `release/`에 있는 Linux 패키지(`deb`, `rpm`, `tar.gz`, `AppImage`)는 worktree와 함께 지워진다. `npm run build-prod` 뒤에 `npm run package:linux:arch-x64 -- deb rpm tar.gz appimage --x64 --publish=never`로 다시 만든다 |
+
+## 앱 식별자 변경 (T096~T100)
+
+### 분류와 격리
+
+| 항목 | 내용 |
+|---|---|
+| 분류 | 기존 작업 재개(요구 변경의 반영). 앱 식별자는 FR-006이 값으로 정한 계약이고 담당자가 새 값을 정했다 |
+| 절차 | 명세 쪽 산출물 갱신 → 실패하는 테스트 → 값 변경 → 게이트와 Linux 패키지 확인 → 리뷰 → 기록 |
+| 격리 | `master`(`ac1b765e`)에서 브랜치 `002-otalk-appid`를 만들고 worktree `.worktrees/002-otalk-appid`에서 작업했다. 이 시점의 `origin/master`는 `master`와 같다(담당자가 push했다) |
+| 기준선 | 시작 커밋에서 `npm run check`가 종료 코드 0이다(115개 스위트 2527건) |
+| `mattermost://` | 코드를 고치지 않았다. 결정만 spec.md의 Clarifications와 Edge Cases, 전략 문서, 이 문서에 적었다 |
+
+### 과제별 실패·통과 증거
+
+| 과제 | 구현 전(실패) | 구현 후(통과) |
+|---|---|---|
+| T096 명세 쪽 산출물 | 해당 없음(문서) | spec.md(Clarifications의 2027-01-01, FR-006, Edge Cases), 전략 문서, data-model.md, contracts/os-identity.md, quickstart.md, research.md(R2, R9, R10), checklists/requirements.md, tasks.md(T094의 문장과 Phase 11)를 고쳤다 |
+| T097 → T098 앱 식별자 | `brand/src/common/brand.test.ts` 2건 실패(`Expected: "com.okrbest.otalk.Desktop"`, `Received: "com.okrbest.otalk.desktop"`. 소문자 `.desktop`으로 끝난다) | `brand.json`의 값을 바꾸고 사본을 다시 만들었다. 그러자 손으로 쓴 사본이 어긋나서 `linuxHelperFiles.test.ts`와 `policy.test.ts`의 8건이 실패했고, 네 파일(`brand/assets/linux/`의 스크립트와 안내문, `brand/policy/`의 안내문 두 개)을 맞춘 뒤 `npm run test:unit -- brand/src`가 통과했다 |
+| T098 남은 예전 값 | 해당 없음(확인) | `git grep -i`로 찾은 예전 식별자는 `specs/`와 `spec-docs/`의 이력과 측정 기록에만 있다 |
+| T099 창의 클래스 | `osIdentity.test.ts`에 기록한 클래스와 desktop 파일 이름의 관계를 단정하는 테스트를 더했다. `linux.startupWMClass`를 예전 값으로 돌리면 이 테스트가 실패하는 것을 확인하고 되돌렸다 | 위 7차의 측정 결과와 같다. 20건 통과 |
+| T100 리뷰 반영 | `identifiers.test.ts`: 대소문자만 다른 앱 식별자를 보고하는 테스트 1건 실패 | 점검이 앱 식별자를 대소문자를 가리지 않고 찾는다. `src/main/utils.ts`에 예전 식별자를 적으면 저장소 점검이 실패하는 것을 확인하고 되돌렸다. 24건 통과 |
+
+### 품질 게이트 (T100)
+
+리뷰를 반영한 작업 트리에서 실행했다.
+
+| 명령 | 종료 코드 | 결과 | 기준선과의 차이 |
+|---|---|---|---|
+| `npm run check` | 0 | lint, 빌드 설정 검사, 타입 검사 통과. 단위 테스트 115개 스위트 2531건 통과 | 테스트 4건이 늘었다. 새 실패 0개 |
+| `npm run i18n-extract:check`, `npm run i18n-check` | 0 | 변화 없음, 카탈로그 29개 통과 | 같다 |
+| `npm run test:i18n-scripts`, `npm run test:ci-utils` | 0 | 9건, 228건 통과 | 같다 |
+| `node .specify/scripts/check-workflow-wiring.mjs`와 `tests/`의 두 테스트 | 0 | 통과 | 같다 |
+| `node brand/tools/sync-brand-values.mjs --check` | 0 | 사본이 정의와 같다 | 같다 |
+| `node brand/tools/generate-icons.mjs --check` | 0 | 아이콘 41개가 원본에서 나온 결과와 같다 | 같다 |
+
+`package.json`, lock 파일, `src/assets`, `resources`, `i18n/*.json`에는 변경이 없다. 고친 원본 파일의 목록(25개)도 그대로다. 이번 변경은 `brand/`와 생성된 사본, 문서만 고쳤다.
+
+### 리뷰 기록
+
+| 항목 | 내용 |
+|---|---|
+| 대상 | 커밋하기 전의 작업 트리(`ac1b765e` 대비 파일 18개) |
+| 리뷰어 | 새 컨텍스트로 시작한 서브에이전트. 읽기 전용으로 저장소와 패키징 도구의 소스를 읽고 `npx jest brand/src`와 사본 점검을 실행했다. 패키지를 만들거나 앱을 띄우지는 않았다 |
+| 결과 | Critical 0건, Important 1건, Minor 5건 |
+
+| 번호 | 등급 | 지적 | 처리 |
+|---|---|---|---|
+| I1 | Important | 이 문서가 예전 식별자를 현재 값처럼 적고 있다(결정 기록의 T040·T043, 3차·5차·6차의 표, "`Otalk`으로 보이는 표면", "담당자가 정할 것") | 고쳤다. 예전 측정에는 당시의 식별자라는 표시를 달고, 현재 값은 7차와 표에 새 식별자로 적었다. "담당자가 정할 것"은 "담당자가 정한 것"으로 바꿨다 |
+| M1 | Minor | 앱 식별자의 형식을 보는 정규식이 숫자로 시작하는 마디를 받아들이고, Flathub의 문장에 있는 다른 끝 낱말(`.app`, `.linux`)을 막지 않는다. `-`와 `_`는 받아들이지 않는다 | 앞의 두 가지를 고쳤다. `-`와 `_`는 지금의 식별자에 없어서 그대로 두었다. 값은 같은 테스트가 정확히 고정한다 |
+| M2 | Minor | 창의 클래스를 단정하는 새 테스트는 측정을 하지 않고 기록한 값과 desktop 파일 이름의 관계만 본다. 주석이 "Measured"라고 적었다 | 테스트의 이름과 주석을 하는 일에 맞게 고쳤다. Electron의 동작이 바뀌는 것은 이 테스트로 잡을 수 없고 패키징한 앱에서 다시 재야 한다 |
+| M3 | Minor | 식별자 점검이 대소문자를 가려서, 소스에 남은 예전 식별자를 잡지 못한다 | 고쳤다(위 표의 T100) |
+| M4 | Minor | research.md의 예전 측정에 표시가 없어서 현재의 결론처럼 읽힌다 | 표시를 달았다 |
+| M5 | Minor | 원본의 식별자를 `Mattermost.Desktop`이라고만 적었다. Linux에서는 `com.Mattermost.Desktop`이다 | spec.md와 전략 문서에 둘 다 적었다 |
+
+리뷰어가 판단을 미룬 것은 Flathub의 검사와 심사, Wayland의 앱 ID, Windows와 macOS에서의 동작, `rpm`과 `appimage`다. 모두 미검증 목록에 있다.
+리뷰어는 패키징 도구의 소스(`app-builder-lib`의 `linuxPackager.js`, `LinuxTargetHelper.js`, `FpmTarget.js`, `AppImageTarget.js`, `MsiTarget.js`)와 앱의 코드에서 식별자의 대소문자를 바꾸거나 소문자와 비교하는 곳을 찾지 못했다고 보고했다. 수정한 내용을 다시 리뷰받지는 않았다.
+
+### 남은 과제
+
+T029, T084~T087, T093~T095는 그대로 남아 있다. 이 변경을 `origin/master`로 보내는 PR을 열면 `ci.yaml`이 실행되므로 T085(Windows와 macOS의 빌드, Windows에서의 테스트)를 같은 PR에서 확인할 수 있다.

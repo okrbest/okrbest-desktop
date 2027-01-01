@@ -77,7 +77,7 @@ bootstrap은 `webpack.config.main.js`의 `entry`를 배열로 바꿔 `src/main/a
 
 | 위치 | 지금의 동작 | 바꾸는 내용 |
 |---|---|---|
-| `src/main/AutoLauncher.ts:18,28` | 자동 실행 항목의 이름으로 `app.name`을 넘긴다 | 고치지 않는다. `auto-launch`는 넘겨받은 이름을 버리고 실행 파일의 이름을 쓴다(`node_modules/auto-launch/dist/index.js`의 `fixOpts`). 항목의 이름은 Windows와 macOS에서 `Otalk`, Linux에서 `com.okrbest.otalk.desktop`이다 |
+| `src/main/AutoLauncher.ts:18,28` | 자동 실행 항목의 이름으로 `app.name`을 넘긴다 | 고치지 않는다. `auto-launch`는 넘겨받은 이름을 버리고 실행 파일의 이름을 쓴다(`node_modules/auto-launch/dist/index.js`의 `fixOpts`). 항목의 이름은 Windows와 macOS에서 `Otalk`, Linux에서 `com.okrbest.otalk.Desktop`이다 |
 | 기본 User-Agent | Electron이 `<앱 이름>/<버전>` 토큰을 넣는다. 원본에서는 이 토큰이 `Mattermost/<버전>`이다 | `brand/src/main/bootstrap.ts`가 `O'talk/…`이나 `Otalk/…`으로 시작하는 토큰을 `Mattermost/<버전>`으로 바꾼다 |
 | `src/main/utils.ts:82,88` | 기본 User-Agent에서 `Mattermost`로 시작하는 토큰을 지우고 끝에 `Mattermost/<버전>`을 붙인다 | 고치지 않는다. 기본 User-Agent가 원본과 같은 모양이므로 원본 코드가 그대로 동작한다 |
 | `src/main/utils.ts:132` | `tccutil reset ScreenCapture Mattermost.Desktop` | 앱 식별자를 브랜드 정의에서 읽는다 |
@@ -285,7 +285,7 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
 | 16 | `patches/app-builder-lib+26.6.0.patch` | MSI 템플릿 | R8 |
 | 17 | `.eslintrc.json` | `brand/`의 헤더 규칙과 테스트 환경 | |
 
-11번의 macOS 쪽은 고칠 곳이 없다. `policyConfigLoader.ts`는 `cf-prefs`의 `getPreferenceValue`를 도메인 없이 부르고, 그 모듈은 도메인이 없으면 `kCFPreferencesCurrentApplication`을 쓴다(`node_modules/cf-prefs/preferences.mm:180-196`). 그래서 정책 도메인은 앱의 bundle ID(`com.okrbest.otalk.desktop`)가 된다.
+11번의 macOS 쪽은 고칠 곳이 없다. `policyConfigLoader.ts`는 `cf-prefs`의 `getPreferenceValue`를 도메인 없이 부르고, 그 모듈은 도메인이 없으면 `kCFPreferencesCurrentApplication`을 쓴다(`node_modules/cf-prefs/preferences.mm:180-196`). 그래서 정책 도메인은 앱의 bundle ID(`com.okrbest.otalk.Desktop`)가 된다.
 
 **구현에서 확인**: 원본과 다른 원본 파일은 위 18개와 아래 테스트 5개, 그리고 워크플로 도입 때 고친 `AGENTS.md`와 `.gitignore`를 더해 25개다. 연결 지점 목록과 변경 고지 파일에는 25개를 모두 적었다(FR-024).
 `src/main/ParseArgs.ts`, `src/main/app/initialize.ts`, `src/app/views/webContentEventsCommon.ts`에서는 쓰이지 않게 된 `MATTERMOST_PROTOCOL` import를 함께 지웠다.
@@ -341,10 +341,10 @@ Mattermost의 예전 설치본을 찾는 `<Upgrade>`를 뺐으므로 바로 가�
 `dmg`는 Mac에서 직접 만들어야 하고, `flatpak`은 도구가 있는 Linux에서 만들어야 한다. 두 대상을 만드는 과제는 tasks.md의 Convergence 단계에 있다.
 
 **Linux의 창 식별자**: desktop 항목의 `StartupWMClass`는 실행 중인 창의 `WM_CLASS`와 같아야 작업 표시줄에서 아이콘이 묶인다.
-Electron이 `WM_CLASS`를 어떻게 정하는지는 설치된 코드에서 확인하지 못했다. 원본은 실행 파일 이름, `desktopName`, `StartupWMClass`를 모두 같은 값으로 둔다(`electron-builder.ts:96-101`).
+계획을 쓸 때는 Electron이 `WM_CLASS`를 어떻게 정하는지 설치된 코드에서 확인하지 못했다(구현에서 재서 확인했다. 아래에 있다). 원본은 실행 파일 이름, `desktopName`, `StartupWMClass`를 모두 같은 값으로 둔다(`electron-builder.ts:96-101`).
 같은 방식을 따르되, 로컬에서 패키징한 앱의 `WM_CLASS`를 `xprop`으로 재서 `StartupWMClass`를 그 값에 맞춘다.
 
-**구현에서 확인**: Electron 45.8.0은 패키징된 `package.json`의 `desktopName`에서 끝의 `.desktop`을 떼어 창의 클래스를 만든다(X11에서 `xwininfo`로 쟀다).
+**구현에서 확인(예전 식별자 `com.okrbest.otalk.desktop`으로 잰 기록이다. 지금의 값은 이 절의 끝에 있다)**: Electron 45.8.0은 패키징된 `package.json`의 `desktopName`에서 끝의 `.desktop`을 떼어 창의 클래스를 만든다(X11에서 `xwininfo`로 쟀다).
 
 | `desktopName` | 창의 `WM_CLASS` |
 |---|---|
@@ -354,6 +354,18 @@ Electron이 `WM_CLASS`를 어떻게 정하는지는 설치된 코드에서 확�
 
 앱 식별자가 `.desktop`으로 끝나기 때문에 원본처럼 `desktopName`에 식별자를 그대로 넣으면 마지막 마디가 떨어져 나간다. 원본의 값은 대문자 `D`여서 떼어지지 않는다.
 그래서 `desktopName`은 `com.okrbest.otalk.desktop.desktop`으로 하고, `StartupWMClass`는 잰 값인 `com.okrbest.otalk.desktop`으로 둔다. 이 값은 desktop 파일의 이름과도 같다. Wayland의 앱 ID는 재지 못했다.
+
+**앱 식별자를 바꾼 뒤의 측정(2027-01-01)**: 담당자가 앱 식별자를 `com.okrbest.otalk.Desktop`으로 정했다(spec.md의 Clarifications). 위의 표와 설명은 예전 식별자로 잰 기록이다.
+새 식별자로 패키징한 앱에서 다시 쟀다(Electron 45.8.0, X11, `xwininfo`).
+
+| `desktopName` | 창의 `WM_CLASS`(인스턴스 이름, 클래스) | desktop 파일 |
+|---|---|---|
+| `com.okrbest.otalk.Desktop.desktop` | `com.okrbest.otalk.desktop`, `com.okrbest.otalk.Desktop` | `com.okrbest.otalk.Desktop.desktop` |
+
+- `desktopName`은 여전히 desktop 파일의 이름(앱 식별자에 `.desktop`을 붙인 값)이다. Electron이 확장자를 떼어 클래스를 만들므로 클래스가 앱 식별자와 같아진다.
+- 인스턴스 이름은 소문자로 바뀌고 클래스는 대소문자가 그대로다. 원본도 같은 모양이었다(`com.mattermost.desktop`, `com.Mattermost.Desktop`).
+- `StartupWMClass`는 클래스와 같은 `com.okrbest.otalk.Desktop`으로 둔다. `brand/src/contracts/osIdentity.test.ts`가 기록한 클래스와 `desktopName`의 관계를 검사한다.
+- Wayland의 앱 ID는 여전히 재지 못했다.
 
 ## R11. 브랜드 점검과 유지 항목 테스트
 
